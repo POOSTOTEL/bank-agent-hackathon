@@ -16,3 +16,24 @@ platform:
         base-url: ${BANK_ADAPTER_URL:http://localhost:8086}
         connect-timeout: 2s
         read-timeout: 20s
+
+forecast:
+  # Часовой пояс банка: по нему определяется «сегодня» и день списания.
+  zone: Europe/Minsk
+  currency: BYN
+  # За сколько месяцев читается история платежей для поиска регулярных списаний.
+  history-months: 6
+  # История, начавшаяся позже этого числа месяцев назад, попадает в gaps как слишком короткая.
+  short-history-months: 3
+  max-horizon-days: 366
+  # До этой длины горизонта линия остатка подневная, дальше - помесячная.
+  daily-line-max-days: 62
+  regularity:
+    min-occurrences: 3
+    monthly-step-min-days: 28
+    monthly-step-max-days: 31
+    weekly-step-tolerance-days: 1
+    # Допустимое отклонение суммы от медианы серии, доля медианы.
+    amount-tolerance: 0.15
+    # На сколько дней ожидаемый платёж может опоздать, прежде чем серия считается прекращённой.
+    overdue-grace-days: 3
