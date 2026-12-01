@@ -1,0 +1,9 @@
+{
+  "LLM_UNAVAILABLE": "The model is unavailable right now. Please try again in a minute.",
+  "LLM_INVALID_OUTPUT": "The model returned an answer that could not be parsed. Rephrase the request or try again.",
+  "MODEL_PROFILE_NOT_FOUND": "Model profile \"{profile}\" was not found. Choose one of the available profiles.",
+  "SPEECH_NOT_RECOGNIZED": "No speech was recognized in the recording. Record the message again or type it.",
+  "VALIDATION_FAILED": "Some request fields are invalid. Correct them and try again.",
+  "MALFORMED_REQUEST": "The request is malformed. Check the data format and try again.",
+  "INTERNAL_ERROR": "Internal service error. We already know about it; please try again later."
+}

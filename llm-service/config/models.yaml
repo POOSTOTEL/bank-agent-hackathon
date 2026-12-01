@@ -1,0 +1,43 @@
+# Профили моделей для шага агента. Профиль по умолчанию выбирает переменная LLM_DEFAULT_PROFILE.
+#
+# Поля профиля:
+#   id                     идентификатор, который передаётся в запросе шага и возвращается в usage
+#   provider               openai (по умолчанию) - любой OpenAI-совместимый API; stub - подделка без сети
+#   baseUrl, model         адрес API и имя модели у провайдера
+#   apiKeyEnv              имя переменной окружения с ключом; сам ключ в файл не записывается
+#   toolMode               native - tool calling провайдера; json - вызовы инструментов JSON-текстом
+#                          для моделей без tool calling
+#   generation             temperature, maxTokens, extraBody (поля запроса конкретного провайдера)
+#   price                  цена за миллион токенов decimal-строками в кавычках и валюта; без блока цена неизвестна
+#   requestTimeoutSeconds  таймаут одного запроса к провайдеру (по умолчанию 20)
+#   maxRetries             повторы при сбое провайдера (по умолчанию 2)
+#   stepTimeoutSeconds     предел на весь шаг вместе с повторами и починкой ответа (по умолчанию 50)
+#
+# В строках подставляются переменные окружения: ${ИМЯ}.
+
+profiles:
+  # Собирается целиком из переменных LLM_*; цена зависит от выбранной модели и здесь не указана.
+  - id: default
+    baseUrl: ${LLM_BASE_URL}
+    model: ${LLM_MODEL}
+    apiKeyEnv: LLM_API_KEY
+    toolMode: native
+    generation:
+      temperature: 0
+      maxTokens: 2000
+
+  # Та же модель без tool calling провайдера: для сравнения режимов и для моделей, которые его не умеют.
+  - id: default-json
+    baseUrl: ${LLM_BASE_URL}
+    model: ${LLM_MODEL}
+    apiKeyEnv: LLM_API_KEY
+    toolMode: json
+    generation:
+      temperature: 0
+      maxTokens: 2000
+
+  # Тестовый двойник модели: воспроизводит цепочки contracts/reference/scenarios.yaml.
+  # Используется, только если выбран в запросе или в LLM_DEFAULT_PROFILE.
+  - id: stub
+    provider: stub
+    model: stub
