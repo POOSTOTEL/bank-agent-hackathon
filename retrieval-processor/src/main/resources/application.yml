@@ -16,11 +16,29 @@ platform:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
   http:
     clients:
+      # Поиск отвечает в рамках хода диалога: дольше ждать модель нельзя, запрос уходит на триграммы.
       llm-service:
         base-url: ${LLM_SERVICE_URL:http://localhost:8000}
         connect-timeout: 2s
-        read-timeout: 30s
+        read-timeout: 10s
       bank-adapter:
         base-url: ${BANK_ADAPTER_URL:http://localhost:8086}
         connect-timeout: 2s
         read-timeout: 20s
+
+retrieval:
+  index:
+    ttl: 10m
+    embedding-retry-interval: 1m
+    embedding-batch-size: 64
+    history-depth: 1y
+    zone: Europe/Minsk
+  resolve:
+    default-limit: 5
+    candidate-pool-size: 30
+    rerank-pool-size: 10
+    trigram-threshold: 0.25
+    match-threshold: 0.7
+    similar-threshold: 0.4
+    vector-similar-threshold: 0.6
+    ambiguity-gap: 0.1
