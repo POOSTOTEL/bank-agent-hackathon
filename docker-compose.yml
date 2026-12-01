@@ -1,6 +1,268 @@
 name: bank-agent
 
+# Services reach each other by service name on the default network; the values below are the same for
+# every environment, so they are written here and not in .env. Secrets and model settings come from .env.
+
+x-service-healthcheck: &service-healthcheck
+  interval: 10s
+  timeout: 3s
+  retries: 5
+  start_period: 60s
+  start_interval: 2s
+
+x-java-environment: &java-environment
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+
+x-postgres-environment: &postgres-environment
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: bankagent
+
+x-redis-environment: &redis-environment
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+
 services:
+  edge:
+    build:
+      context: .
+      dockerfile: web-ui/Dockerfile
+    image: bank-agent/edge:dev
+    ports:
+      - "80:80"
+    depends_on:
+      chat-facade:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+    restart: unless-stopped
+
+  chat-facade:
+    build:
+      context: .
+      dockerfile: chat-facade/Dockerfile
+    image: bank-agent/chat-facade:dev
+    ports:
+      - "8081:8081"
+    environment:
+      <<: [*java-environment, *postgres-environment, *redis-environment]
+      DB_USER: facade
+      DB_PASSWORD: ${FACADE_DB_PASSWORD:?set it in .env, see .env.example}
+      AGENT_PROCESSOR_URL: http://agent-processor:8082
+      PAYMENT_PROCESSOR_URL: http://payment-processor:8083
+      BANK_ADAPTER_URL: http://bank-adapter:8086
+      AUDIT_SERVICE_URL: http://audit-service:8087
+      LLM_SERVICE_URL: http://llm-service:8000
+      SESSION_TOKEN_SECRET: ${SESSION_TOKEN_SECRET:?set it in .env, see .env.example}
+      DEMO_CLIENT_IDS: ${DEMO_CLIENT_IDS:?set it in .env, see .env.example}
+      DEMO_USER_ID: ${DEMO_USER_ID:?set it in .env, see .env.example}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      agent-processor:
+        condition: service_healthy
+      payment-processor:
+        condition: service_healthy
+      bank-adapter:
+        condition: service_healthy
+      audit-service:
+        condition: service_healthy
+      llm-service:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health"]
+    restart: unless-stopped
+
+  agent-processor:
+    build:
+      context: .
+      dockerfile: agent-processor/Dockerfile
+    image: bank-agent/agent-processor:dev
+    ports:
+      - "8082:8082"
+    environment:
+      <<: [*java-environment, *postgres-environment, *redis-environment]
+      DB_USER: agent
+      DB_PASSWORD: ${AGENT_DB_PASSWORD:?set it in .env, see .env.example}
+      LLM_SERVICE_URL: http://llm-service:8000
+      RETRIEVAL_PROCESSOR_URL: http://retrieval-processor:8085
+      PAYMENT_PROCESSOR_URL: http://payment-processor:8083
+      FORECAST_PROCESSOR_URL: http://forecast-processor:8084
+      BANK_ADAPTER_URL: http://bank-adapter:8086
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      llm-service:
+        condition: service_healthy
+      retrieval-processor:
+        condition: service_healthy
+      payment-processor:
+        condition: service_healthy
+      forecast-processor:
+        condition: service_healthy
+      bank-adapter:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8082/actuator/health"]
+    restart: unless-stopped
+
+  payment-processor:
+    build:
+      context: .
+      dockerfile: payment-processor/Dockerfile
+    image: bank-agent/payment-processor:dev
+    ports:
+      - "8083:8083"
+    environment:
+      <<: [*java-environment, *postgres-environment]
+      DB_USER: payment
+      DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?set it in .env, see .env.example}
+      BANK_ADAPTER_URL: http://bank-adapter:8086
+      RETRIEVAL_PROCESSOR_URL: http://retrieval-processor:8085
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      bank-adapter:
+        condition: service_healthy
+      retrieval-processor:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8083/actuator/health"]
+    restart: unless-stopped
+
+  forecast-processor:
+    build:
+      context: .
+      dockerfile: forecast-processor/Dockerfile
+    image: bank-agent/forecast-processor:dev
+    ports:
+      - "8084:8084"
+    environment:
+      <<: *java-environment
+      BANK_ADAPTER_URL: http://bank-adapter:8086
+    depends_on:
+      kafka:
+        condition: service_healthy
+      bank-adapter:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8084/actuator/health"]
+    restart: unless-stopped
+
+  retrieval-processor:
+    build:
+      context: .
+      dockerfile: retrieval-processor/Dockerfile
+    image: bank-agent/retrieval-processor:dev
+    ports:
+      - "8085:8085"
+    environment:
+      <<: [*java-environment, *postgres-environment]
+      DB_USER: retrieval
+      DB_PASSWORD: ${RETRIEVAL_DB_PASSWORD:?set it in .env, see .env.example}
+      LLM_SERVICE_URL: http://llm-service:8000
+      BANK_ADAPTER_URL: http://bank-adapter:8086
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      llm-service:
+        condition: service_healthy
+      bank-adapter:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8085/actuator/health"]
+    restart: unless-stopped
+
+  bank-adapter:
+    build:
+      context: .
+      dockerfile: bank-adapter/Dockerfile
+    image: bank-agent/bank-adapter:dev
+    ports:
+      - "8086:8086"
+    environment:
+      <<: *java-environment
+      BANK_BASE_URL: http://bank-mock:8080
+    depends_on:
+      kafka:
+        condition: service_healthy
+      bank-mock:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8086/actuator/health"]
+    restart: unless-stopped
+
+  audit-service:
+    build:
+      context: .
+      dockerfile: audit-service/Dockerfile
+    image: bank-agent/audit-service:dev
+    ports:
+      - "8087:8087"
+    environment:
+      <<: [*java-environment, *postgres-environment]
+      DB_USER: audit
+      DB_PASSWORD: ${AUDIT_DB_PASSWORD:?set it in .env, see .env.example}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8087/actuator/health"]
+    restart: unless-stopped
+
+  llm-service:
+    build:
+      context: .
+      dockerfile: llm-service/Dockerfile
+    image: bank-agent/llm-service:dev
+    ports:
+      - "8000:8000"
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      LLM_DEFAULT_PROFILE: ${LLM_DEFAULT_PROFILE}
+      LLM_BASE_URL: ${LLM_BASE_URL}
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_MODEL: ${LLM_MODEL}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS}
+      RERANK_BASE_URL: ${RERANK_BASE_URL}
+      RERANK_API_KEY: ${RERANK_API_KEY}
+      RERANK_MODEL: ${RERANK_MODEL}
+      # Empty speech settings select the local service of the `voice` profile. It needs no key,
+      # but OpenAI SDKs refuse an empty one.
+      STT_BASE_URL: ${STT_BASE_URL:-http://whisper:8000/v1}
+      STT_API_KEY: ${STT_API_KEY:-not-required}
+      STT_MODEL: ${STT_MODEL:-Systran/faster-whisper-small}
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+    restart: unless-stopped
+
   bank-mock:
     build:
       context: .
@@ -18,3 +280,138 @@ services:
       retries: 5
       start_period: 20s
     restart: unless-stopped
+
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: bankagent
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env, see .env.example}
+      # Read by the init script, which creates the roles.
+      FACADE_DB_PASSWORD: ${FACADE_DB_PASSWORD:?set it in .env, see .env.example}
+      AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:?set it in .env, see .env.example}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?set it in .env, see .env.example}
+      RETRIEVAL_DB_PASSWORD: ${RETRIEVAL_DB_PASSWORD:?set it in .env, see .env.example}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:?set it in .env, see .env.example}
+      GRAFANA_READER_DB_PASSWORD: ${GRAFANA_READER_DB_PASSWORD:?set it in .env, see .env.example}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: while the init script runs, the server listens on the unix socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "bankagent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.8.4-alpine
+    # A cache only: chat context and agent state are restored from PostgreSQL, so nothing is persisted.
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  kafka:
+    image: apache/kafka:4.3.2
+    command: ["bash", "/opt/bank-agent/start-with-topics.sh"]
+    ports:
+      - "9092:19092"
+    environment:
+      # Fixed, because the id is written to the data volume and has to match on every start.
+      CLUSTER_ID: PMCpUqHURmqWRjYxlWv6tw
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      # INTERNAL serves containers, HOST serves processes on the developer machine: a client is redirected
+      # to the advertised address, which differs for the two.
+      KAFKA_LISTENERS: INTERNAL://:9092,HOST://:19092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - ./infra/kafka/start-with-topics.sh:/opt/bank-agent/start-with-topics.sh:ro
+    healthcheck:
+      # Healthy means the topic created last exists, so dependants never see a broker without topics.
+      # The check starts a JVM, hence the long interval once the broker is up.
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--describe", "--topic", "audit.events.v1.dlt"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+      start_interval: 3s
+    restart: unless-stopped
+
+  otel-lgtm:
+    profiles: ["observability"]
+    image: grafana/otel-lgtm:0.41.2
+    ports:
+      - "3000:3000"
+      - "4317:4317"
+      - "4318:4318"
+    environment:
+      GRAFANA_READER_DB_PASSWORD: ${GRAFANA_READER_DB_PASSWORD:?set it in .env, see .env.example}
+    volumes:
+      - ./infra/grafana/provisioning/datasources/audit-postgres.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/audit-postgres.yaml:ro
+      - ./infra/grafana/provisioning/dashboards/bank-agent.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/bank-agent.yaml:ro
+      - ./infra/grafana/dashboards:/otel-lgtm/bank-agent-dashboards:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/otel-lgtm/docker/healthcheck.sh"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 120s
+      start_interval: 3s
+    restart: unless-stopped
+
+  # OpenAI-compatible speech recognition on faster-whisper (the Speaches server).
+  whisper:
+    profiles: ["voice"]
+    image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
+    volumes:
+      - whisper-models:/home/ubuntu/.cache/huggingface/hub
+    healthcheck:
+      # The server starts without models, so healthy means the model is installed and transcription works.
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8000/v1/models/${STT_MODEL:-Systran/faster-whisper-small}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 600s
+      start_interval: 5s
+    restart: unless-stopped
+
+  # One-off job, not a service: asks whisper to download the model into the volume, then exits.
+  # A repeated run is answered with "already exists".
+  whisper-model:
+    profiles: ["voice"]
+    image: ghcr.io/speaches-ai/speaches:0.8.3-cpu
+    entrypoint: ["curl", "--fail", "--silent", "--show-error", "--retry", "30", "--retry-delay", "2", "--retry-connrefused",
+                 "--request", "POST", "http://whisper:8000/v1/models/${STT_MODEL:-Systran/faster-whisper-small}"]
+    depends_on:
+      whisper:
+        condition: service_started
+    restart: on-failure
+
+volumes:
+  postgres-data:
+  kafka-data:
+  whisper-models:

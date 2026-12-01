@@ -1,9 +1,23 @@
-target/
+# Secrets: only .env.example is committed
+.env
+.env.local
+.env.*.local
+
+# IDE
 .idea/
 *.iml
 .vscode/
-.env
+
+# Java
+target/
+
+# Frontend
 node_modules/
 dist/
-__pycache__/
+coverage/
+
+# Python
 .venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

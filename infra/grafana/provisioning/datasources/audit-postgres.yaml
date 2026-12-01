@@ -1,0 +1,17 @@
+apiVersion: 1
+
+# The grafana/otel-lgtm image provisions Prometheus, Loki and Tempo itself (uids `prometheus`, `loki`,
+# `tempo`). This file adds the audit journal, read through the read-only role.
+datasources:
+  - name: Audit
+    uid: audit-postgres
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_reader
+    editable: false
+    jsonData:
+      database: bankagent
+      sslmode: disable
+    secureJsonData:
+      password: $GRAFANA_READER_DB_PASSWORD

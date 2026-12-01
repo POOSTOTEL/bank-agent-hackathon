@@ -1,6 +1,23 @@
+# Every image is built with the repository root as the context.
+
+# Secrets never enter a build context
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Build output and dependencies are produced inside the images
 **/target
 **/node_modules
+**/dist
+**/coverage
 **/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+
+# Not needed by any image
 .git
 .idea
+.vscode
 docs
+infra
