@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: retrieval-processor
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:bankagent}
+    username: ${DB_USER:retrieval}
+    password: ${DB_PASSWORD:retrieval}
+
+server:
+  port: 8085
+
+# Адрес приёмника трасс, метрик и логов задаётся переменной OTEL_EXPORTER_OTLP_ENDPOINT: Spring Boot читает
+# её сам, без переменной экспорт выключен. Остальные общие настройки - platform-defaults.properties.
+platform:
+  audit:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  http:
+    clients:
+      llm-service:
+        base-url: ${LLM_SERVICE_URL:http://localhost:8000}
+        connect-timeout: 2s
+        read-timeout: 30s
+      bank-adapter:
+        base-url: ${BANK_ADAPTER_URL:http://localhost:8086}
+        connect-timeout: 2s
+        read-timeout: 20s

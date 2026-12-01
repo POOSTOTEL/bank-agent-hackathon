@@ -1,0 +1,1654 @@
+openapi: 3.1.0
+info:
+  title: chat-facade
+  version: 1.0.0
+  description: |
+    Внешний API для web-ui. Единственная точка входа интерфейса.
+
+    Общие правила:
+    - все методы, кроме `GET /demo/clients` и `POST /sessions`, требуют `Authorization: Bearer <token>`;
+      запрос без токена или с недействительным токеном - 401 `UNAUTHORIZED`;
+    - чат и намерение принадлежат клиенту из токена, иначе 404 (чат, намерение) или 403;
+    - суммы - decimal-строки (`"1250.00"`), моменты времени - ISO-8601 в UTC, даты - `YYYY-MM-DD`;
+    - поле, помеченное в схеме типом `null`, присутствует в ответе всегда и может быть `null`;
+    - любая ошибка - `application/problem+json` (схема `Problem`) с текстом на языке из `Accept-Language`
+      (`ru` по умолчанию, `en`);
+    - `X-Request-ID` (UUID) необязателен: если его нет или он не UUID, фасад создаёт новый; значение
+      возвращается в одноимённом заголовке ответа.
+servers:
+  - url: /api/v1
+security:
+  - sessionToken: []
+tags:
+  - name: session
+  - name: chat
+  - name: payment
+  - name: overview
+  - name: audit
+  - name: models
+
+paths:
+  /demo/clients:
+    get:
+      tags: [session]
+      operationId: listDemoClients
+      summary: Клиенты для экрана входа
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Клиенты из настройки `DEMO_CLIENT_IDS` с профилями из банка
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoClientList'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /sessions:
+    post:
+      tags: [session]
+      operationId: createSession
+      summary: Демо-вход под клиентом
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSessionRequest'
+      responses:
+        '201':
+          description: Сессия создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '404':
+          description: '`CLIENT_NOT_FOUND`: клиента нет среди демо-клиентов'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /chats:
+    get:
+      tags: [chat]
+      operationId: listChats
+      summary: Чаты клиента, от недавних к старым
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Список чатов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatList'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [chat]
+      operationId: createChat
+      summary: Новый чат
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateChatRequest'
+      responses:
+        '201':
+          description: Чат создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Chat'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /chats/{chatId}/messages:
+    parameters:
+      - $ref: '#/components/parameters/ChatId'
+      - $ref: '#/components/parameters/AcceptLanguage'
+    get:
+      tags: [chat]
+      operationId: listMessages
+      summary: История чата с курсором
+      parameters:
+        - name: before
+          in: query
+          required: false
+          description: Курсор `nextBefore` предыдущей страницы; без него отдаются последние сообщения
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 30
+      responses:
+        '200':
+          description: Страница сообщений
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagePage'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [chat]
+      operationId: sendMessage
+      summary: Сообщение пользователя; в ответе сообщение агента
+      description: |
+        Фасад сохраняет реплику, вызывает агента (до 75 секунд) и сохраняет ответ. Ошибка или таймаут агента
+        не теряют реплику: ответ 200, `agentMessage.status = FAILED`, в `agentMessage.error` - код и понятный текст.
+        Перед обработкой фасад проверяет активное намерение чата; если оно истекло или заменено, сообщение
+        об этом попадает в `eventMessages`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '200':
+          description: Реплика обработана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageExchange'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /chats/{chatId}/voice:
+    parameters:
+      - $ref: '#/components/parameters/ChatId'
+      - $ref: '#/components/parameters/AcceptLanguage'
+    post:
+      tags: [chat]
+      operationId: sendVoice
+      summary: Голосовое сообщение; в ответе распознанный текст и ответ агента
+      description: |
+        Тело - аудио потоком байтов, тип записи - в `Content-Type`. Распознанный текст сохраняется как реплика
+        пользователя и обрабатывается так же, как `POST /chats/{chatId}/messages`.
+      parameters:
+        - name: modelProfile
+          in: query
+          required: false
+          description: Профиль модели для хода агента
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          audio/webm:
+            schema:
+              type: string
+              format: binary
+          audio/ogg:
+            schema:
+              type: string
+              format: binary
+          audio/mp4:
+            schema:
+              type: string
+              format: binary
+          audio/mpeg:
+            schema:
+              type: string
+              format: binary
+          audio/wav:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '200':
+          description: Запись распознана и обработана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoiceExchange'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          description: '`AUDIO_TOO_LARGE`: запись больше допустимого размера'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: '`SPEECH_NOT_RECOGNIZED`: запись пустая или неразборчивая; агент не вызывался'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: '`LLM_UNAVAILABLE`: сервис распознавания недоступен'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /payment-intents/{intentId}:
+    parameters:
+      - $ref: '#/components/parameters/IntentId'
+      - $ref: '#/components/parameters/AcceptLanguage'
+    get:
+      tags: [payment]
+      operationId: getPaymentIntent
+      summary: Состояние намерения для карточки платежа
+      description: |
+        UI опрашивает метод, пока намерение ожидает подтверждения. Когда фасад впервые видит, что намерение
+        истекло, заменено новым или завершилось сбоем, он один раз сообщает об этом агенту и возвращает его
+        сообщение в `eventMessages`.
+      responses:
+        '200':
+          description: Намерение
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntentState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /payment-intents/{intentId}/confirm:
+    parameters:
+      - $ref: '#/components/parameters/IntentId'
+      - $ref: '#/components/parameters/AcceptLanguage'
+    post:
+      tags: [payment]
+      operationId: confirmPaymentIntent
+      summary: Подтверждение платежа кодом OTP
+      description: |
+        Единственный путь к подписи документа в банке. Вызывается только из обработчика кнопки в окне OTP.
+        Повтор успешного подтверждения возвращает тот же результат.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmPaymentRequest'
+      responses:
+        '200':
+          description: Документ подписан и принят банком; `intent.status = CONFIRMED`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntentState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: |
+            `INTENT_EXPIRED` - срок подтверждения истёк; `INTENT_ALREADY_FINAL` - намерение отменено или
+            завершилось сбоем; `REQUISITES_MISMATCH` - хэш реквизитов не совпал со снимком;
+            `DOCUMENT_STATE_CONFLICT` - банк не принял подпись из-за статуса документа
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: |
+            `OTP_INVALID` - неверный код, в расширении `attemptsLeft` число оставшихся попыток (при 0
+            намерение переходит в `FAILED`); `VALIDATION_FAILED` - некорректное тело запроса
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '502':
+          description: '`BANK_UNAVAILABLE`: банк недоступен, намерение остаётся ожидающим'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '504':
+          description: '`BANK_TIMEOUT`: банк не ответил вовремя, намерение остаётся ожидающим'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /payment-intents/{intentId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/IntentId'
+      - $ref: '#/components/parameters/AcceptLanguage'
+    post:
+      tags: [payment]
+      operationId: cancelPaymentIntent
+      summary: Отмена намерения
+      responses:
+        '200':
+          description: Намерение отменено; `intent.status = CANCELLED`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIntentState'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: '`INTENT_EXPIRED` или `INTENT_ALREADY_FINAL`: намерение уже завершено'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /overview:
+    get:
+      tags: [overview]
+      operationId: getOverview
+      summary: Балансы и последние платежи для боковой панели
+      description: Частичная недоступность данных не даёт ошибку - она отражается в `unavailableAccounts` и `unavailableSections`.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Обзор
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Overview'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /audit/events:
+    get:
+      tags: [audit]
+      operationId: listAuditEvents
+      summary: Журнал аудита клиента, от новых событий к старым
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: chatId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/AuditEventType'
+        - name: from
+          in: query
+          required: false
+          description: Нижняя граница `occurredAt`, включительно
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          description: Верхняя граница `occurredAt`, не включая
+          schema:
+            type: string
+            format: date-time
+        - name: cursor
+          in: query
+          required: false
+          description: '`nextCursor` предыдущей страницы'
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: Страница событий
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEventPage'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /models:
+    get:
+      tags: [models]
+      operationId: listModels
+      summary: Профили моделей
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Профили
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelProfileList'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /evals:
+    get:
+      tags: [models]
+      operationId: listEvalRuns
+      summary: Прогоны сравнения моделей, от новых к старым
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Прогоны; у результатов нет разбора по сценариям
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvalRunList'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [models]
+      operationId: startEvalRun
+      summary: Запуск сравнения моделей
+      description: Прогон выполняется асинхронно; состояние читается по `GET /evals/{runId}`.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvalRunRequest'
+      responses:
+        '202':
+          description: Прогон поставлен в очередь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvalRun'
+        '404':
+          description: '`MODEL_PROFILE_NOT_FOUND`: профиль не существует'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /evals/{runId}:
+    get:
+      tags: [models]
+      operationId: getEvalRun
+      summary: Состояние и результат прогона с разбором по сценариям
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: runId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Прогон
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvalRun'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+
+components:
+  securitySchemes:
+    sessionToken:
+      type: http
+      scheme: bearer
+      description: Токен из `POST /sessions`
+
+  parameters:
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      description: Язык текстов ошибок и ответа агента
+      schema:
+        type: string
+        enum: [ru, en]
+        default: ru
+    ChatId:
+      name: chatId
+      in: path
+      required: true
+      schema:
+        type: string
+    IntentId:
+      name: intentId
+      in: path
+      required: true
+      schema:
+        type: string
+
+  responses:
+    Problem:
+      description: |
+        Ошибка. Общие коды: `UNAUTHORIZED` (401), `ACCESS_DENIED` (403), `MALFORMED_REQUEST` (400),
+        `INTERNAL_ERROR` (500), `DEPENDENCY_UNAVAILABLE` (503), `DEPENDENCY_TIMEOUT` (504),
+        `BANK_UNAVAILABLE` (502), `BANK_TIMEOUT` (504)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: '`NOT_FOUND`, `INTENT_NOT_FOUND`, `EVAL_RUN_NOT_FOUND`: объекта нет либо он принадлежит другому клиенту'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ValidationFailed:
+      description: '`VALIDATION_FAILED`: некорректные поля запроса, перечислены в `violations`'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  schemas:
+    Money:
+      type: string
+      pattern: '^-?\d+(\.\d+)?$'
+      description: Сумма decimal-строкой, не меньше двух знаков после точки
+      examples: ['1250.00']
+
+    Problem:
+      type: object
+      description: RFC 9457 с расширениями. Прочие члены зависят от `code` (`attemptsLeft`, `clarifications`, `violations`).
+      required: [type, title, status, detail, code, retryable]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+          description: Понятный пользователю текст на языке запроса
+        instance:
+          type: string
+        code:
+          type: string
+          description: Стабильный код ошибки
+          examples: [OTP_INVALID]
+        retryable:
+          type: boolean
+          description: Повтор того же запроса позже может пройти
+        traceId:
+          type: [string, 'null']
+        violations:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldViolation'
+        attemptsLeft:
+          type: integer
+          description: Для `OTP_INVALID`
+      additionalProperties: true
+
+    FieldViolation:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    ClientType:
+      type: string
+      enum: [LEGAL_ENTITY, SOLE_PROPRIETOR]
+
+    DemoClient:
+      type: object
+      required: [clientId, name, unp, type, accountCount]
+      properties:
+        clientId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        unp:
+          type: string
+        type:
+          oneOf:
+            - $ref: '#/components/schemas/ClientType'
+            - type: 'null'
+        accountCount:
+          type: integer
+
+    DemoClientList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DemoClient'
+
+    CreateSessionRequest:
+      type: object
+      required: [clientId]
+      properties:
+        clientId:
+          type: integer
+          format: int64
+
+    Session:
+      type: object
+      required: [token, clientId, userId, clientName, expiresAt]
+      properties:
+        token:
+          type: string
+          description: Подписанный токен; передаётся в `Authorization`
+        clientId:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+          description: Пользователь банка, от имени которого создаются и подписываются документы
+        clientName:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+
+    Chat:
+      type: object
+      required: [chatId, title, createdAt, updatedAt]
+      properties:
+        chatId:
+          type: string
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+          description: Время последнего сообщения
+
+    ChatList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Chat'
+
+    CreateChatRequest:
+      type: object
+      properties:
+        title:
+          type: [string, 'null']
+          maxLength: 200
+
+    ConversationRole:
+      type: string
+      enum: [USER, AGENT, SYSTEM_EVENT]
+      description: '`SYSTEM_EVENT` - сообщение агента о подтверждении, отмене, истечении срока или замене намерения'
+
+    MessageChannel:
+      type: string
+      enum: [TEXT, VOICE]
+
+    TurnStatus:
+      type: string
+      enum: [COMPLETED, NEEDS_CLARIFICATION, INCOMPLETE, FAILED]
+      description: |
+        `NEEDS_CLARIFICATION` - агент задал уточняющий вопрос; `INCOMPLETE` - исчерпан предел шагов или
+        времени; `FAILED` - ход завершился ошибкой, см. `error`
+
+    SourceType:
+      type: string
+      enum: [CLIENT_PROFILE, ACCOUNT_BALANCE, COUNTERPARTY_DIRECTORY, PAYMENT_DOCUMENT, USER_REQUEST, SERVICE_DEFAULT]
+
+    SourceRef:
+      type: object
+      required: [type, api, entityId, reference]
+      properties:
+        type:
+          $ref: '#/components/schemas/SourceType'
+        api:
+          type: [string, 'null']
+          description: Метод API банка, вернувший данные
+          examples: ['GET /api/v1/clients/{id}/documents']
+        entityId:
+          type: [string, 'null']
+          description: Счёт, id контрагента, id документа или id клиента - по `type`
+        reference:
+          type: [string, 'null']
+          description: Референс документа в банке
+
+    AnswerFact:
+      type: object
+      required: [text, stepId, sources]
+      properties:
+        text:
+          type: string
+        stepId:
+          type: string
+          description: Шаг (`TurnStep.stepId`) этого или прошлого хода, из которого взят факт
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceRef'
+
+    Assumption:
+      type: object
+      required: [text, basis, caveat]
+      properties:
+        text:
+          type: string
+        basis:
+          type: [string, 'null']
+          description: На чём основано допущение
+        caveat:
+          type: [string, 'null']
+          description: В чём оно может оказаться неверным
+
+    DataGap:
+      type: object
+      required: [text, impact]
+      properties:
+        text:
+          type: string
+          description: Чего нет в данных
+        impact:
+          type: [string, 'null']
+          description: Как это влияет на вывод
+
+    ToolError:
+      type: object
+      required: [code, message, retryable, details]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        retryable:
+          type: boolean
+        details:
+          type: object
+          additionalProperties: true
+
+    StepType:
+      type: string
+      enum: [TEXT_NORMALIZATION, TOOL_CALL, FINAL_ANSWER, CLARIFICATION, DIALOG_EVENT]
+
+    StepStatus:
+      type: string
+      enum: [SUCCEEDED, FAILED]
+
+    TurnStep:
+      type: object
+      required: [stepId, number, type, tool, arguments, summary, sources, status, error, durationMs]
+      properties:
+        stepId:
+          type: string
+        number:
+          type: integer
+          description: Номер шага в ходе, с 1
+        type:
+          $ref: '#/components/schemas/StepType'
+        tool:
+          type: [string, 'null']
+          description: Имя инструмента для `TOOL_CALL`
+          examples: [find_payments]
+        arguments:
+          type: object
+          additionalProperties: true
+        summary:
+          type: [string, 'null']
+          description: Краткий результат шага
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceRef'
+        status:
+          $ref: '#/components/schemas/StepStatus'
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/ToolError'
+            - type: 'null'
+        durationMs:
+          type: integer
+          format: int64
+
+    UiActionType:
+      type: string
+      enum: [SHOW_PAYMENT_CONFIRMATION, OPEN_OTP_DIALOG]
+
+    UiAction:
+      type: object
+      required: [type, paymentIntent]
+      properties:
+        type:
+          $ref: '#/components/schemas/UiActionType'
+        paymentIntent:
+          $ref: '#/components/schemas/PaymentIntent'
+
+    MessageError:
+      type: object
+      required: [code, message, retryable]
+      properties:
+        code:
+          type: string
+          examples: [LLM_UNAVAILABLE]
+        message:
+          type: string
+          description: Понятный пользователю текст с предложением, что делать дальше
+        retryable:
+          type: boolean
+
+    ChatMessage:
+      type: object
+      required:
+        - messageId
+        - chatId
+        - role
+        - channel
+        - text
+        - status
+        - facts
+        - assumptions
+        - gaps
+        - missing
+        - clarificationReason
+        - steps
+        - actions
+        - turnId
+        - modelProfile
+        - error
+        - createdAt
+      properties:
+        messageId:
+          type: string
+        chatId:
+          type: string
+        role:
+          $ref: '#/components/schemas/ConversationRole'
+        channel:
+          oneOf:
+            - $ref: '#/components/schemas/MessageChannel'
+            - type: 'null'
+          description: Для сообщений пользователя
+        text:
+          type: string
+        status:
+          oneOf:
+            - $ref: '#/components/schemas/TurnStatus'
+            - type: 'null'
+          description: Для сообщений агента и событий
+        facts:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnswerFact'
+        assumptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assumption'
+        gaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/DataGap'
+        missing:
+          type: array
+          description: Для `NEEDS_CLARIFICATION` - каких данных не хватает
+          items:
+            type: string
+        clarificationReason:
+          type: [string, 'null']
+          description: Для `NEEDS_CLARIFICATION` - зачем нужны эти данные
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/TurnStep'
+        actions:
+          type: array
+          items:
+            $ref: '#/components/schemas/UiAction'
+        turnId:
+          type: [string, 'null']
+        modelProfile:
+          type: [string, 'null']
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/MessageError'
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+
+    MessagePage:
+      type: object
+      required: [items, nextBefore]
+      properties:
+        items:
+          type: array
+          description: Сообщения страницы в хронологическом порядке
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+        nextBefore:
+          type: [string, 'null']
+          description: Курсор для более старых сообщений; `null`, если их нет
+
+    SendMessageRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        modelProfile:
+          type: [string, 'null']
+          description: Профиль модели; без него используется профиль по умолчанию
+
+    MessageExchange:
+      type: object
+      required: [eventMessages, userMessage, agentMessage]
+      properties:
+        eventMessages:
+          type: array
+          description: Сообщения о событиях намерения, обнаруженных перед обработкой реплики; в ленте идут первыми
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+        userMessage:
+          $ref: '#/components/schemas/ChatMessage'
+        agentMessage:
+          $ref: '#/components/schemas/ChatMessage'
+
+    VoiceExchange:
+      type: object
+      required: [transcript, eventMessages, userMessage, agentMessage]
+      properties:
+        transcript:
+          type: string
+          description: Распознанный текст; совпадает с `userMessage.text`
+        eventMessages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+        userMessage:
+          $ref: '#/components/schemas/ChatMessage'
+        agentMessage:
+          $ref: '#/components/schemas/ChatMessage'
+
+    PaymentStatus:
+      type: string
+      enum: [DRAFT, READY_TO_SIGN, AWAITING_SECOND_SIGNATURE, ACCEPTED, EXECUTED, REJECTED, UNKNOWN]
+      description: Статус документа в банке; `ACCEPTED` - «Принят банком»
+
+    PaymentRecipient:
+      type: object
+      required: [name, unp, account, bankName, bankBic]
+      properties:
+        name:
+          type: string
+        unp:
+          type: string
+        account:
+          type: string
+        bankName:
+          type: string
+        bankBic:
+          type: string
+
+    PaymentRequisites:
+      type: object
+      required: [amount, currency, purpose, payerAccount, recipient]
+      properties:
+        amount:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+          examples: [BYN]
+        purpose:
+          type: string
+        payerAccount:
+          type: string
+        recipient:
+          $ref: '#/components/schemas/PaymentRecipient'
+
+    RequisiteField:
+      type: string
+      enum:
+        - AMOUNT
+        - PURPOSE
+        - PAYER_ACCOUNT
+        - RECIPIENT_NAME
+        - RECIPIENT_UNP
+        - RECIPIENT_ACCOUNT
+        - RECIPIENT_BANK_NAME
+        - RECIPIENT_BANK_BIC
+
+    RequisiteSource:
+      type: object
+      required: [field, source]
+      properties:
+        field:
+          $ref: '#/components/schemas/RequisiteField'
+        source:
+          $ref: '#/components/schemas/SourceRef'
+
+    PaymentWarning:
+      type: object
+      required: [code, message, available, required, shortfall]
+      properties:
+        code:
+          type: string
+          enum: [INSUFFICIENT_FUNDS]
+        message:
+          type: string
+        available:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        required:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        shortfall:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+
+    PaymentIntentStatus:
+      type: string
+      enum: [AWAITING_CONFIRMATION, CONFIRMED, CANCELLED, EXPIRED, FAILED]
+
+    PaymentIntentCloseReason:
+      type: string
+      enum: [USER_CANCELLED, SUPERSEDED, CONFIRMATION_TIMEOUT, OTP_ATTEMPTS_EXHAUSTED, BANK_REJECTED]
+
+    PaymentIntent:
+      type: object
+      required:
+        - intentId
+        - clientId
+        - chatId
+        - status
+        - closeReason
+        - requisites
+        - requisitesHash
+        - requisiteSources
+        - warnings
+        - documentId
+        - documentStatus
+        - bankReference
+        - otpAttemptsLeft
+        - createdAt
+        - expiresAt
+        - closedAt
+      properties:
+        intentId:
+          type: string
+        clientId:
+          type: integer
+          format: int64
+        chatId:
+          type: string
+        status:
+          $ref: '#/components/schemas/PaymentIntentStatus'
+        closeReason:
+          oneOf:
+            - $ref: '#/components/schemas/PaymentIntentCloseReason'
+            - type: 'null'
+        requisites:
+          $ref: '#/components/schemas/PaymentRequisites'
+        requisitesHash:
+          type: string
+          description: Хэш показанных реквизитов; UI возвращает его в подтверждении
+        requisiteSources:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequisiteSource'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentWarning'
+        documentId:
+          type: integer
+          format: int64
+          description: Черновик в банке
+        documentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        bankReference:
+          type: [string, 'null']
+        otpAttemptsLeft:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        closedAt:
+          type: [string, 'null']
+          format: date-time
+
+    PaymentIntentState:
+      type: object
+      required: [intent, eventMessages]
+      properties:
+        intent:
+          $ref: '#/components/schemas/PaymentIntent'
+        eventMessages:
+          type: array
+          description: Сообщения агента, добавленные в чат этим вызовом
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+
+    ConfirmPaymentRequest:
+      type: object
+      required: [otp, requisitesHash]
+      properties:
+        otp:
+          type: string
+          minLength: 1
+          description: Код из окна OTP; не логируется и не сохраняется
+        requisitesHash:
+          type: string
+          minLength: 1
+          description: '`requisitesHash` показанной карточки'
+
+    AccountBalance:
+      type: object
+      required: [account, currency, balance]
+      properties:
+        account:
+          type: string
+        currency:
+          type: string
+          examples: [BYN]
+        balance:
+          $ref: '#/components/schemas/Money'
+
+    UnavailableAccount:
+      type: object
+      required: [account, reason, message]
+      properties:
+        account:
+          type: string
+        reason:
+          type: string
+          description: Код причины
+          examples: [BANK_TIMEOUT]
+        message:
+          type: string
+
+    CurrencyTotal:
+      type: object
+      required: [currency, amount]
+      properties:
+        currency:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+
+    Payment:
+      type: object
+      description: Документ банка; у черновика реквизиты могут быть не заполнены
+      required:
+        - documentId
+        - status
+        - statusDescription
+        - documentDate
+        - documentNumber
+        - amount
+        - currency
+        - purpose
+        - payerAccount
+        - payerUnp
+        - recipientName
+        - recipientUnp
+        - recipientAccount
+        - recipientBankName
+        - recipientBankBic
+        - recipientBankCountryCode
+        - paymentType
+        - paymentUrgency
+        - chargesType
+        - reference
+        - receivedAt
+        - executedAt
+        - favorite
+        - createdByUserId
+      properties:
+        documentId:
+          type: integer
+          format: int64
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        statusDescription:
+          type: [string, 'null']
+        documentDate:
+          type: [string, 'null']
+          format: date
+        documentNumber:
+          type: [string, 'null']
+        amount:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        currency:
+          type: [string, 'null']
+        purpose:
+          type: [string, 'null']
+        payerAccount:
+          type: [string, 'null']
+        payerUnp:
+          type: [string, 'null']
+        recipientName:
+          type: [string, 'null']
+        recipientUnp:
+          type: [string, 'null']
+        recipientAccount:
+          type: [string, 'null']
+        recipientBankName:
+          type: [string, 'null']
+        recipientBankBic:
+          type: [string, 'null']
+        recipientBankCountryCode:
+          type: [string, 'null']
+        paymentType:
+          type: [string, 'null']
+        paymentUrgency:
+          type: [string, 'null']
+        chargesType:
+          type: [string, 'null']
+        reference:
+          type: [string, 'null']
+        receivedAt:
+          type: [string, 'null']
+          format: date-time
+        executedAt:
+          type: [string, 'null']
+          format: date-time
+        favorite:
+          type: boolean
+        createdByUserId:
+          type: integer
+          format: int64
+
+    OverviewSection:
+      type: string
+      enum: [BALANCES, RECENT_PAYMENTS]
+
+    UnavailableSection:
+      type: object
+      required: [section, code, message]
+      properties:
+        section:
+          $ref: '#/components/schemas/OverviewSection'
+        code:
+          type: string
+          examples: [BANK_UNAVAILABLE]
+        message:
+          type: string
+
+    Overview:
+      type: object
+      required: [balances, unavailableAccounts, totals, recentPayments, unavailableSections]
+      properties:
+        balances:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountBalance'
+        unavailableAccounts:
+          type: array
+          description: Счета, по которым банк не вернул остаток
+          items:
+            $ref: '#/components/schemas/UnavailableAccount'
+        totals:
+          type: array
+          description: Сумма доступных остатков по каждой валюте
+          items:
+            $ref: '#/components/schemas/CurrencyTotal'
+        recentPayments:
+          type: array
+          description: Последние платежи, от новых к старым
+          items:
+            $ref: '#/components/schemas/Payment'
+        unavailableSections:
+          type: array
+          description: Разделы, которые не удалось получить целиком
+          items:
+            $ref: '#/components/schemas/UnavailableSection'
+
+    AuditEventType:
+      type: string
+      enum:
+        - USER_MESSAGE
+        - AGENT_REPLY
+        - LLM_CALL
+        - TOOL_CALL
+        - BANK_API_CALL
+        - PAYMENT_DRAFT_PREPARED
+        - CONFIRMATION_REQUESTED
+        - PAYMENT_CONFIRMED
+        - PAYMENT_CANCELLED
+        - CONFIRMATION_EXPIRED
+        - ERROR
+
+    PaymentEventPayload:
+      type: object
+      description: |
+        `payload` событий `PAYMENT_DRAFT_PREPARED`, `CONFIRMATION_REQUESTED`, `PAYMENT_CONFIRMED`,
+        `PAYMENT_CANCELLED`, `CONFIRMATION_EXPIRED`
+      required:
+        - intentId
+        - documentId
+        - amount
+        - currency
+        - recipientName
+        - recipientUnp
+        - recipientAccount
+        - payerAccount
+        - purpose
+        - requisitesHash
+        - status
+        - closeReason
+        - bankReference
+      properties:
+        intentId:
+          type: string
+        documentId:
+          type: integer
+          format: int64
+        amount:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+        recipientName:
+          type: string
+        recipientUnp:
+          type: string
+        recipientAccount:
+          type: string
+        payerAccount:
+          type: string
+        purpose:
+          type: string
+        requisitesHash:
+          type: string
+        status:
+          $ref: '#/components/schemas/PaymentIntentStatus'
+        closeReason:
+          oneOf:
+            - $ref: '#/components/schemas/PaymentIntentCloseReason'
+            - type: 'null'
+        bankReference:
+          type: [string, 'null']
+
+    AuditEvent:
+      type: object
+      required: [eventId, occurredAt, service, type, clientId, userId, chatId, turnId, traceId, payload]
+      properties:
+        eventId:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        service:
+          type: string
+          examples: [payment-processor]
+        type:
+          $ref: '#/components/schemas/AuditEventType'
+        clientId:
+          type: [integer, 'null']
+          format: int64
+        userId:
+          type: [integer, 'null']
+          format: int64
+        chatId:
+          type: [string, 'null']
+        turnId:
+          type: [string, 'null']
+        traceId:
+          type: [string, 'null']
+        payload:
+          type: object
+          description: |
+            Состав зависит от `type` (records пакета `by.bankagent.contracts.audit`):
+            `USER_MESSAGE` - `messageId`, `text`, `channel`;
+            `AGENT_REPLY` - `messageId`, `status`, `text`, `factCount`, `assumptionCount`, `gapCount`,
+            `stepCount`, `actions`, `modelProfile`, `errorCode`;
+            `LLM_CALL` - `profile`, `model`, `promptVersion`, `promptTokens`, `completionTokens`, `latencyMs`,
+            `outcome`, `requestedTools`, `errorCode`;
+            `TOOL_CALL` - `stepId`, `tool`, `arguments`, `status`, `summary`, `sources`, `errorCode`, `durationMs`;
+            `BANK_API_CALL` - `operation`, `httpMethod`, `uriTemplate`, `httpStatus`, `durationMs`, `attempt`, `errorCode`;
+            события платежа - схема `PaymentEventPayload`;
+            `ERROR` - `code`, `message`, `httpStatus`, `retryable`, `operation`.
+          additionalProperties: true
+
+    AuditEventPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        nextCursor:
+          type: [string, 'null']
+
+    ToolMode:
+      type: string
+      enum: [NATIVE, JSON]
+
+    ModelProfile:
+      type: object
+      required: [id, model, toolMode, inputPricePerMillionTokens, outputPricePerMillionTokens, priceCurrency]
+      properties:
+        id:
+          type: string
+          examples: [default]
+        model:
+          type: string
+        toolMode:
+          $ref: '#/components/schemas/ToolMode'
+        inputPricePerMillionTokens:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        outputPricePerMillionTokens:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        priceCurrency:
+          type: [string, 'null']
+
+    ModelProfileList:
+      type: object
+      required: [items, defaultProfile]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelProfile'
+        defaultProfile:
+          type: string
+
+    EvalRunRequest:
+      type: object
+      required: [profiles]
+      properties:
+        profiles:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+
+    EvalRunStatus:
+      type: string
+      enum: [QUEUED, RUNNING, COMPLETED, FAILED]
+
+    FinalKind:
+      type: string
+      enum: [ANSWER, CLARIFICATION]
+
+    EvalScenarioResult:
+      type: object
+      required:
+        - scenarioId
+        - utterance
+        - expectedTool
+        - expectedFinalKind
+        - actualTool
+        - actualFinalKind
+        - toolMatched
+        - argumentsMatched
+        - latencyMs
+        - errorCode
+      properties:
+        scenarioId:
+          type: string
+        utterance:
+          type: string
+        expectedTool:
+          type: [string, 'null']
+        expectedFinalKind:
+          oneOf:
+            - $ref: '#/components/schemas/FinalKind'
+            - type: 'null'
+        actualTool:
+          type: [string, 'null']
+        actualFinalKind:
+          oneOf:
+            - $ref: '#/components/schemas/FinalKind'
+            - type: 'null'
+        toolMatched:
+          type: boolean
+        argumentsMatched:
+          type: boolean
+        latencyMs:
+          type: integer
+          format: int64
+        errorCode:
+          type: [string, 'null']
+
+    EvalModelResult:
+      type: object
+      required:
+        - profile
+        - model
+        - scenarioCount
+        - toolAccuracy
+        - argumentAccuracy
+        - latencyP50Ms
+        - latencyP95Ms
+        - promptTokens
+        - completionTokens
+        - cost
+        - costCurrency
+        - failures
+        - scenarios
+      properties:
+        profile:
+          type: string
+        model:
+          type: string
+        scenarioCount:
+          type: integer
+        toolAccuracy:
+          type: number
+          minimum: 0
+          maximum: 1
+        argumentAccuracy:
+          type: number
+          minimum: 0
+          maximum: 1
+        latencyP50Ms:
+          type: integer
+          format: int64
+        latencyP95Ms:
+          type: integer
+          format: int64
+        promptTokens:
+          type: integer
+          format: int64
+        completionTokens:
+          type: integer
+          format: int64
+        cost:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        costCurrency:
+          type: [string, 'null']
+        failures:
+          type: integer
+        scenarios:
+          type: array
+          description: Разбор по сценариям; пуст в списке прогонов
+          items:
+            $ref: '#/components/schemas/EvalScenarioResult'
+
+    EvalRun:
+      type: object
+      required: [runId, status, profiles, scenarioCount, startedAt, finishedAt, results, failureReason]
+      properties:
+        runId:
+          type: string
+        status:
+          $ref: '#/components/schemas/EvalRunStatus'
+        profiles:
+          type: array
+          items:
+            type: string
+        scenarioCount:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: [string, 'null']
+          format: date-time
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvalModelResult'
+        failureReason:
+          type: [string, 'null']
+
+    EvalRunList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvalRun'

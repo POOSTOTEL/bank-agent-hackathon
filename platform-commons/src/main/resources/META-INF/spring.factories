@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+by.bankagent.platform.config.PlatformDefaultsEnvironmentPostProcessor

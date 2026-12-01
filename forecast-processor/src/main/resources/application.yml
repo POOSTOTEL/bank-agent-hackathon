@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: forecast-processor
+
+server:
+  port: 8084
+
+# Адрес приёмника трасс, метрик и логов задаётся переменной OTEL_EXPORTER_OTLP_ENDPOINT: Spring Boot читает
+# её сам, без переменной экспорт выключен. Остальные общие настройки - platform-defaults.properties.
+platform:
+  audit:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  http:
+    clients:
+      bank-adapter:
+        base-url: ${BANK_ADAPTER_URL:http://localhost:8086}
+        connect-timeout: 2s
+        read-timeout: 20s

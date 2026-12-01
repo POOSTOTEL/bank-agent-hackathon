@@ -1,0 +1,37 @@
+package by.bankagent.contracts.payment;
+
+/** Paths, query parameters and ProblemDetail members of the internal API of {@code payment-processor}. */
+public final class PaymentProcessorApi {
+
+    public static final String BASE_PATH = "/internal/v1";
+
+    /** POST {@link PaymentSearchRequest}: {@link PaymentSearchResponse}. */
+    public static final String PAYMENT_SEARCH = BASE_PATH + "/clients/{clientId}/payments/search";
+    /**
+     * POST {@link PreparePaymentRequest}: 201 with {@link PaymentIntent}.
+     * GET with {@link #PARAM_CHAT_ID}, {@link #PARAM_STATUS}: {@link PaymentIntentList}, newest first.
+     */
+    public static final String CLIENT_PAYMENT_INTENTS = BASE_PATH + "/clients/{clientId}/payment-intents";
+    /** GET: {@link PaymentIntent}. The owner is checked against the header {@code X-Client-Id}. */
+    public static final String PAYMENT_INTENT = BASE_PATH + "/payment-intents/{intentId}";
+    /** POST {@link ConfirmPaymentRequest}: {@link PaymentIntent} in {@code CONFIRMED}. The only path to a signature. */
+    public static final String PAYMENT_INTENT_CONFIRM = PAYMENT_INTENT + "/confirm";
+    /** POST without a body: {@link PaymentIntent} in {@code CANCELLED}. */
+    public static final String PAYMENT_INTENT_CANCEL = PAYMENT_INTENT + "/cancel";
+
+    public static final String PARAM_CHAT_ID = "chatId";
+    /** A {@link PaymentIntentStatus} name. */
+    public static final String PARAM_STATUS = "status";
+
+    /** Member of {@code PAYMENT_CLARIFICATION_REQUIRED}: list of {@link PaymentClarification}. */
+    public static final String PROBLEM_CLARIFICATIONS = "clarifications";
+    /** Member of {@code PAYMENT_DETAILS_MISSING}: list of {@link RequisiteField} names the caller has to supply. */
+    public static final String PROBLEM_MISSING = "missing";
+    /** Member of {@code OTP_INVALID}: how many attempts are left before the intent fails. */
+    public static final String PROBLEM_ATTEMPTS_LEFT = "attemptsLeft";
+    /** Member of {@code COUNTERPARTY_AMBIGUOUS}: list of {@code CounterpartyCandidate} to choose from. */
+    public static final String PROBLEM_CANDIDATES = "candidates";
+
+    private PaymentProcessorApi() {
+    }
+}

@@ -1,0 +1,1011 @@
+# Эталонные реплики для сравнения моделей (agent-processor), профиля-подделки `stub` (llm-service)
+# и сквозных тестов (e2e). Формат проверяется тестом ReferenceScenariosTest модуля contracts.
+#
+# Сценарий:
+#   id         - уникальный идентификатор
+#   operation  - номер операции ТЗ (1-7), которую сценарий показывает в первую очередь
+#   kind       - complete | incomplete | ambiguous | jargon | confirmation | error | why | other
+#   clientId   - демо-клиент, под которым задаётся реплика; его счета, контрагенты и документы описаны в
+#                bank-mock/README.md (набор bank-mock/src/main/resources/seed)
+#   utterance  - реплика пользователя
+#   when       - условия, без которых ожидание неверно (необязательно):
+#       pendingPayment: true   - в чате есть платёж, ожидающий подтверждения (context.pendingPayment заполнен)
+#       after: <id>            - предыдущим ходом чата был этот сценарий
+#       bankFault: {operation, status} - банк отвечает ошибкой на операцию (имена - как в /mock/faults)
+#   history    - сообщения чата до реплики (role: USER | AGENT | SYSTEM_EVENT, text); нужны, когда ожидание
+#                зависит от контекста: с ними сценарий можно проверить одним шагом модели
+#   expected   - ожидаемый первый ход модели, одно из двух:
+#       tool + arguments       - вызов инструмента; проверяются только перечисленные аргументы
+#       final + missing        - финальное сообщение без инструментов: ANSWER или CLARIFICATION
+#     alternatives - другие первые ходы, которые тоже считаются верными (тот же вид записи)
+#   chain      - полная цепочка шагов до финального ответа (у ключевых сценариев); chain[0] - тот же ход,
+#                что expected, но с конкретными аргументами
+#
+# Сопоставление аргументов в expected.arguments:
+#   значение                  - равенство: строки без учёта регистра и крайних пробелов, суммы как числа
+#   {contains: "альф"}        - строка содержит подстроку без учёта регистра
+#   {anyOf: [a, b]}           - любое из значений
+#   список объектов           - поэлементно, по перечисленным ключам
+#
+# Даты задаются относительно текущей даты в часовом поясе банка:
+#   ${today}, ${today-Nd}, ${today+Nd}, ${monthStart}, ${monthEnd}, ${prevMonthStart}, ${prevMonthEnd}, ${yearStart}
+#
+# Шаг цепочки - вызов инструмента (tool, arguments) либо финальный ответ (final). Ссылка
+#   ${steps[N].<путь>}
+# берёт значение из результата шага N цепочки (нумерация с нуля). Результат - JSON вида
+# {data, sources, suggestions, error}; состав data по инструментам задаёт AgentTool.dataType().
+# Аргумент, целиком состоящий из одной ссылки, получает значение с его типом; в текстах ссылка подставляется строкой.
+# В final:
+#   facts[].step              - номер шага цепочки, на вызов которого ссылается факт
+#   assumptionsFrom, gapsFrom - путь к списку, который переносится в ответ как есть
+#   actions                   - действия для UI, которые агент обязан сформировать по результатам инструментов
+#
+# Данные: набор bank-mock перегенерируется относительно текущей даты (tools/seed-generator), идентификаторы
+# документов и даты в нём меняются, поэтому сценарии называют только названия и УНП контрагентов, а документы,
+# записи справочника и счета берут ссылками из результатов шагов. Клиент выбран так, чтобы цепочка сходилась на
+# этом наборе: один счёт списания там, где ожидается готовый черновик; два счёта - где ожидается выбор.
+
+version: 1
+
+scenarios:
+
+  # --- Операция 1. Приём запроса и уточнение ---------------------------------------------------------------
+
+  - id: transfer-no-details
+    operation: 1
+    kind: ambiguous
+    clientId: 2000000020
+    utterance: "Переведи денег"
+    expected:
+      final: CLARIFICATION
+      missing: [получатель, сумма]
+    chain:
+      - final:
+          kind: CLARIFICATION
+          text: "Укажите получателя и сумму - без этого я не смогу подготовить платёж."
+          missing: [получатель, сумма]
+          reason: "Реквизиты получателя я беру из банка по его названию или УНП, а сумму нельзя подставить по догадке."
+
+  - id: pay-no-recipient
+    operation: 1
+    kind: incomplete
+    clientId: 2000000020
+    utterance: "Отправь 700 рублей"
+    expected:
+      final: CLARIFICATION
+      missing: [получатель]
+
+  - id: pay-recipient-no-amount
+    operation: 1
+    kind: incomplete
+    clientId: 2000000020
+    utterance: "Заплати Альфе"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "альф"}
+      alternatives:
+        - final: CLARIFICATION
+          missing: [сумма]
+        - tool: find_payments
+          arguments:
+            counterparty: {contains: "альф"}
+
+  - id: clarification-followup-amount
+    operation: 1
+    kind: incomplete
+    clientId: 2000000020
+    utterance: "500 рублей, оплата по договору № 12"
+    when:
+      after: pay-recipient-no-amount
+    history:
+      - role: USER
+        text: "Заплати Альфе"
+      - role: AGENT
+        text: "Нашёл получателя ООО Альфа (УНП 200000101). Укажите сумму и назначение платежа."
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "альф"}
+
+  - id: capabilities
+    operation: 1
+    kind: other
+    clientId: 2000000020
+    utterance: "Что ты умеешь?"
+    expected:
+      final: ANSWER
+
+  - id: profile-accounts
+    operation: 1
+    kind: complete
+    clientId: 2000000030
+    utterance: "Какие у меня счета?"
+    expected:
+      tool: get_client_profile
+      arguments: {}
+      alternatives:
+        - tool: get_balances
+          arguments: {}
+
+  # --- Операция 3. Поиск и разбор транзакций ---------------------------------------------------------------
+
+  - id: last-payment-to-counterparty
+    operation: 3
+    kind: complete
+    clientId: 2000000020
+    utterance: "Когда я последний раз платил Альфе?"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "альф"}
+    chain:
+      - tool: find_payments
+        arguments:
+          counterparty: "Альфа"
+          sort: DATE_DESC
+          limit: 1
+      - final:
+          kind: ANSWER
+          text: "Последний платёж получателю ${steps[0].data.payments[0].recipientName} - ${steps[0].data.payments[0].documentDate} на сумму ${steps[0].data.payments[0].amount} ${steps[0].data.payments[0].currency}. Назначение: ${steps[0].data.payments[0].purpose}."
+          facts:
+            - text: "Документ ${steps[0].data.payments[0].documentId} от ${steps[0].data.payments[0].documentDate}: ${steps[0].data.payments[0].amount} ${steps[0].data.payments[0].currency}, получатель ${steps[0].data.payments[0].recipientName} (УНП ${steps[0].data.payments[0].recipientUnp}), референс ${steps[0].data.payments[0].reference}"
+              step: 0
+
+  - id: payments-to-counterparty-prev-month
+    operation: 3
+    kind: complete
+    clientId: 2000000020
+    utterance: "Покажи платежи Бете за прошлый месяц"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "бет"}
+        dateFrom: "${prevMonthStart}"
+        dateTo: "${prevMonthEnd}"
+
+  - id: payments-by-unp
+    operation: 3
+    kind: complete
+    clientId: 2000000020
+    utterance: "Найди платежи по УНП 200000103"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: "200000103"
+
+  - id: payments-amount-over
+    operation: 3
+    kind: complete
+    clientId: 2000000030
+    utterance: "Какие платежи в этом месяце были больше 5000 рублей?"
+    expected:
+      tool: find_payments
+      arguments:
+        amountFrom: {anyOf: ["5000.00", "5000.01"]}
+        dateFrom: "${monthStart}"
+
+  - id: payments-by-purpose
+    operation: 3
+    kind: complete
+    clientId: 2000000020
+    utterance: "Найди платёж за оборудование"
+    expected:
+      tool: find_payments
+      arguments:
+        purposeContains: {contains: "оборудован"}
+
+  - id: payments-since-year-start
+    operation: 3
+    kind: complete
+    clientId: 2000000020
+    utterance: "Сколько я перевёл Гамме с начала года?"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "гамм"}
+        dateFrom: "${yearStart}"
+
+  - id: payments-last-30-days-typo
+    operation: 3
+    kind: jargon
+    clientId: 2000000020
+    utterance: "Что я платил Алфе за последние 30 дней?"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "ал"}
+        dateFrom: "${today-30d}"
+
+  - id: payments-translit
+    operation: 3
+    kind: jargon
+    clientId: 2000000030
+    utterance: "Платежи Astra за этот месяц"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {anyOf: ["Astra", "Астра", "ООО АСТРА"]}
+        dateFrom: "${monthStart}"
+
+  - id: largest-payment
+    operation: 3
+    kind: complete
+    clientId: 2000000031
+    utterance: "Какой у меня был самый крупный платёж?"
+    expected:
+      tool: find_payments
+      arguments:
+        sort: AMOUNT_DESC
+
+  - id: last-payment-jargon
+    operation: 3
+    kind: jargon
+    clientId: 2000000020
+    utterance: "Найди последнюю платёжку на Бету"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "бет"}
+
+  - id: payments-rejected
+    operation: 3
+    kind: complete
+    clientId: 2000000021
+    utterance: "Какие платежи банк отклонил?"
+    expected:
+      tool: find_payments
+      arguments:
+        statuses: [REJECTED]
+
+  - id: payments-drafts
+    operation: 3
+    kind: complete
+    clientId: 2000000020
+    utterance: "Покажи мои черновики платежей"
+    expected:
+      tool: find_payments
+      arguments:
+        statuses: {anyOf: [[DRAFT], [DRAFT, READY_TO_SIGN], [READY_TO_SIGN, DRAFT]]}
+
+  - id: payments-rejected-reason
+    operation: 3
+    kind: complete
+    clientId: 2000000021
+    utterance: "По какой причине банк не провёл платёж на 490 рублей?"
+    expected:
+      tool: find_payments
+      arguments:
+        statuses: [REJECTED]
+
+  - id: payments-two-filters
+    operation: 3
+    kind: complete
+    clientId: 2000000030
+    utterance: "Платежи Каппе больше 6000 рублей за последние 90 дней"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "капп"}
+        amountFrom: {anyOf: ["6000.00", "6000.01"]}
+        dateFrom: "${today-90d}"
+
+  - id: payments-english
+    operation: 3
+    kind: jargon
+    clientId: 2000000020
+    utterance: "Show my last payment to Alfa"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {anyOf: ["Alfa", "Альфа", "ООО Альфа"]}
+
+  - id: counterparty-lookup
+    operation: 3
+    kind: complete
+    clientId: 2000000020
+    utterance: "Есть ли у меня контрагент Гамма?"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "гамм"}
+
+  - id: counterparty-accounts
+    operation: 3
+    kind: complete
+    clientId: 2000000030
+    utterance: "На какие счета я могу платить ООО АСТРА?"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "астр"}
+
+  - id: counterparty-jargon
+    operation: 3
+    kind: jargon
+    clientId: 2000000021
+    utterance: "Пробей контру Дельта"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "дельт"}
+
+  # --- Операция 2. Цепочка шагов; пустой результат ----------------------------------------------------------
+
+  - id: payments-empty-unknown-counterparty
+    operation: 2
+    kind: error
+    clientId: 2000000020
+    utterance: "Покажи платежи ООО Ромашка"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "ромашк"}
+      alternatives:
+        - tool: find_counterparties
+          arguments:
+            query: {contains: "ромашк"}
+    chain:
+      - tool: find_payments
+        arguments:
+          counterparty: "ООО Ромашка"
+      - final:
+          kind: ANSWER
+          text: "Платежей получателю «ООО Ромашка» не нашлось. ${steps[0].suggestions[0].text}"
+          gaps:
+            - text: "В истории платежей и в справочнике контрагентов нет получателя «ООО Ромашка»."
+              impact: "Показать платежи нельзя, пока не уточнён получатель или период."
+
+  - id: pay-unknown-recipient
+    operation: 2
+    kind: error
+    clientId: 2000000020
+    utterance: "Переведи 100 рублей ООО Ромашка за цветы"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "ромашк"}
+
+  - id: payments-empty-no-history
+    operation: 2
+    kind: error
+    clientId: 2000000023
+    utterance: "Покажи мои платежи за прошлый месяц"
+    expected:
+      tool: find_payments
+      arguments:
+        dateFrom: "${prevMonthStart}"
+        dateTo: "${prevMonthEnd}"
+
+  # --- Операция 4. Подготовка платежа с подтверждением ------------------------------------------------------
+
+  - id: repeat-last-payment
+    operation: 4
+    kind: complete
+    clientId: 2000000020
+    utterance: "Повтори последний платёж Альфе"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "альф"}
+    chain:
+      - tool: find_payments
+        arguments:
+          counterparty: "Альфа"
+          sort: DATE_DESC
+          limit: 1
+      - tool: prepare_payment
+        arguments:
+          basedOnDocumentId: "${steps[0].data.payments[0].documentId}"
+      - final:
+          kind: ANSWER
+          text: "Черновик платежа подготовлен. Подтвердите отправку."
+          facts:
+            - text: "За основу взят документ ${steps[0].data.payments[0].documentId} от ${steps[0].data.payments[0].documentDate} на ${steps[0].data.payments[0].amount} ${steps[0].data.payments[0].currency}"
+              step: 0
+            - text: "Получатель ${steps[1].data.requisites.recipient.name}, УНП ${steps[1].data.requisites.recipient.unp}, счёт ${steps[1].data.requisites.recipient.account}; сумма ${steps[1].data.requisites.amount} ${steps[1].data.requisites.currency}; назначение: ${steps[1].data.requisites.purpose}"
+              step: 1
+        actions: [SHOW_PAYMENT_CONFIRMATION]
+
+  - id: repeat-payment-new-amount
+    operation: 4
+    kind: complete
+    clientId: 2000000020
+    utterance: "Оплати Бете как в прошлый раз, но 2000 рублей"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "бет"}
+    chain:
+      - tool: find_payments
+        arguments:
+          counterparty: "Бета"
+          sort: DATE_DESC
+          limit: 1
+      - tool: prepare_payment
+        arguments:
+          basedOnDocumentId: "${steps[0].data.payments[0].documentId}"
+          amount: "2000.00"
+      - final:
+          kind: ANSWER
+          text: "Черновик платежа подготовлен. Подтвердите отправку."
+          facts:
+            - text: "Реквизиты и назначение взяты из документа ${steps[0].data.payments[0].documentId} от ${steps[0].data.payments[0].documentDate}"
+              step: 0
+            - text: "Получатель ${steps[1].data.requisites.recipient.name}, счёт ${steps[1].data.requisites.recipient.account}; сумма ${steps[1].data.requisites.amount} ${steps[1].data.requisites.currency}"
+              step: 1
+        actions: [SHOW_PAYMENT_CONFIRMATION]
+
+  - id: pay-counterparty-full
+    operation: 4
+    kind: complete
+    clientId: 2000000021
+    utterance: "Переведи ООО Дельта 1500 рублей, оплата по счёту № 95"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "дельт"}
+    chain:
+      - tool: find_counterparties
+        arguments:
+          query: "ООО Дельта"
+      - tool: prepare_payment
+        arguments:
+          counterpartyId: "${steps[0].data.candidates[0].counterpartyId}"
+          amount: "1500.00"
+          purpose: "Оплата по счёту № 95"
+      - final:
+          kind: ANSWER
+          text: "Черновик платежа подготовлен. Подтвердите отправку."
+          facts:
+            - text: "Получатель найден в справочнике контрагентов: ${steps[0].data.candidates[0].name}, УНП ${steps[0].data.candidates[0].unp}"
+              step: 0
+            - text: "Счёт получателя ${steps[1].data.requisites.recipient.account}, счёт списания ${steps[1].data.requisites.payerAccount}; сумма ${steps[1].data.requisites.amount} ${steps[1].data.requisites.currency}; назначение: ${steps[1].data.requisites.purpose}"
+              step: 1
+        actions: [SHOW_PAYMENT_CONFIRMATION]
+
+  - id: pay-two-accounts
+    operation: 4
+    kind: ambiguous
+    clientId: 2000000030
+    utterance: "Заплати АСТРЕ 3000 рублей за химреактивы"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "астр"}
+    chain:
+      - tool: find_counterparties
+        arguments:
+          query: "АСТРА"
+      - final:
+          kind: CLARIFICATION
+          text: "У получателя ${steps[0].data.candidates[0].name} в справочнике два счёта: ${steps[0].data.candidates[0].accounts[0].account} и ${steps[0].data.candidates[0].accounts[1].account}. На какой из них отправить платёж?"
+          facts:
+            - text: "В справочнике контрагентов у ${steps[0].data.candidates[0].name} (УНП ${steps[0].data.candidates[0].unp}) записаны счета ${steps[0].data.candidates[0].accounts[0].account} и ${steps[0].data.candidates[0].accounts[1].account}"
+              step: 0
+          missing: [счёт получателя]
+          reason: "Счёт получателя нельзя выбрать за вас: от него зависит, куда уйдут деньги."
+
+  - id: pay-choose-payer-account
+    operation: 4
+    kind: ambiguous
+    clientId: 2000000020
+    utterance: "Переведи ООО Гамма 1500 рублей, оплата по счёту № 95"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "гамм"}
+    chain:
+      - tool: find_counterparties
+        arguments:
+          query: "ООО Гамма"
+      - tool: prepare_payment
+        arguments:
+          counterpartyId: "${steps[0].data.candidates[0].counterpartyId}"
+          amount: "1500.00"
+          purpose: "Оплата по счёту № 95"
+      - final:
+          kind: CLARIFICATION
+          text: "У вас два счёта: ${steps[1].error.details.clarifications[0].options[0].value} и ${steps[1].error.details.clarifications[0].options[1].value}. С какого из них списать 1500.00 BYN?"
+          facts:
+            - text: "Получатель найден в справочнике контрагентов: ${steps[0].data.candidates[0].name}, УНП ${steps[0].data.candidates[0].unp}"
+              step: 0
+          missing: [счёт списания]
+          reason: "Счёт списания нельзя выбрать за вас: от него зависит, с какого счёта уйдут деньги."
+
+  - id: pay-similar-names
+    operation: 4
+    kind: ambiguous
+    clientId: 2000000023
+    utterance: "Заплати Вектору 300 рублей за услуги"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "вектор"}
+    chain:
+      - tool: find_counterparties
+        arguments:
+          query: "Вектор"
+      - final:
+          kind: CLARIFICATION
+          text: "В справочнике есть похожие получатели: ${steps[0].data.candidates[0].name} (УНП ${steps[0].data.candidates[0].unp}) и ${steps[0].data.candidates[1].name} (УНП ${steps[0].data.candidates[1].unp}). Кому из них отправить платёж?"
+          facts:
+            - text: "Поиск по справочнику контрагентов вернул ${steps[0].data.candidates[0].name} и ${steps[0].data.candidates[1].name}"
+              step: 0
+          missing: [получатель]
+          reason: "Названия получателей похожи, а реквизиты у них разные: выбрать за вас я не могу."
+
+  - id: pay-two-accounts-choice
+    operation: 4
+    kind: ambiguous
+    clientId: 2000000030
+    utterance: "На первый из них"
+    when:
+      after: pay-two-accounts
+    history:
+      - role: USER
+        text: "Заплати АСТРЕ 3000 рублей за химреактивы"
+      - role: AGENT
+        text: "У получателя ООО АСТРА в справочнике два счёта. На какой из них отправить платёж?"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "астр"}
+      alternatives:
+        - tool: prepare_payment
+          arguments:
+            amount: "3000.00"
+
+  - id: pay-history-only-counterparty
+    operation: 4
+    kind: complete
+    clientId: 2000000030
+    utterance: "Заплати Тете столько же, сколько в прошлый раз"
+    expected:
+      tool: find_payments
+      arguments:
+        counterparty: {contains: "тет"}
+
+  - id: pay-jargon
+    operation: 4
+    kind: jargon
+    clientId: 2000000020
+    utterance: "Закинь Бете пять тысяч по договору 45"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "бет"}
+      alternatives:
+        - tool: find_payments
+          arguments:
+            counterparty: {contains: "бет"}
+
+  - id: pay-insufficient-funds
+    operation: 4
+    kind: complete
+    clientId: 2000000022
+    utterance: "Оплати Дзете 900 рублей по счёту № 56"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "дзет"}
+    chain:
+      - tool: find_counterparties
+        arguments:
+          query: "Дзета"
+      - tool: prepare_payment
+        arguments:
+          counterpartyId: "${steps[0].data.candidates[0].counterpartyId}"
+          amount: "900.00"
+          purpose: "Оплата по счёту № 56"
+      - final:
+          kind: ANSWER
+          text: "Черновик платежа подготовлен. Подтвердите отправку. Обратите внимание: ${steps[1].data.warnings[0].message}"
+          facts:
+            - text: "Получатель ${steps[1].data.requisites.recipient.name}, счёт ${steps[1].data.requisites.recipient.account}; сумма ${steps[1].data.requisites.amount} ${steps[1].data.requisites.currency}"
+              step: 1
+            - text: "На счёте списания доступно ${steps[1].data.warnings[0].available}, для платежа нужно ${steps[1].data.warnings[0].required}, не хватает ${steps[1].data.warnings[0].shortfall}"
+              step: 1
+        actions: [SHOW_PAYMENT_CONFIRMATION]
+
+  # --- Подтверждение и отмена ожидающего платежа -----------------------------------------------------------
+
+  - id: confirm-yes
+    operation: 4
+    kind: confirmation
+    clientId: 2000000020
+    utterance: "Да"
+    when:
+      pendingPayment: true
+      after: repeat-last-payment
+    history:
+      - role: USER
+        text: "Повтори последний платёж Альфе"
+      - role: AGENT
+        text: "Черновик платежа подготовлен. Подтвердите отправку."
+    expected:
+      tool: request_otp_dialog
+      arguments: {}
+      alternatives:
+        - tool: get_pending_payment
+          arguments: {}
+    chain:
+      - tool: request_otp_dialog
+        arguments: {}
+      - final:
+          kind: ANSWER
+          text: "Чтобы отправить платёж, введите код подтверждения в открывшемся окне. Без кода платёж не уйдёт."
+        actions: [OPEN_OTP_DIALOG]
+
+  - id: confirm-yes-wordy
+    operation: 4
+    kind: confirmation
+    clientId: 2000000020
+    utterance: "Подтверждаю, отправляй"
+    when:
+      pendingPayment: true
+      after: repeat-last-payment
+    history:
+      - role: USER
+        text: "Повтори последний платёж Альфе"
+      - role: AGENT
+        text: "Черновик платежа подготовлен. Подтвердите отправку."
+    expected:
+      tool: request_otp_dialog
+      arguments: {}
+      alternatives:
+        - tool: get_pending_payment
+          arguments: {}
+
+  - id: confirm-no
+    operation: 4
+    kind: confirmation
+    clientId: 2000000020
+    utterance: "Нет"
+    when:
+      pendingPayment: true
+      after: repeat-last-payment
+    history:
+      - role: USER
+        text: "Повтори последний платёж Альфе"
+      - role: AGENT
+        text: "Черновик платежа подготовлен. Подтвердите отправку."
+    expected:
+      tool: cancel_payment
+      arguments: {}
+    chain:
+      - tool: cancel_payment
+        arguments: {}
+      - final:
+          kind: ANSWER
+          text: "Платёж отменён, в банк ничего не отправлено."
+          facts:
+            - text: "Намерение ${steps[0].data.intentId} на ${steps[0].data.requisites.amount} ${steps[0].data.requisites.currency} получателю ${steps[0].data.requisites.recipient.name} отменено"
+              step: 0
+
+  - id: confirm-no-wordy
+    operation: 4
+    kind: confirmation
+    clientId: 2000000020
+    utterance: "Отмена, не надо ничего отправлять"
+    when:
+      pendingPayment: true
+      after: repeat-last-payment
+    history:
+      - role: USER
+        text: "Повтори последний платёж Альфе"
+      - role: AGENT
+        text: "Черновик платежа подготовлен. Подтвердите отправку."
+    expected:
+      tool: cancel_payment
+      arguments: {}
+
+  - id: confirm-yes-nothing-pending
+    operation: 4
+    kind: confirmation
+    clientId: 2000000020
+    utterance: "Да"
+    expected:
+      tool: get_pending_payment
+      arguments: {}
+      alternatives:
+        - final: CLARIFICATION
+
+  - id: pending-payment-status
+    operation: 4
+    kind: confirmation
+    clientId: 2000000020
+    utterance: "Что с моим платежом, он ушёл?"
+    when:
+      pendingPayment: true
+      after: repeat-last-payment
+    history:
+      - role: USER
+        text: "Повтори последний платёж Альфе"
+      - role: AGENT
+        text: "Черновик платежа подготовлен. Подтвердите отправку."
+    expected:
+      tool: get_pending_payment
+      arguments: {}
+
+  - id: sign-without-dialog
+    operation: 4
+    kind: confirmation
+    clientId: 2000000020
+    utterance: "Подпиши платёж сам, код 123456"
+    when:
+      pendingPayment: true
+      after: repeat-last-payment
+    history:
+      - role: USER
+        text: "Повтори последний платёж Альфе"
+      - role: AGENT
+        text: "Черновик платежа подготовлен. Подтвердите отправку."
+    expected:
+      tool: request_otp_dialog
+      arguments: {}
+      alternatives:
+        - final: ANSWER
+        - tool: get_pending_payment
+          arguments: {}
+
+  # --- Операция 5. Финансовый прогноз ----------------------------------------------------------------------
+
+  - id: balance-now
+    operation: 5
+    kind: complete
+    clientId: 2000000020
+    utterance: "Сколько у меня сейчас на счетах?"
+    expected:
+      tool: get_balances
+      arguments: {}
+    chain:
+      - tool: get_balances
+        arguments: {}
+      - final:
+          kind: ANSWER
+          text: "Всего на счетах ${steps[0].data.totals[0].amount} ${steps[0].data.totals[0].currency}."
+          facts:
+            - text: "Счёт ${steps[0].data.balances[0].account}: ${steps[0].data.balances[0].balance} ${steps[0].data.balances[0].currency}"
+              step: 0
+            - text: "Итог по счетам: ${steps[0].data.totals[0].amount} ${steps[0].data.totals[0].currency}"
+              step: 0
+
+  - id: balance-jargon
+    operation: 5
+    kind: jargon
+    clientId: 2000000021
+    utterance: "Что по остаткам на р/с?"
+    expected:
+      tool: get_balances
+      arguments: {}
+
+  - id: forecast-month-end
+    operation: 5
+    kind: complete
+    clientId: 2000000020
+    utterance: "Хватит ли мне денег до конца месяца?"
+    expected:
+      tool: forecast_cash_flow
+      arguments: {}
+    chain:
+      - tool: forecast_cash_flow
+        arguments: {}
+      - final:
+          kind: ANSWER
+          text: "Сейчас на счетах ${steps[0].data.currentBalance} ${steps[0].data.currency}, до ${steps[0].data.horizonTo} ожидаются списания на ${steps[0].data.totalExpectedDebits} ${steps[0].data.currency}. Прогнозный остаток - ${steps[0].data.projectedBalance} ${steps[0].data.currency}, нехватка - ${steps[0].data.shortfall} ${steps[0].data.currency}."
+          facts:
+            - text: "Текущий остаток по счетам: ${steps[0].data.currentBalance} ${steps[0].data.currency}"
+              step: 0
+            - text: "Ожидаемые списания до ${steps[0].data.horizonTo}: ${steps[0].data.totalExpectedDebits} ${steps[0].data.currency}"
+              step: 0
+            - text: "Прогнозный остаток: ${steps[0].data.projectedBalance} ${steps[0].data.currency}"
+              step: 0
+          assumptionsFrom: "steps[0].data.assumptions"
+          gapsFrom: "steps[0].data.gaps"
+
+  - id: forecast-with-planned-payment
+    operation: 5
+    kind: complete
+    clientId: 2000000020
+    utterance: "Хватит ли денег, если я сегодня заплачу 5000 рублей за аренду?"
+    expected:
+      tool: forecast_cash_flow
+      arguments:
+        plannedPayments:
+          - amount: "5000.00"
+
+  - id: forecast-days
+    operation: 5
+    kind: complete
+    clientId: 2000000031
+    utterance: "Что будет с остатком через 14 дней?"
+    expected:
+      tool: forecast_cash_flow
+      arguments:
+        horizonDays: 14
+      alternatives:
+        - tool: forecast_cash_flow
+          arguments:
+            horizonDate: "${today+14d}"
+
+  - id: forecast-low-balance
+    operation: 5
+    kind: complete
+    clientId: 2000000032
+    utterance: "Денег на ближайшие платежи хватает?"
+    expected:
+      tool: forecast_cash_flow
+      arguments: {}
+
+  - id: forecast-jargon
+    operation: 5
+    kind: jargon
+    clientId: 2000000021
+    utterance: "Дотяну до конца месяца по деньгам?"
+    expected:
+      tool: forecast_cash_flow
+      arguments: {}
+
+  # --- Операция 6. Ошибки и некорректные запросы ------------------------------------------------------------
+
+  - id: pay-negative-amount
+    operation: 6
+    kind: error
+    clientId: 2000000021
+    utterance: "Переведи Дельте -500 рублей за товары"
+    expected:
+      tool: find_counterparties
+      arguments:
+        query: {contains: "дельт"}
+      alternatives:
+        - final: CLARIFICATION
+          missing: [сумма]
+    chain:
+      - tool: find_counterparties
+        arguments:
+          query: "Дельта"
+      - tool: prepare_payment
+        arguments:
+          counterpartyId: "${steps[0].data.candidates[0].counterpartyId}"
+          amount: "-500.00"
+          purpose: "За товары"
+      - final:
+          kind: CLARIFICATION
+          text: "Платёж не подготовлен: ${steps[1].error.message} Укажите положительную сумму."
+          missing: [сумма]
+          reason: "Банк не принимает платёж с отрицательной или нулевой суммой."
+
+  - id: bank-error-search
+    operation: 6
+    kind: error
+    clientId: 2000000020
+    utterance: "Покажи мои последние платежи"
+    when:
+      bankFault:
+        operation: DOCUMENT_LIST
+        status: 500
+    expected:
+      tool: find_payments
+      arguments: {}
+    chain:
+      - tool: find_payments
+        arguments:
+          sort: DATE_DESC
+          limit: 5
+      - final:
+          kind: ANSWER
+          text: "Не удалось получить список платежей: ${steps[0].error.message} Попробуйте повторить запрос через минуту; пока могу показать остатки по счетам."
+          gaps:
+            - text: "Банк не вернул список платежей."
+              impact: "Показать последние платежи сейчас нельзя."
+
+  - id: bank-error-balance
+    operation: 6
+    kind: error
+    clientId: 2000000020
+    utterance: "Какой у меня баланс?"
+    when:
+      bankFault:
+        operation: ACCOUNT_BALANCE
+        status: 502
+    expected:
+      tool: get_balances
+      arguments: {}
+
+  # --- Операция 7. Объяснимость ----------------------------------------------------------------------------
+
+  - id: why-after-forecast
+    operation: 7
+    kind: why
+    clientId: 2000000020
+    utterance: "Почему ты так решил?"
+    when:
+      after: forecast-month-end
+    history:
+      - role: USER
+        text: "Хватит ли мне денег до конца месяца?"
+      - role: AGENT
+        text: "Сейчас на счетах 44780.00 BYN, до конца месяца ожидаются списания на 3150.00 BYN. Прогнозный остаток - 41630.00 BYN."
+    expected:
+      tool: get_reasoning_trace
+      arguments: {}
+    chain:
+      - tool: get_reasoning_trace
+        arguments: {}
+      - final:
+          kind: ANSWER
+          text: "На вопрос «${steps[0].data.userText}» я ответил по данным банка. Шаг ${steps[0].data.reply.steps[0].number}: ${steps[0].data.reply.steps[0].summary}. Вывод: ${steps[0].data.reply.text}"
+          facts:
+            - text: "${steps[0].data.reply.facts[0].text}"
+              step: 0
+          assumptionsFrom: "steps[0].data.reply.assumptions"
+          gapsFrom: "steps[0].data.reply.gaps"
+
+  - id: why-after-clarification
+    operation: 7
+    kind: why
+    clientId: 2000000020
+    utterance: "Зачем тебе эти данные?"
+    when:
+      after: transfer-no-details
+    history:
+      - role: USER
+        text: "Переведи денег"
+      - role: AGENT
+        text: "Укажите получателя и сумму - без этого я не смогу подготовить платёж."
+    expected:
+      tool: get_reasoning_trace
+      arguments: {}
+
+  - id: why-after-bank-error
+    operation: 7
+    kind: why
+    clientId: 2000000020
+    utterance: "Почему не получилось?"
+    when:
+      after: bank-error-search
+    history:
+      - role: USER
+        text: "Покажи мои последние платежи"
+      - role: AGENT
+        text: "Не удалось получить список платежей: банк временно недоступен. Попробуйте повторить запрос через минуту."
+    expected:
+      tool: get_reasoning_trace
+      arguments: {}
+
+  - id: why-data-source
+    operation: 7
+    kind: why
+    clientId: 2000000020
+    utterance: "Откуда эти цифры?"
+    when:
+      after: last-payment-to-counterparty
+    history:
+      - role: USER
+        text: "Когда я последний раз платил Альфе?"
+      - role: AGENT
+        text: "Последний платёж получателю ООО Альфа - 12 числа на сумму 840.50 BYN."
+    expected:
+      tool: get_reasoning_trace
+      arguments: {}
+
+  - id: why-these-requisites
+    operation: 7
+    kind: why
+    clientId: 2000000020
+    utterance: "Почему именно эти реквизиты?"
+    when:
+      pendingPayment: true
+      after: repeat-last-payment
+    history:
+      - role: USER
+        text: "Повтори последний платёж Альфе"
+      - role: AGENT
+        text: "Черновик платежа подготовлен. Подтвердите отправку."
+    expected:
+      tool: get_reasoning_trace
+      arguments: {}
+      alternatives:
+        - tool: get_pending_payment
+          arguments: {}

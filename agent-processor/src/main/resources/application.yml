@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: agent-processor
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:bankagent}
+    username: ${DB_USER:agent}
+    password: ${DB_PASSWORD:agent}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: 8082
+
+# Адрес приёмника трасс, метрик и логов задаётся переменной OTEL_EXPORTER_OTLP_ENDPOINT: Spring Boot читает
+# её сам, без переменной экспорт выключен. Остальные общие настройки - platform-defaults.properties.
+platform:
+  audit:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  http:
+    clients:
+      llm-service:
+        base-url: ${LLM_SERVICE_URL:http://localhost:8000}
+        connect-timeout: 2s
+        read-timeout: 60s
+      retrieval-processor:
+        base-url: ${RETRIEVAL_PROCESSOR_URL:http://localhost:8085}
+        connect-timeout: 2s
+        read-timeout: 30s
+      payment-processor:
+        base-url: ${PAYMENT_PROCESSOR_URL:http://localhost:8083}
+        connect-timeout: 2s
+        read-timeout: 30s
+      forecast-processor:
+        base-url: ${FORECAST_PROCESSOR_URL:http://localhost:8084}
+        connect-timeout: 2s
+        read-timeout: 30s
+      bank-adapter:
+        base-url: ${BANK_ADAPTER_URL:http://localhost:8086}
+        connect-timeout: 2s
+        read-timeout: 20s

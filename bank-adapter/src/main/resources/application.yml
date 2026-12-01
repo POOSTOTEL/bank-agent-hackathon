@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: bank-adapter
+
+server:
+  port: 8086
+
+# Адрес приёмника трасс, метрик и логов задаётся переменной OTEL_EXPORTER_OTLP_ENDPOINT: Spring Boot читает
+# её сам, без переменной экспорт выключен. Остальные общие настройки - platform-defaults.properties.
+platform:
+  audit:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  http:
+    clients:
+      bank:
+        base-url: ${BANK_BASE_URL:http://localhost:8090}
+        connect-timeout: 2s
+        read-timeout: 5s

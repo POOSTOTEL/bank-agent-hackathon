@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: chat-facade
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:bankagent}
+    username: ${DB_USER:facade}
+    password: ${DB_PASSWORD:facade}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: 8081
+
+# Адрес приёмника трасс, метрик и логов задаётся переменной OTEL_EXPORTER_OTLP_ENDPOINT: Spring Boot читает
+# её сам, без переменной экспорт выключен. Остальные общие настройки - platform-defaults.properties.
+platform:
+  audit:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  http:
+    clients:
+      # Дольше предела хода агента (60 с): архитектура, раздел 4.1.
+      agent-processor:
+        base-url: ${AGENT_PROCESSOR_URL:http://localhost:8082}
+        connect-timeout: 2s
+        read-timeout: 75s
+      payment-processor:
+        base-url: ${PAYMENT_PROCESSOR_URL:http://localhost:8083}
+        connect-timeout: 2s
+        read-timeout: 30s
+      bank-adapter:
+        base-url: ${BANK_ADAPTER_URL:http://localhost:8086}
+        connect-timeout: 2s
+        read-timeout: 20s
+      audit-service:
+        base-url: ${AUDIT_SERVICE_URL:http://localhost:8087}
+        connect-timeout: 2s
+        read-timeout: 10s
+      llm-service:
+        base-url: ${LLM_SERVICE_URL:http://localhost:8000}
+        connect-timeout: 2s
+        read-timeout: 60s
+
+chat-facade:
+  session-token-secret: ${SESSION_TOKEN_SECRET:local-development-session-token-secret}
+  demo-client-ids: ${DEMO_CLIENT_IDS:2000000020,2000000021,2000000022,2000000023,2000000024,2000000030,2000000031,2000000032,2000000033,2000000034}
+  demo-user-id: ${DEMO_USER_ID:30700047}
