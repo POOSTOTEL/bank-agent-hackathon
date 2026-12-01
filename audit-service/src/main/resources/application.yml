@@ -5,9 +5,29 @@ spring:
     url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:bankagent}
     username: ${DB_USER:audit}
     password: ${DB_PASSWORD:audit}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: audit-service
+      # A new consumer group reads the topic from the beginning: the journal must hold every kept event.
+      auto-offset-reset: earliest
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+      # One batch is one INSERT statement.
+      max-poll-records: 500
+    producer:
+      # Dead letters are published with the bytes they were read with.
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      acks: all
+    listener:
+      type: batch
 
 server:
   port: 8087
+
+audit:
+  journal:
+    max-event-age: 31d
+    partition-check-interval: 6h
 
 # Адрес приёмника трасс, метрик и логов задаётся переменной OTEL_EXPORTER_OTLP_ENDPOINT: Spring Boot читает
 # её сам, без переменной экспорт выключен. Остальные общие настройки - platform-defaults.properties.
