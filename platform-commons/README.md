@@ -13,7 +13,7 @@
 
 ## Ошибки
 
-Сервис бросает `ApiException` с кодом, реализующим `ErrorCode`: общим из `CommonErrorCode` или из своего перечисления. Ответ формирует `ApiExceptionHandler`: `application/problem+json` с полями `status`, `detail`, `instance`, `code`, `retryable`, `traceId`. Свой `@ControllerAdvice` в сервисе не нужен.
+Сервис бросает `ApiException` с кодом, реализующим `ErrorCode`: общим из `CommonErrorCode` или из своего перечисления. Ответ формирует `ApiExceptionHandler`: `application/problem+json` с полями `type` (всегда `about:blank`: ошибки различаются по `code`), `title`, `status`, `detail`, `instance`, `code`, `retryable`, `traceId`. Набор полей сверяется со схемой `Problem` обоих OpenAPI-файлов тестом `ProblemSchemaConformanceTest`. Свой `@ControllerAdvice` в сервисе не нужен.
 
 ```java
 throw new ApiException(PaymentErrorCode.OTP_INVALID)

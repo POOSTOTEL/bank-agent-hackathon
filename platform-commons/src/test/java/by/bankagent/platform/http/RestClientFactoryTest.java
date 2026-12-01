@@ -54,8 +54,9 @@ import org.springframework.web.service.annotation.GetExchange;
 class RestClientFactoryTest {
 
     private static final String REQUEST_ID = "5f0c1d2e-8a4b-4c6d-9e7f-0a1b2c3d4e5f";
-    private static final int READ_TIMEOUT_MS = 300;
-    private static final int SLOWER_THAN_READ_TIMEOUT_MS = 1_500;
+    /** Wide enough for a fast stub on a machine busy with parallel builds; a 300 ms limit proved flaky there. */
+    private static final int READ_TIMEOUT_MS = 2_000;
+    private static final int SLOWER_THAN_READ_TIMEOUT_MS = 4_000;
     private static final String ITEM_JSON = """
             {"id": "42", "name": "ООО Альфа"}""";
 

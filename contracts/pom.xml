@@ -60,7 +60,7 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <!-- OpenAPI и эталонные сценарии лежат в корне модуля (их читают Python и фронтенд) и попадают в jar. -->
+            <!-- OpenAPI files and reference scenarios stay in the module root (Python and the frontend read them) and are packed into the jar. -->
             <resource>
                 <directory>${project.basedir}</directory>
                 <includes>

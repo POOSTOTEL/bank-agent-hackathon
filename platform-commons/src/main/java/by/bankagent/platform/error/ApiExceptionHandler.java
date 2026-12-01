@@ -41,6 +41,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final int SERVER_ERROR_THRESHOLD = 500;
 
+    /**
+     * The contracts require the {@code type} member, while Spring leaves it out unless it is set.
+     * Clients tell errors apart by {@code code}, so the RFC 9457 default is stated explicitly.
+     */
+    private static final URI BLANK_TYPE = URI.create("about:blank");
+
     private final ErrorMessages errorMessages;
     private final ObjectProvider<Tracer> tracer;
 
@@ -138,6 +144,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private ProblemDetail problem(
             HttpStatusCode status, String code, boolean retryable, String detail, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
+        problem.setType(BLANK_TYPE);
         problem.setInstance(URI.create(request.getRequestURI()));
         problem.setProperty(ProblemProperties.CODE, code);
         problem.setProperty(ProblemProperties.RETRYABLE, retryable);

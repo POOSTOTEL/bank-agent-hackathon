@@ -5,6 +5,7 @@ import java.util.List;
 
 import by.bankagent.contracts.bankadapter.PaymentStatus;
 import by.bankagent.contracts.common.Money;
+import by.bankagent.contracts.payment.PaymentSearchRequest;
 import by.bankagent.contracts.payment.PaymentSort;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -28,5 +29,5 @@ public record FindPaymentsParams(
         @Nullable String purposeContains,
         @Nullable List<PaymentStatus> statuses,
         @Nullable PaymentSort sort,
-        @Nullable @Min(1) @Max(100) Integer limit) {
+        @Nullable @Min(1) @Max(PaymentSearchRequest.MAX_LIMIT) Integer limit) {
 }
