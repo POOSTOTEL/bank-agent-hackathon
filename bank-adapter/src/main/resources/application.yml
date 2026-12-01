@@ -16,3 +16,32 @@ platform:
         base-url: ${BANK_BASE_URL:http://localhost:8090}
         connect-timeout: 2s
         read-timeout: 5s
+
+bank-adapter:
+  bank-zone: Europe/Minsk
+  token:
+    # Не секрет: bank-mock подпись не проверяет. Для настоящего контура ключ задаётся переменной
+    # окружения BANK_ADAPTER_TOKEN_SIGNINGSECRET.
+    signing-secret: synthetic-key-for-bank-mock-only
+    ttl: 5m
+  retry:
+    max-attempts: 3
+    initial-delay: 200ms
+    multiplier: 2.0
+    max-delay: 2s
+  document-page-size: 100
+  # 17001 и 17050 - допущение bank-mock: спецификация банка кодов «Черновик» и «Отклонен» не называет.
+  status-ids:
+    DRAFT: 17001
+    READY_TO_SIGN: 17010
+    AWAITING_SECOND_SIGNATURE: 17015
+    ACCEPTED: 17020
+    EXECUTED: 17041
+    REJECTED: 17050
+  draft-defaults:
+    service-type: INTERNET_CLIENT
+    payment-type: "1"
+    payment-urgency: "21"
+    charges-type: "1"
+    recipient-bank-country-code: "112"
+    currency-code: "933"
