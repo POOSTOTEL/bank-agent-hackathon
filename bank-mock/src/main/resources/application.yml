@@ -10,8 +10,10 @@ management:
 
 bank-mock:
   zone: Europe/Minsk
+  seed:
+    location: classpath:seed/
   iban:
-    # Большинство счетов в синтетических данных не проходят mod-97, поэтому по умолчанию проверяется только маска.
+    # Часть счетов в данных организаторов не проходит mod-97, поэтому по умолчанию проверяется только маска.
     verify-checksum: false
   sign:
     otp-code: "123456"

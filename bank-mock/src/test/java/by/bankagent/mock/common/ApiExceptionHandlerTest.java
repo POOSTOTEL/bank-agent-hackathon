@@ -18,7 +18,7 @@ class ApiExceptionHandlerTest {
 
     private final ApiExceptionHandler handler = new ApiExceptionHandler(new ErrorBodies(
             Clock.fixed(Instant.parse("2026-12-01T09:00:00Z"), ZoneOffset.UTC),
-            new BankMockProperties(ZoneId.of("Europe/Minsk"), null, null, null)));
+            new BankMockProperties(ZoneId.of("Europe/Minsk"), null, null, null, null)));
 
     @Test
     void answersBadRequestWhenQueryParameterIsNotValidUtf8() {

@@ -11,7 +11,7 @@ class DocumentStoreTest {
 
     private static final long VASIN = 2000000020L;
 
-    private final DocumentStore store = new DocumentStore(Seeds.load());
+    private final DocumentStore store = new DocumentStore(Seeds.organizers());
 
     @Test
     void startsWithDocumentsFromSeedData() {

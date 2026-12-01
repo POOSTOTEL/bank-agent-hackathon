@@ -61,6 +61,6 @@ class IbanTest {
 
     private static IbanValidator validator(boolean verifyChecksum) {
         return new IbanValidator(new BankMockProperties(
-                ZoneId.of("Europe/Minsk"), new BankMockProperties.Iban(verifyChecksum), null, null));
+                ZoneId.of("Europe/Minsk"), new BankMockProperties.Iban(verifyChecksum), null, null, null));
     }
 }

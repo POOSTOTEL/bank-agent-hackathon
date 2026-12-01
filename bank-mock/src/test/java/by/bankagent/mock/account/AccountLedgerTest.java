@@ -13,7 +13,7 @@ class AccountLedgerTest {
     private static final long CLIENT = 2000000023L;
     private static final String ACCOUNT = "BY65BPSB30121926726139330221";
 
-    private final AccountLedger ledger = new AccountLedger(Seeds.load());
+    private final AccountLedger ledger = new AccountLedger(Seeds.organizers());
 
     @Test
     void startsWithBalancesFromSeedData() {

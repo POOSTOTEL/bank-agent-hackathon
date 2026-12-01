@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Import;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(properties = {
+        "bank-mock.seed.location=" + Seeds.ORGANIZERS_LOCATION,
         "bank-mock.execution.scheduling-enabled=false",
         "bank-mock.execution.delay=5s",
         "bank-mock.sign.otp-code=123456",

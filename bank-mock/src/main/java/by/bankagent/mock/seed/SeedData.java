@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import by.bankagent.mock.client.ClientProfile;
+import by.bankagent.mock.common.BankMockProperties;
 import by.bankagent.mock.counterparty.Counterparty;
 import by.bankagent.mock.document.DocumentView;
 import org.springframework.core.io.Resource;
@@ -17,34 +18,36 @@ import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-/** Synthetic bank data shipped with the hackathon materials, read from {@code classpath:seed}. */
+/** Synthetic bank data read from the directory configured as {@code bank-mock.seed.location}. */
 @Component
 public class SeedData {
 
-    private static final String ROOT = "classpath:seed/";
+    private static final String SEPARATOR = "/";
 
     private final ResourcePatternResolver resources;
     private final ObjectMapper objectMapper;
+    private final String root;
 
-    public SeedData(ResourcePatternResolver resources, ObjectMapper objectMapper) {
+    public SeedData(ResourcePatternResolver resources, ObjectMapper objectMapper, BankMockProperties properties) {
         this.resources = resources;
         this.objectMapper = objectMapper;
+        this.root = asDirectory(properties.seed().location());
     }
 
     public List<ClientProfile> clients() {
-        return read(resources.getResource(ROOT + "clients.json"), new TypeReference<>() { });
+        return read(resources.getResource(root + "clients.json"), new TypeReference<>() { });
     }
 
     public List<Balance> balances() {
-        return read(resources.getResource(ROOT + "balances.json"), new TypeReference<>() { });
+        return read(resources.getResource(root + "balances.json"), new TypeReference<>() { });
     }
 
     public List<Counterparty> counterparties() {
-        return read(resources.getResource(ROOT + "counterparties.json"), new TypeReference<>() { });
+        return read(resources.getResource(root + "counterparties.json"), new TypeReference<>() { });
     }
 
     public List<ClientCounterparty> clientCounterparties() {
-        return read(resources.getResource(ROOT + "client_counterparties.json"), new TypeReference<>() { });
+        return read(resources.getResource(root + "client_counterparties.json"), new TypeReference<>() { });
     }
 
     public Map<Long, List<DocumentView>> documentsByClient() {
@@ -56,9 +59,13 @@ public class SeedData {
         return documents;
     }
 
+    private static String asDirectory(String location) {
+        return location.endsWith(SEPARATOR) ? location : location + SEPARATOR;
+    }
+
     private Resource[] documentFiles() {
         try {
-            return resources.getResources(ROOT + "documents/*.json");
+            return resources.getResources(root + "documents/*.json");
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot list seed documents", e);
         }
