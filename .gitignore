@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+.vscode/
+.env
+node_modules/
+dist/
+__pycache__/
+.venv/

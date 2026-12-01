@@ -1,0 +1,20 @@
+name: bank-agent
+
+services:
+  bank-mock:
+    build:
+      context: .
+      dockerfile: bank-mock/Dockerfile
+    image: bank-agent/bank-mock:dev
+    ports:
+      - "8090:8080"
+    environment:
+      BANK_MOCK_EXECUTION_DELAY: 5s
+      BANK_MOCK_SIGN_OTP_CODE: "123456"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped

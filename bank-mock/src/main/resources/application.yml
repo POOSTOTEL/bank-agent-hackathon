@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: bank-mock
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+bank-mock:
+  zone: Europe/Minsk
+  iban:
+    # Большинство счетов в синтетических данных не проходят mod-97, поэтому по умолчанию проверяется только маска.
+    verify-checksum: false
+  sign:
+    otp-code: "123456"
+    known-user-ids: 30700047
+  execution:
+    delay: 5s
+    poll-interval: 1s
+    scheduling-enabled: true

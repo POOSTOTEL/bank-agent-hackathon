@@ -1,0 +1,62 @@
+[
+  {
+    "clientId": 2000000020,
+    "counterpartyId": "CP-001"
+  },
+  {
+    "clientId": 2000000020,
+    "counterpartyId": "CP-002"
+  },
+  {
+    "clientId": 2000000020,
+    "counterpartyId": "CP-003"
+  },
+  {
+    "clientId": 2000000021,
+    "counterpartyId": "CP-004"
+  },
+  {
+    "clientId": 2000000021,
+    "counterpartyId": "CP-005"
+  },
+  {
+    "clientId": 2000000022,
+    "counterpartyId": "CP-006"
+  },
+  {
+    "clientId": 2000000030,
+    "counterpartyId": "CP-007"
+  },
+  {
+    "clientId": 2000000030,
+    "counterpartyId": "CP-008"
+  },
+  {
+    "clientId": 2000000030,
+    "counterpartyId": "CP-009"
+  },
+  {
+    "clientId": 2000000030,
+    "counterpartyId": "CP-010"
+  },
+  {
+    "clientId": 2000000031,
+    "counterpartyId": "CP-011"
+  },
+  {
+    "clientId": 2000000031,
+    "counterpartyId": "CP-012"
+  },
+  {
+    "clientId": 2000000031,
+    "counterpartyId": "CP-013"
+  },
+  {
+    "clientId": 2000000032,
+    "counterpartyId": "CP-014"
+  },
+  {
+    "clientId": 2000000032,
+    "counterpartyId": "CP-015"
+  }
+]
