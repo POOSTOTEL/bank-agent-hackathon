@@ -24,3 +24,16 @@ platform:
         base-url: ${RETRIEVAL_PROCESSOR_URL:http://localhost:8085}
         connect-timeout: 2s
         read-timeout: 30s
+
+payment-processor:
+  search:
+    default-limit: 20
+    lookalike-suggestions: 3
+  intent:
+    time-to-live: 5m
+    otp-attempts: 3
+    # Должен превышать read-timeout клиента bank-adapter: пока подпись в пути, намерение не трогают.
+    signature-claim-timeout: 60s
+    expiry-poll-interval: 1s
+    expiry-batch-size: 100
+    list-limit: 50
