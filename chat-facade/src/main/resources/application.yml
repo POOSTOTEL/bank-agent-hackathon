@@ -9,9 +9,19 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      # Redis - только кэш контекста: при его недоступности запрос не должен ждать дольше этого.
+      # Первое соединение после старта JVM (разрешение имени, инициализация Netty) дольше 500 мс.
+      connect-timeout: 2s
+      timeout: 500ms
 
 server:
   port: 8081
+
+# Недоступный Redis не делает сервис нездоровым: контекст чата восстанавливается из PostgreSQL.
+management:
+  health:
+    redis:
+      enabled: false
 
 # Адрес приёмника трасс, метрик и логов задаётся переменной OTEL_EXPORTER_OTLP_ENDPOINT: Spring Boot читает
 # её сам, без переменной экспорт выключен. Остальные общие настройки - platform-defaults.properties.
@@ -46,3 +56,14 @@ chat-facade:
   session-token-secret: ${SESSION_TOKEN_SECRET:local-development-session-token-secret}
   demo-client-ids: ${DEMO_CLIENT_IDS:2000000020,2000000021,2000000022,2000000023,2000000024,2000000030,2000000031,2000000032,2000000033,2000000034}
   demo-user-id: ${DEMO_USER_ID:30700047}
+  session-ttl: 12h
+  context:
+    size: 50
+    ttl: 24h
+  # Меньше предела тела запроса в edge/nginx.conf (15 МБ).
+  max-audio-size: 10MB
+  overview:
+    recent-payments-limit: 10
+    recent-payments-period: 90d
+  # Часовой пояс банка: по нему считается «сегодня» для периода последних платежей.
+  bank-zone: Europe/Minsk
