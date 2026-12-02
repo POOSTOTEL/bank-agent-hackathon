@@ -60,5 +60,5 @@ def test_cancelled_payment_is_not_sent(page: Page, bank: BankDocuments) -> None:
     page.locator("[data-test=payment-cancel]").click()
 
     expect(page.locator("[data-test=payment-status]")).to_have_text("Отменён", timeout=TURN_TIMEOUT_MS)
-    expect(page.locator("[data-test=payment-outcome]")).to_have_text(re.compile("в банк он не отправлен"))
+    expect(page.locator("[data-test=payment-outcome]")).to_have_text(re.compile("не подписан и исполнен не будет"))
     assert signed_documents(bank).keys() == signed_before.keys()

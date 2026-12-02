@@ -20,11 +20,14 @@
 | Только инфраструктура | `docker compose up -d postgres redis kafka` |
 | Вся система | `docker compose up -d --build` |
 | Один сервис без зависимостей | `docker compose up -d --build --no-deps <сервис>` |
-| Система с наблюдаемостью | `docker compose --profile observability up -d --build` |
+| Система с локальными моделями (закрытый контур) | `docker compose --profile local-llm up -d --build` |
+| Система с наблюдаемостью (в `.env` `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318`) | `docker compose --profile observability up -d --build` |
 | Система с локальным распознаванием речи | `docker compose --profile voice up -d --build` |
 | Состояние | `docker compose ps` |
 
 Профили складываются: `--profile observability --profile voice`.
+
+Профиль `local-llm`: `llm-local` (Qwen3-4B, llama.cpp CUDA 12.4, нужен GPU NVIDIA с драйвером 550+) и `embedding-local` (bge-m3 на CPU). При первом старте модели (около 3 ГБ) скачиваются с Hugging Face в том `llm-models`, healthcheck зеленеет после загрузки. Без GPU уберите у `llm-local` блок `deploy` и `--n-gpu-layers`: модель заработает на CPU, но шаг агента займёт минуты. Ход агента должен уложиться в 60 секунд: первый шаг - около 5 600 токенов промпта и инструментов. Скорость модели проверяется ответом `timings` llama.cpp (`prompt_per_second`, `predicted_per_second`); ноутбучный GPU в энергосберегающем режиме (лимит мощности ниже штатного, см. `nvidia-smi -q -d POWER,PERFORMANCE`) даёт единицы токенов в секунду, и ход не укладывается в предел.
 
 Проверка инфраструктуры - топики, схемы с владельцами, `search_path` ролей, расширения, права `grafana_reader`, настройки памяти Redis:
 

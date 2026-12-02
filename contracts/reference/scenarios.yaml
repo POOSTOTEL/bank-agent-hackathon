@@ -678,7 +678,7 @@ scenarios:
         arguments: {}
       - final:
           kind: ANSWER
-          text: "Платёж отменён, в банк ничего не отправлено."
+          text: "Платёж отменён: черновик в банке не подписан и исполнен не будет."
           facts:
             - text: "Намерение ${steps[0].data.intentId} на ${steps[0].data.requisites.amount} ${steps[0].data.requisites.currency} получателю ${steps[0].data.requisites.recipient.name} отменено"
               step: 0

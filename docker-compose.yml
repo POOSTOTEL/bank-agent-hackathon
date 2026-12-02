@@ -12,7 +12,8 @@ x-service-healthcheck: &service-healthcheck
 
 x-java-environment: &java-environment
   KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+  # Empty unless the `observability` profile runs: export to a missing collector only fills the logs with errors.
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
 
 x-postgres-environment: &postgres-environment
   POSTGRES_HOST: postgres
@@ -241,14 +242,16 @@ services:
     ports:
       - "8000:8000"
     environment:
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      # Empty model settings select the closed contour of the `local-llm` profile. Its servers need no key,
+      # but OpenAI SDKs refuse an empty one.
       LLM_DEFAULT_PROFILE: ${LLM_DEFAULT_PROFILE}
-      LLM_BASE_URL: ${LLM_BASE_URL}
-      LLM_API_KEY: ${LLM_API_KEY}
-      LLM_MODEL: ${LLM_MODEL}
-      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL}
-      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY}
-      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://llm-local:8080/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-not-required}
+      LLM_MODEL: ${LLM_MODEL:-qwen3-4b}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:-http://embedding-local:8080/v1}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-not-required}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-bge-m3}
       EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS}
       RERANK_BASE_URL: ${RERANK_BASE_URL}
       RERANK_API_KEY: ${RERANK_API_KEY}
@@ -383,6 +386,55 @@ services:
       start_interval: 3s
     restart: unless-stopped
 
+  # Closed contour of the models (section 5.2 of the specification): open-source models on OpenAI-compatible
+  # llama.cpp servers inside the stand, so bank data sent to a model never leaves it. Models are downloaded
+  # from Hugging Face into the volume on the first start; in an isolated network put the files there first.
+  # The chat model needs an NVIDIA GPU (driver 550+, CUDA 12.4 build); embeddings run on the CPU.
+  llm-local:
+    profiles: ["local-llm"]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b7973
+    environment:
+      LLAMA_CACHE: /models
+    # Thinking of Qwen3 is off: the answer has to fit the deadline of an agent step.
+    command: ["--hf-repo", "Qwen/Qwen3-4B-GGUF:Q4_K_M", "--alias", "qwen3-4b", "--jinja",
+              "--chat-template-kwargs", "{\"enable_thinking\":false}", "--ctx-size", "16384", "--n-gpu-layers", "99"]
+    volumes:
+      - llm-models:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 900s
+      start_interval: 5s
+    restart: unless-stopped
+
+  embedding-local:
+    profiles: ["local-llm"]
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda-b7973
+    environment:
+      LLAMA_CACHE: /models
+    # bge-m3 gives 1024 dimensions, the size of the vector column of retrieval; a batch holds a whole text.
+    command: ["--hf-repo", "gpustack/bge-m3-GGUF:Q8_0", "--alias", "bge-m3", "--embeddings", "--n-gpu-layers", "0",
+              "--ctx-size", "8192", "--batch-size", "8192", "--ubatch-size", "8192"]
+    volumes:
+      - llm-models:/models
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 600s
+      start_interval: 5s
+    restart: unless-stopped
+
   # OpenAI-compatible speech recognition on faster-whisper (the Speaches server).
   whisper:
     profiles: ["voice"]
@@ -415,3 +467,4 @@ volumes:
   postgres-data:
   kafka-data:
   whisper-models:
+  llm-models:
