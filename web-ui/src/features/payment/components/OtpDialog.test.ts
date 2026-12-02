@@ -216,7 +216,43 @@ describe('OtpDialog', () => {
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }))
 
-    expect(document.activeElement?.getAttribute('data-test')).toBe('modal-close')
+    expect(document.activeElement?.getAttribute('data-test')).toBe('sheet-close')
+  })
+
+  it('otpSheetSendsOnlyFromButton', async () => {
+    const reply = deferred<FakeResponse>()
+    server.on('POST', CONFIRM_PATH, () => reply.promise)
+    await openDialog()
+
+    expect(exists('sheet-handle')).toBe(true)
+    await typeCode('123456')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(server.sent('POST', CONFIRM_PATH)).toHaveLength(0)
+
+    await click('otp-submit')
+    expect(server.sent('POST', CONFIRM_PATH)).toHaveLength(1)
+
+    await click('otp-submit')
+    expect(server.sent('POST', CONFIRM_PATH)).toHaveLength(1)
+
+    reply.resolve(ok(intentState(paymentIntent({ status: 'CONFIRMED', documentStatus: 'ACCEPTED' }))))
+    await flushPromises()
+    expect(server.sent('POST', CONFIRM_PATH)).toHaveLength(1)
+  })
+
+  it('otpInputUsesNumericOneTimeCode', async () => {
+    await openDialog()
+    const input = element<HTMLInputElement>('otp-input')
+
+    expect(input.getAttribute('inputmode')).toBe('numeric')
+    expect(input.getAttribute('autocomplete')).toBe('one-time-code')
+    expect(input.getAttribute('maxlength')).toBe('6')
+
+    await typeCode('12a34')
+    expect(input.value).toBe('1234')
+    expect(element<HTMLButtonElement>('otp-submit').disabled).toBe(true)
+    await typeCode('123456')
+    expect(element<HTMLButtonElement>('otp-submit').disabled).toBe(false)
   })
 
   it('agentActionOpensDialogButNeverSendsCode', async () => {

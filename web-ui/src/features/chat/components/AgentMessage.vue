@@ -88,16 +88,17 @@ const author = computed(() =>
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
+  max-width: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-4);
   border-radius: var(--radius-lg);
   border-top-left-radius: var(--radius-sm);
   background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
 }
 
 .agent--event {
-  border-style: dashed;
   background: var(--color-info-soft);
+  box-shadow: none;
 }
 
 .agent__meta {
@@ -110,7 +111,7 @@ const author = computed(() =>
 
 .agent__author {
   font-weight: var(--font-weight-bold);
-  color: var(--color-text);
+  color: var(--color-accent-text);
 }
 
 .agent__text {

@@ -2,6 +2,8 @@
 import type { TurnStep } from '@/shared/api/types'
 import { formatDuration } from '@/shared/format/datetime'
 import { ru } from '@/shared/i18n/ru'
+import IconChevron from '@/shared/ui/icons/IconChevron.vue'
+import StatusDot from '@/shared/ui/StatusDot.vue'
 
 import SourceList from './SourceList.vue'
 
@@ -23,7 +25,10 @@ function formatArgument(value: unknown): string {
 
 <template>
   <details v-if="steps.length > 0" class="steps" data-test="steps">
-    <summary class="steps__summary">{{ ru.steps.title(steps.length) }}</summary>
+    <summary class="steps__summary">
+      {{ ru.steps.title(steps.length) }}
+      <IconChevron class="steps__chevron" />
+    </summary>
     <ol class="steps__list">
       <li
         v-for="step in steps"
@@ -33,6 +38,7 @@ function formatArgument(value: unknown): string {
         data-test="step"
       >
         <p class="step__head">
+          <StatusDot :tone="step.status === 'FAILED' ? 'danger' : 'success'" />
           <span class="step__number">{{ step.number }}.</span>
           <span class="step__title">{{ stepTitle(step) }}</span>
           <code v-if="step.tool !== null" class="step__tool">{{ step.tool }}</code>
@@ -69,50 +75,56 @@ function formatArgument(value: unknown): string {
 .steps__summary {
   display: flex;
   align-items: center;
-  min-height: var(--size-touch);
+  gap: var(--space-1);
   width: fit-content;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  color: var(--color-accent);
+  min-height: var(--size-touch);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
   font-weight: var(--font-weight-medium);
+  list-style: none;
   cursor: pointer;
-}
-
-.steps__summary::before {
-  content: '▸';
-  margin-right: var(--space-2);
-}
-
-.steps[open] .steps__summary::before {
-  content: '▾';
 }
 
 .steps__summary::-webkit-details-marker {
   display: none;
 }
 
+.steps__chevron {
+  transition: transform var(--duration-fast);
+}
+
+.steps[open] .steps__chevron {
+  transform: rotate(180deg);
+}
+
 .steps__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  margin-top: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 .step {
   padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
 }
 
-.step--failed {
-  border-color: var(--color-danger);
+.step + .step {
+  border-top: 1px solid var(--color-border);
 }
 
 .step__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
+}
+
+.step__number {
+  color: var(--color-text-muted);
 }
 
 .step__title {
@@ -127,6 +139,7 @@ function formatArgument(value: unknown): string {
 }
 
 .step__status {
+  font-size: var(--font-size-xs);
   color: var(--color-success);
 }
 
@@ -137,6 +150,7 @@ function formatArgument(value: unknown): string {
 
 .step__duration {
   margin-left: auto;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   white-space: nowrap;
 }

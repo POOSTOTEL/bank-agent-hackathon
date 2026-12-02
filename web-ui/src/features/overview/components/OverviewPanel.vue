@@ -1,15 +1,22 @@
+<script lang="ts">
+export type OverviewView = 'balances' | 'payments'
+</script>
+
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
-import type { Payment } from '@/shared/api/types'
+import type { Payment, PaymentStatus } from '@/shared/api/types'
 import { formatAccount } from '@/shared/format/account'
 import { formatCalendarDate } from '@/shared/format/datetime'
-import { formatMoney } from '@/shared/format/money'
 import { ru } from '@/shared/i18n/ru'
+import Amount from '@/shared/ui/Amount.vue'
 import AppButton from '@/shared/ui/AppButton.vue'
 import InlineNotice from '@/shared/ui/InlineNotice.vue'
+import StatusDot, { type StatusTone } from '@/shared/ui/StatusDot.vue'
 
 import { useOverviewStore } from '../store/overviewStore'
+
+defineProps<{ view: OverviewView }>()
 
 const store = useOverviewStore()
 
@@ -22,16 +29,26 @@ onMounted(() => {
 function paymentStatus(payment: Payment): string {
   return payment.statusDescription ?? ru.payment.documentStatus[payment.status]
 }
+
+function paymentTone(status: PaymentStatus): StatusTone {
+  switch (status) {
+    case 'ACCEPTED':
+    case 'EXECUTED':
+      return 'success'
+    case 'REJECTED':
+      return 'danger'
+    case 'UNKNOWN':
+      return 'muted'
+    case 'DRAFT':
+    case 'READY_TO_SIGN':
+    case 'AWAITING_SECOND_SIGNATURE':
+      return 'pending'
+  }
+}
 </script>
 
 <template>
   <div class="overview" data-test="overview">
-    <div class="overview__toolbar">
-      <AppButton variant="ghost" :busy="store.loading" @click="store.load()">
-        {{ ru.overview.refresh }}
-      </AppButton>
-    </div>
-
     <InlineNotice v-if="store.error !== null" retryable @retry="store.load()">
       {{ store.error }}
     </InlineNotice>
@@ -48,8 +65,13 @@ function paymentStatus(payment: Payment): string {
         {{ ru.overview.section[section.section] }}: {{ section.message }}
       </InlineNotice>
 
-      <section class="overview__section" :aria-label="ru.overview.balances">
-        <h3 class="overview__title">{{ ru.overview.balances }}</h3>
+      <section v-if="view === 'balances'" class="overview__section" :aria-label="ru.overview.balances">
+        <div v-if="store.overview.totals.length > 0" class="overview__totals">
+          <p class="overview__caption">{{ ru.overview.total }}</p>
+          <p v-for="total in store.overview.totals" :key="total.currency" class="overview__total">
+            <Amount :value="total.amount" :currency="total.currency" />
+          </p>
+        </div>
         <p
           v-if="
             store.overview.balances.length === 0 && store.overview.unavailableAccounts.length === 0
@@ -65,28 +87,23 @@ function paymentStatus(payment: Payment): string {
             class="overview__item"
             data-test="overview-balance"
           >
-            <span class="overview__account">{{ formatAccount(balance.account) }}</span>
             <span class="overview__amount">
-              {{ formatMoney(balance.balance, balance.currency) }}
+              <Amount :value="balance.balance" :currency="balance.currency" />
             </span>
+            <span class="overview__account">{{ formatAccount(balance.account) }}</span>
           </li>
           <li
             v-for="account in store.overview.unavailableAccounts"
             :key="account.account"
             class="overview__item"
           >
-            <span class="overview__account">{{ formatAccount(account.account) }}</span>
             <span class="overview__unavailable">{{ account.message }}</span>
+            <span class="overview__account">{{ formatAccount(account.account) }}</span>
           </li>
         </ul>
-        <p v-for="total in store.overview.totals" :key="total.currency" class="overview__total">
-          {{ ru.overview.total }}
-          <strong>{{ formatMoney(total.amount, total.currency) }}</strong>
-        </p>
       </section>
 
-      <section class="overview__section" :aria-label="ru.overview.recentPayments">
-        <h3 class="overview__title">{{ ru.overview.recentPayments }}</h3>
+      <section v-else class="overview__section" :aria-label="ru.overview.recentPayments">
         <p v-if="store.overview.recentPayments.length === 0" class="overview__muted">
           {{ ru.overview.noPayments }}
         </p>
@@ -97,29 +114,35 @@ function paymentStatus(payment: Payment): string {
             class="overview__item"
             data-test="overview-payment"
           >
-            <span class="overview__payment-head">
-              <span>{{ payment.recipientName ?? ru.overview.recipientMissing }}</span>
-              <span class="overview__amount">
-                {{
-                  payment.amount === null
-                    ? ru.overview.amountMissing
-                    : formatMoney(payment.amount, payment.currency)
-                }}
-              </span>
-            </span>
-            <span class="overview__payment-meta">
-              <template v-if="payment.documentDate !== null">
-                {{ formatCalendarDate(payment.documentDate) }} ·
-              </template>
+            <span class="overview__status">
+              <StatusDot :tone="paymentTone(payment.status)" />
               {{ paymentStatus(payment) }}
+              <template v-if="payment.documentDate !== null">
+                · {{ formatCalendarDate(payment.documentDate) }}
+              </template>
             </span>
-            <span v-if="payment.purpose !== null" class="overview__payment-meta">
+            <span class="overview__amount">
+              <Amount
+                v-if="payment.amount !== null"
+                :value="payment.amount"
+                :currency="payment.currency ?? ''"
+              />
+              <template v-else>{{ ru.overview.amountMissing }}</template>
+            </span>
+            <span class="overview__recipient">
+              {{ payment.recipientName ?? ru.overview.recipientMissing }}
+            </span>
+            <span v-if="payment.purpose !== null" class="overview__muted">
               {{ payment.purpose }}
             </span>
           </li>
         </ul>
       </section>
     </template>
+
+    <AppButton variant="ghost" :busy="store.loading" @click="store.load()">
+      {{ ru.overview.refresh }}
+    </AppButton>
   </div>
 </template>
 
@@ -127,27 +150,38 @@ function paymentStatus(payment: Payment): string {
 .overview {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-4);
-}
-
-.overview__toolbar {
-  display: flex;
-  justify-content: flex-end;
+  gap: var(--space-3);
 }
 
 .overview__section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
-.overview__title {
-  font-size: var(--font-size-md);
+.overview__totals {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-accent);
+  color: var(--color-user-bubble-text);
 }
 
-.overview__muted,
-.overview__payment-meta {
+.overview__totals :deep(.amount__currency) {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.overview__caption {
+  font-size: var(--font-size-sm);
+  opacity: 0.9;
+}
+
+.overview__total {
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.overview__muted {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
@@ -155,43 +189,48 @@ function paymentStatus(payment: Payment): string {
 .overview__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
 }
 
 .overview__item {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.overview__item + .overview__item {
+  border-top: 1px solid var(--color-border);
+}
+
+.overview__amount {
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
 }
 
 .overview__account {
-  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.overview__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
-.overview__amount {
-  font-weight: var(--font-weight-bold);
-  white-space: nowrap;
+.overview__recipient {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 .overview__unavailable {
   font-size: var(--font-size-sm);
   color: var(--color-warning);
-}
-
-.overview__total {
-  font-size: var(--font-size-sm);
-}
-
-.overview__payment-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
 }
 </style>

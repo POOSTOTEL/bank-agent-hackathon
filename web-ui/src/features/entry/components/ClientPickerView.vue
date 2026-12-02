@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { ROUTE } from '@/app/router'
 import type { ClientType } from '@/shared/api/types'
+import { shortClientName, withoutLegalForm } from '@/shared/format/clientName'
 import { ru } from '@/shared/i18n/ru'
 import InlineNotice from '@/shared/ui/InlineNotice.vue'
 
@@ -21,6 +22,11 @@ async function pick(clientId: number): Promise<void> {
   if (store.isAuthenticated) {
     await router.push({ name: ROUTE.module })
   }
+}
+
+/** First letter of the name after the legal form, as on the bank's organisation switcher. */
+function initial(name: string): string {
+  return withoutLegalForm(name).charAt(0).toUpperCase()
 }
 
 function clientTypeLabel(type: ClientType | null): string {
@@ -57,7 +63,8 @@ function clientTypeLabel(type: ClientType | null): string {
             data-test="client"
             @click="pick(client.clientId)"
           >
-            <span class="client__name">{{ client.name }}</span>
+            <span class="client__avatar" aria-hidden="true">{{ initial(client.name) }}</span>
+            <span class="client__name">{{ shortClientName(client.name) }}</span>
             <span class="client__meta">
               {{ clientTypeLabel(client.type) }} · {{ ru.login.unp }} {{ client.unp }} ·
               {{ ru.login.accounts(client.accountCount) }}
@@ -74,61 +81,68 @@ function clientTypeLabel(type: ClientType | null): string {
 .login {
   display: flex;
   justify-content: center;
-  min-height: 100%;
+  min-height: 100dvh;
   padding: var(--space-4);
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
 }
 
 .login__card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   width: 100%;
-  max-width: 560px;
+  max-width: var(--size-module);
   margin: auto 0;
-  padding: var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-raised);
 }
 
 .login__title {
   font-size: var(--font-size-xl);
   line-height: var(--line-height-tight);
+  text-align: center;
 }
 
 .login__hint,
 .login__status {
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+  text-align: center;
 }
 
 .login__clients {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  overflow: hidden;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.login__clients > li + li {
+  border-top: 1px solid var(--color-border);
 }
 
 .client {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  align-items: center;
   width: 100%;
   min-height: var(--size-touch);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  border: 0;
+  background: transparent;
   text-align: left;
   cursor: pointer;
 }
 
 .client:hover:not(:disabled) {
-  border-color: var(--color-accent);
   background: var(--color-accent-soft);
 }
 
 .client:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: progress;
 }
 
@@ -136,27 +150,34 @@ function clientTypeLabel(type: ClientType | null): string {
   cursor: not-allowed;
 }
 
+.client__avatar {
+  display: inline-flex;
+  grid-row: span 3;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-bold);
+}
+
 .client__name {
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-bold);
 }
 
 .client__meta {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
 .client__busy {
-  font-size: var(--font-size-sm);
+  width: fit-content;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-warning-soft);
+  font-size: var(--font-size-xs);
   color: var(--color-warning);
-}
-
-@media (min-width: 768px) {
-  .login__card {
-    padding: var(--space-6);
-  }
-
-  .login__title {
-    font-size: var(--font-size-xxl);
-  }
 }
 </style>

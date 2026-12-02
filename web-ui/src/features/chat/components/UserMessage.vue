@@ -17,12 +17,13 @@ defineProps<{ text: string; voice: boolean; time: string | null }>()
 
 <style scoped>
 .user {
-  max-width: min(85%, 36rem);
+  max-width: 85%;
   margin-left: auto;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-lg);
   border-bottom-right-radius: var(--radius-sm);
   background: var(--color-user-bubble);
+  box-shadow: var(--shadow-raised);
   color: var(--color-user-bubble-text);
 }
 

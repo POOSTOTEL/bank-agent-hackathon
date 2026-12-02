@@ -1,0 +1,6 @@
+<template>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M15 5l-7 7 7 7" />
+  </svg>
+</template>
+

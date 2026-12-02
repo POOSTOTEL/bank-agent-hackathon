@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { formatDateTime } from '@/shared/format/datetime'
 import { ru } from '@/shared/i18n/ru'
+import { useTheme } from '@/shared/theme/theme'
 import AppButton from '@/shared/ui/AppButton.vue'
+import IconNewChat from '@/shared/ui/icons/IconNewChat.vue'
+import IconTheme from '@/shared/ui/icons/IconTheme.vue'
 import InlineNotice from '@/shared/ui/InlineNotice.vue'
 
 import { useChatStore } from '../store/chatStore'
 
 const emit = defineEmits<{ navigate: [] }>()
 const store = useChatStore()
+const { theme, toggleTheme } = useTheme()
 
 function startNewChat(): void {
   store.startNewChat()
@@ -25,9 +29,10 @@ function openChat(chatId: string): void {
     <AppButton
       variant="primary"
       :disabled="store.awaitingAgent"
-      data-test="new-chat"
+      data-test="history-new-chat"
       @click="startNewChat"
     >
+      <IconNewChat />
       {{ ru.chat.newChat }}
     </AppButton>
 
@@ -36,8 +41,8 @@ function openChat(chatId: string): void {
     </InlineNotice>
     <p v-else-if="store.chats.length === 0" class="chats__empty">{{ ru.chat.noChats }}</p>
 
-    <ul class="chats__list">
-      <li v-for="chat in store.chats" :key="chat.chatId">
+    <ul v-if="store.chats.length > 0" class="chats__list">
+      <li v-for="chat in store.chats" :key="chat.chatId" class="chats__entry">
         <button
           type="button"
           class="chats__item"
@@ -54,6 +59,17 @@ function openChat(chatId: string): void {
         </button>
       </li>
     </ul>
+
+    <button
+      type="button"
+      class="chats__theme"
+      :aria-pressed="theme === 'dark'"
+      data-test="theme-toggle"
+      @click="toggleTheme"
+    >
+      <IconTheme />
+      {{ theme === 'dark' ? ru.theme.switchToLight : ru.theme.switchToDark }}
+    </button>
   </nav>
 </template>
 
@@ -62,7 +78,6 @@ function openChat(chatId: string): void {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4);
 }
 
 .chats__empty {
@@ -73,24 +88,30 @@ function openChat(chatId: string): void {
 .chats__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.chats__entry + .chats__entry {
+  border-top: 1px solid var(--color-border);
 }
 
 .chats__item {
   display: flex;
   flex-direction: column;
+  gap: var(--space-1);
   width: 100%;
   min-height: var(--size-touch);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
   background: transparent;
   text-align: left;
   cursor: pointer;
 }
 
 .chats__item:hover:not(:disabled) {
-  background: var(--color-surface-muted);
+  background: var(--color-accent-soft);
 }
 
 .chats__item:disabled {
@@ -98,13 +119,14 @@ function openChat(chatId: string): void {
 }
 
 .chats__item--active {
-  border-color: var(--color-accent);
   background: var(--color-accent-soft);
+  box-shadow: inset var(--space-1) 0 0 var(--color-accent);
 }
 
 .chats__title {
   display: -webkit-box;
   overflow: hidden;
+  font-weight: var(--font-weight-medium);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -113,5 +135,22 @@ function openChat(chatId: string): void {
 .chats__time {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+.chats__theme {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.chats__theme:hover {
+  color: var(--color-text);
 }
 </style>

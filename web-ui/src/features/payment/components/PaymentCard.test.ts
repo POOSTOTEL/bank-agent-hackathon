@@ -60,6 +60,36 @@ describe('PaymentCard', () => {
     expect(card.get('[data-test="payment-timer"]').text()).toContain('10:00')
   })
 
+  it('paymentCardShowsAllRequisites', async () => {
+    const card = await mountCard(paymentIntent())
+
+    function row(testId: string): { label: string; value: string } {
+      const value = card.get(`[data-test="${testId}"]`)
+      const label = value.element.closest('[data-test="payment-row"]')?.querySelector('dt')?.textContent ?? ''
+      return { label: label.trim(), value: value.text() }
+    }
+
+    expect(card.get('[data-test="payment-amount"]').text()).toBe(`1${NBSP}250,50${NBSP}BYN`)
+    expect(card.get('[data-test="payment-amount"] [data-test="amount-currency"]').text()).toBe('BYN')
+    expect(row('payment-recipient')).toEqual({ label: ru.payment.field.RECIPIENT_NAME, value: 'ООО АСТРА' })
+    expect(row('payment-unp')).toEqual({ label: ru.payment.field.RECIPIENT_UNP, value: '190000007' })
+    expect(row('payment-recipient-account')).toEqual({
+      label: ru.payment.field.RECIPIENT_ACCOUNT,
+      value: 'BY86 ALFA 3012 2000 0000 0000 0002',
+    })
+    expect(row('payment-purpose')).toEqual({
+      label: ru.payment.field.PURPOSE,
+      value: 'Оплата по счёту 15 от 18.05.2026',
+    })
+    expect(row('payment-payer-account')).toEqual({
+      label: ru.payment.field.PAYER_ACCOUNT,
+      value: 'BY20 ALFA 3013 2000 0000 0000 0001',
+    })
+    const actions = card.get('[data-test="payment-actions"]')
+    expect(actions.find('[data-test="payment-confirm"]').exists()).toBe(true)
+    expect(actions.find('[data-test="payment-cancel"]').exists()).toBe(true)
+  })
+
   it('showsInsufficientFundsWarningWithAmounts', async () => {
     const card = await mountCard(
       paymentIntent({

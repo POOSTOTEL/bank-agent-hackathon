@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, type Ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -12,11 +12,16 @@ const FOCUSABLE_SELECTOR = [
 const INITIAL_FOCUS_SELECTOR = '[data-initial-focus]'
 
 /**
- * Keeps keyboard focus inside `container` while the owning component is mounted, closes it on
- * Escape and returns focus to the element that had it before.
+ * Keeps keyboard focus inside `container` while `active` is true, calls `close` on Escape and
+ * returns focus to the element that had it before activation.
  */
-export function useFocusTrap(container: Ref<HTMLElement | null>, close: () => void): void {
+export function useFocusTrap(
+  container: Ref<HTMLElement | null>,
+  close: () => void,
+  active: Ref<boolean>,
+): void {
   let previouslyFocused: HTMLElement | null = null
+  let trapping = false
 
   function focusableElements(): HTMLElement[] {
     return Array.from(container.value?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? [])
@@ -39,12 +44,12 @@ export function useFocusTrap(container: Ref<HTMLElement | null>, close: () => vo
       container.value?.focus()
       return
     }
-    const active = document.activeElement
-    const outside = !(active instanceof Node) || container.value?.contains(active) !== true
-    if (event.shiftKey && (active === first || outside)) {
+    const focused = document.activeElement
+    const outside = !(focused instanceof Node) || container.value?.contains(focused) !== true
+    if (event.shiftKey && (focused === first || outside)) {
       event.preventDefault()
       last.focus()
-    } else if (!event.shiftKey && (active === last || outside)) {
+    } else if (!event.shiftKey && (focused === last || outside)) {
       event.preventDefault()
       first.focus()
     }
@@ -61,14 +66,32 @@ export function useFocusTrap(container: Ref<HTMLElement | null>, close: () => vo
     }
   }
 
-  onMounted(() => {
+  async function start(): Promise<void> {
+    if (trapping) {
+      return
+    }
+    trapping = true
     previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
     document.addEventListener('keydown', onKeydown)
+    await nextTick()
     focusInitialElement()
-  })
+  }
 
-  onBeforeUnmount(() => {
+  function stop(): void {
+    if (!trapping) {
+      return
+    }
+    trapping = false
     document.removeEventListener('keydown', onKeydown)
     previouslyFocused?.focus()
+    previouslyFocused = null
+  }
+
+  watch(active, (isActive) => (isActive ? void start() : stop()))
+  onMounted(() => {
+    if (active.value) {
+      void start()
+    }
   })
+  onBeforeUnmount(stop)
 }

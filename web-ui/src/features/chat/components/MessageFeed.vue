@@ -155,10 +155,8 @@ onMounted(scrollToLatest)
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  max-width: var(--size-content-max);
   min-height: 100%;
-  margin: 0 auto;
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-4);
 }
 
 .feed__list {
@@ -183,6 +181,12 @@ onMounted(scrollToLatest)
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  width: fit-content;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border-top-left-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
 }
 
 .feed__failure {

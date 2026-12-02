@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AnswerFact, Assumption, DataGap } from '@/shared/api/types'
 import { ru } from '@/shared/i18n/ru'
+import StatusDot from '@/shared/ui/StatusDot.vue'
 
 import SourceList from './SourceList.vue'
 
@@ -10,7 +11,7 @@ defineProps<{ facts: AnswerFact[]; assumptions: Assumption[]; gaps: DataGap[] }>
 <template>
   <div v-if="facts.length + assumptions.length + gaps.length > 0" class="basis">
     <section v-if="facts.length > 0" class="basis__block basis__block--facts" data-test="facts">
-      <h4 class="basis__title">{{ ru.answer.facts }}</h4>
+      <h4 class="basis__title"><StatusDot tone="success" />{{ ru.answer.facts }}</h4>
       <ul class="basis__list">
         <li v-for="(fact, index) in facts" :key="index" data-test="fact">
           <p>{{ fact.text }}</p>
@@ -25,7 +26,7 @@ defineProps<{ facts: AnswerFact[]; assumptions: Assumption[]; gaps: DataGap[] }>
       class="basis__block basis__block--assumptions"
       data-test="assumptions"
     >
-      <h4 class="basis__title">{{ ru.answer.assumptions }}</h4>
+      <h4 class="basis__title"><StatusDot tone="warning" />{{ ru.answer.assumptions }}</h4>
       <ul class="basis__list">
         <li v-for="(assumption, index) in assumptions" :key="index" data-test="assumption">
           <p>{{ assumption.text }}</p>
@@ -40,7 +41,7 @@ defineProps<{ facts: AnswerFact[]; assumptions: Assumption[]; gaps: DataGap[] }>
     </section>
 
     <section v-if="gaps.length > 0" class="basis__block basis__block--gaps" data-test="gaps">
-      <h4 class="basis__title">{{ ru.answer.gaps }}</h4>
+      <h4 class="basis__title"><StatusDot tone="muted" />{{ ru.answer.gaps }}</h4>
       <ul class="basis__list">
         <li v-for="(gap, index) in gaps" :key="index" data-test="gap">
           <p>{{ gap.text }}</p>
@@ -63,35 +64,31 @@ defineProps<{ facts: AnswerFact[]; assumptions: Assumption[]; gaps: DataGap[] }>
 .basis__block {
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  border-left: var(--space-1) solid;
-  font-size: var(--font-size-sm);
-}
-
-.basis__block--facts {
-  background: var(--color-success-soft);
-  border-color: var(--color-success);
-}
-
-.basis__block--assumptions {
-  background: var(--color-warning-soft);
-  border-color: var(--color-warning);
-}
-
-.basis__block--gaps {
   background: var(--color-surface-muted);
-  border-color: var(--color-border-strong);
+  font-size: var(--font-size-sm);
 }
 
 .basis__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-bottom: var(--space-2);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .basis__list {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.basis__list > li + li {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
 }
 
 .basis__note {

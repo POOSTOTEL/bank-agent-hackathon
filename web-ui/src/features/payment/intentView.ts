@@ -7,6 +7,7 @@ import type {
 } from '@/shared/api/types'
 import { describeSource } from '@/shared/format/source'
 import { ru } from '@/shared/i18n/ru'
+import type { StatusTone } from '@/shared/ui/StatusDot.vue'
 
 /**
  * Status to show. An awaiting intent whose deadline has passed is shown as expired at once,
@@ -27,6 +28,21 @@ export function statusExplanation(intent: PaymentIntent, status: PaymentIntentSt
       : ru.payment.closeReason[intent.closeReason]
   }
   return ru.payment.statusText[status]
+}
+
+/** Colour of the status dot: the same scale as the bank's document lists. */
+export function statusTone(status: PaymentIntentStatus): StatusTone {
+  switch (status) {
+    case 'AWAITING_CONFIRMATION':
+      return 'pending'
+    case 'CONFIRMED':
+      return 'success'
+    case 'CANCELLED':
+    case 'EXPIRED':
+      return 'muted'
+    case 'FAILED':
+      return 'danger'
+  }
 }
 
 export interface RequisiteSourceGroup {

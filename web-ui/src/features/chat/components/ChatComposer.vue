@@ -4,6 +4,8 @@ import { computed, nextTick, ref, useId } from 'vue'
 import { formatElapsed } from '@/shared/format/datetime'
 import { ru } from '@/shared/i18n/ru'
 import AppButton from '@/shared/ui/AppButton.vue'
+import IconMic from '@/shared/ui/icons/IconMic.vue'
+import IconSend from '@/shared/ui/icons/IconSend.vue'
 
 import { useChatStore } from '../store/chatStore'
 import { isVoiceRecordingSupported, useVoiceRecorder } from '../voice/useVoiceRecorder'
@@ -77,38 +79,44 @@ function onEnter(event: KeyboardEvent): void {
     </div>
 
     <form v-else class="composer__form" @submit.prevent="send">
-      <label class="visually-hidden" :for="inputId">{{ ru.chat.inputLabel }}</label>
-      <textarea
-        :id="inputId"
-        ref="input"
-        v-model="draft"
-        class="composer__input"
-        rows="1"
-        :maxlength="MAX_MESSAGE_LENGTH"
-        :placeholder="ru.chat.inputPlaceholder"
-        enterkeyhint="send"
-        data-test="message-input"
-        @input="resizeInput"
-        @keydown.enter="onEnter"
-      />
-      <AppButton
-        v-if="voiceSupported"
-        class="composer__voice"
-        :disabled="store.awaitingAgent"
-        :aria-label="ru.voice.start"
-        :title="ru.voice.start"
-        data-test="voice-start"
-        @click="recorder.start()"
+      <div class="composer__field">
+        <label class="visually-hidden" :for="inputId">{{ ru.chat.inputLabel }}</label>
+        <textarea
+          :id="inputId"
+          ref="input"
+          v-model="draft"
+          class="composer__input"
+          rows="1"
+          :maxlength="MAX_MESSAGE_LENGTH"
+          :placeholder="ru.chat.inputPlaceholder"
+          enterkeyhint="send"
+          data-test="message-input"
+          @input="resizeInput"
+          @keydown.enter="onEnter"
+        />
+        <button
+          v-if="voiceSupported"
+          type="button"
+          class="composer__icon-button"
+          :disabled="store.awaitingAgent"
+          :aria-label="ru.voice.start"
+          :title="ru.voice.start"
+          data-test="voice-start"
+          @click="recorder.start()"
+        >
+          <IconMic />
+        </button>
+      </div>
+      <button
+        type="submit"
+        class="composer__send"
+        :disabled="!canSend"
+        :aria-label="ru.chat.send"
+        :title="ru.chat.send"
+        data-test="send"
       >
-        <svg class="composer__icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.900V22h2v-3.100A7 7 0 0 0 19 12Z"
-          />
-        </svg>
-      </AppButton>
-      <AppButton variant="primary" type="submit" :disabled="!canSend" data-test="send">
-        {{ ru.chat.send }}
-      </AppButton>
+        <IconSend />
+      </button>
     </form>
   </div>
 </template>
@@ -118,12 +126,11 @@ function onEnter(event: KeyboardEvent): void {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  width: 100%;
-  max-width: var(--size-content-max);
-  margin: 0 auto;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   /* The home indicator of a phone must not overlap the controls. */
   padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .composer__form,
@@ -138,22 +145,71 @@ function onEnter(event: KeyboardEvent): void {
   align-items: center;
 }
 
+.composer__field {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.composer__field:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
 .composer__input {
   flex: 1;
   min-width: 0;
   min-height: var(--size-touch);
   max-height: 30vh;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  padding: var(--space-2) var(--space-4);
+  /* 16px and more: iOS Safari does not zoom the page when the field gets focus. */
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-base);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
   resize: none;
 }
 
-.composer__icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: currentcolor;
+.composer__input:focus-visible {
+  outline: none;
+}
+
+.composer__icon-button,
+.composer__send {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.composer__icon-button {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.composer__icon-button:hover:not(:disabled) {
+  color: var(--color-accent-text);
+}
+
+.composer__send {
+  background: var(--gradient-accent);
+  color: var(--color-text-on-accent);
+}
+
+.composer__icon-button:disabled,
+.composer__send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .composer__indicator {

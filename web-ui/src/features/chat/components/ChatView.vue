@@ -1,23 +1,21 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 
-import OverviewPanel from '@/features/overview/components/OverviewPanel.vue'
+import AccountsSheet from '@/features/overview/components/AccountsSheet.vue'
 import OtpDialog from '@/features/payment/components/OtpDialog.vue'
-import { usePaymentStore } from '@/features/payment/store/paymentStore'
+import { useSessionStore } from '@/features/session/store/sessionStore'
 import { ru } from '@/shared/i18n/ru'
-import AppButton from '@/shared/ui/AppButton.vue'
-import SideDrawer from '@/shared/ui/SideDrawer.vue'
-import { LAPTOP_MEDIA_QUERY, useMediaQuery } from '@/shared/ui/useMediaQuery'
+import BottomSheet from '@/shared/ui/BottomSheet.vue'
 
 import { useChatStore } from '../store/chatStore'
 import ChatComposer from './ChatComposer.vue'
 import ChatList from './ChatList.vue'
 import MessageFeed from './MessageFeed.vue'
+import ModuleHeader from './ModuleHeader.vue'
 
 const chat = useChatStore()
-const payments = usePaymentStore()
-const isLaptop = useMediaQuery(LAPTOP_MEDIA_QUERY)
-const openDrawer = ref<'chats' | 'overview' | null>(null)
+const session = useSessionStore()
+const openSheet = ref<'history' | 'accounts' | null>(null)
 
 onMounted(async () => {
   await chat.loadChats()
@@ -27,57 +25,40 @@ onMounted(async () => {
   }
 })
 
-watch(isLaptop, (laptop) => {
-  if (laptop) {
-    openDrawer.value = null
-  }
-})
+/** Outside the bank's app the module is left by ending the demo session: it frees the client. */
+function closeModule(): void {
+  session.signOut()
+}
 </script>
 
 <template>
   <div class="chat-page">
-    <aside v-if="isLaptop" class="chat-page__side chat-page__side--left">
-      <ChatList />
-    </aside>
+    <ModuleHeader
+      :client-name="session.session?.clientName ?? null"
+      :new-chat-disabled="chat.awaitingAgent"
+      @close="closeModule"
+      @open-accounts="openSheet = 'accounts'"
+      @open-history="openSheet = 'history'"
+      @new-chat="chat.startNewChat()"
+    />
 
     <section class="chat-page__main" :aria-label="ru.chat.title">
-      <div v-if="!isLaptop" class="chat-page__toolbar">
-        <AppButton data-test="open-chats" @click="openDrawer = 'chats'">
-          {{ ru.chat.openList }}
-        </AppButton>
-        <AppButton data-test="open-overview" @click="openDrawer = 'overview'">
-          {{ ru.overview.open }}
-        </AppButton>
-      </div>
       <MessageFeed />
       <div class="chat-page__composer">
         <ChatComposer />
       </div>
     </section>
 
-    <aside v-if="isLaptop" class="chat-page__side chat-page__side--right" :aria-label="ru.overview.title">
-      <h2 class="chat-page__side-title">{{ ru.overview.title }}</h2>
-      <OverviewPanel />
-    </aside>
-
-    <SideDrawer
-      v-if="!isLaptop && openDrawer === 'chats'"
-      :title="ru.chat.listLabel"
-      side="left"
-      @close="openDrawer = null"
+    <BottomSheet
+      :open="openSheet === 'history'"
+      :title="ru.chat.historyTitle"
+      @close="openSheet = null"
     >
-      <ChatList @navigate="openDrawer = null" />
-    </SideDrawer>
-    <SideDrawer
-      v-if="!isLaptop && openDrawer === 'overview'"
-      :title="ru.overview.title"
-      side="right"
-      @close="openDrawer = null"
-    >
-      <OverviewPanel />
-    </SideDrawer>
+      <ChatList @navigate="openSheet = null" />
+    </BottomSheet>
+    <AccountsSheet :open="openSheet === 'accounts'" @close="openSheet = null" />
 
-    <OtpDialog v-if="payments.otpDialog !== null" />
+    <OtpDialog />
 
     <p class="visually-hidden" aria-live="polite" data-test="announcer">{{ chat.announcement }}</p>
   </div>
@@ -86,63 +67,22 @@ watch(isLaptop, (laptop) => {
 <style scoped>
 .chat-page {
   display: flex;
+  flex-direction: column;
   height: 100%;
   min-height: 0;
 }
 
 .chat-page__main {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
-  min-width: 0;
   min-height: 0;
 }
 
-.chat-page__toolbar {
-  display: flex;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.chat-page__toolbar > * {
-  flex: 1;
-}
-
+/* Sticky inside the column: the field stays at the bottom while the feed above it scrolls. */
 .chat-page__composer {
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.chat-page__side {
-  flex: none;
-  overflow-y: auto;
-  background: var(--color-surface);
-}
-
-.chat-page__side--left {
-  width: var(--size-sidebar);
-  border-right: 1px solid var(--color-border);
-}
-
-.chat-page__side--right {
-  width: var(--size-overview);
-  border-left: 1px solid var(--color-border);
-}
-
-.chat-page__side-title {
-  padding: var(--space-4) var(--space-4) 0;
-  font-size: var(--font-size-lg);
-}
-
-@media (min-width: 768px) {
-  .chat-page__toolbar {
-    justify-content: flex-end;
-  }
-
-  .chat-page__toolbar > * {
-    flex: none;
-  }
+  position: sticky;
+  bottom: 0;
 }
 </style>
