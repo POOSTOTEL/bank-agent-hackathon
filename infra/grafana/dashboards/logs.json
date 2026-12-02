@@ -99,7 +99,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service_name=~\"$service\"} | severity_text=~\"$level\" | trace_id=~\".*$traceId.*\""
+          "expr": "{service_name=~\"$service\"} | severity_text=~\"$level\" | trace_id=~\".*${traceId:regex}.*\""
         }
       ],
       "options": {

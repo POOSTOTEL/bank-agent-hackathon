@@ -28,7 +28,7 @@ services:
   edge:
     build:
       context: .
-      dockerfile: web-ui/Dockerfile
+      dockerfile: edge/Dockerfile
     image: bank-agent/edge:dev
     ports:
       - "80:80"
@@ -405,6 +405,7 @@ services:
       GF_AUTH_BASIC_ENABLED: "false"
       GF_SECURITY_ALLOW_EMBEDDING: "true"
       GF_USERS_VIEWERS_CAN_EDIT: "false"
+      GF_EXPLORE_ENABLED: "false"
     volumes:
       - ./infra/grafana/provisioning/datasources/audit-postgres.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/audit-postgres.yaml:ro
       - ./infra/grafana/provisioning/dashboards/bank-agent.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/bank-agent.yaml:ro

@@ -80,7 +80,7 @@ docker compose exec redis redis-cli config get 'maxmemory*'
 
 Дашборды: JSON-файл, положенный в `grafana/dashboards`, появляется в папке `Bank Agent`. Файлы читаются при старте Grafana, поэтому после добавления или правки нужен `docker compose --profile observability restart otel-lgtm`.
 
-Дашборды открываются по адресам `/grafana/d/<uid>?kiosk`: `bank-agent-services`, `bank-agent-agent-llm`, `bank-agent-audit`, `bank-agent-logs`. Логи одного хода: `/grafana/d/bank-agent-logs?var-traceId=<traceId>&kiosk`; пустой `traceId` показывает все записи, фильтры `service` и `level` складываются с ним. Проверка доступности: `GET /grafana/api/health`. `edge` проксирует `/grafana/` на `otel-lgtm:3000`, адрес разрешается по имени при каждом запросе, поэтому `edge` стартует и без профиля.
+Дашборды открываются по адресам `/grafana/d/<uid>?kiosk`: `bank-agent-services`, `bank-agent-agent-llm`, `bank-agent-audit`, `bank-agent-logs`. Логи одного хода: `/grafana/d/bank-agent-logs?var-traceId=<traceId>&kiosk`; пустой `traceId` показывает все записи, фильтры `service` и `level` складываются с ним. Проверка доступности: `GET /grafana/api/health`. Explore отключён (`GF_EXPLORE_ENABLED=false`). Анонимный зритель через панели всё же запрашивает источник `Audit` (роль `grafana_reader`, только чтение): это те же данные, что показывает админ-панель; на VPS доступ к `/grafana/` закрыт ключом стенда в `caddy`. `edge` проксирует `/grafana/` на `otel-lgtm:3000`, адрес разрешается по имени при каждом запросе, поэтому `edge` стартует и без профиля.
 
 Метрики, логи и трассы хранятся внутри контейнера и пропадают при его пересоздании.
 

@@ -45,3 +45,15 @@ def test_grafana_allows_embedding(http: httpx.Client) -> None:
     response = http.get(f"{GRAFANA}/d/bank-agent-services")
 
     assert response.headers.get("x-frame-options", "").lower() != "deny"
+
+
+def test_anonymous_user_has_viewer_rights_only(http: httpx.Client) -> None:
+    meta = http.get(f"{GRAFANA}/api/dashboards/uid/bank-agent-logs").json()["meta"]
+
+    assert (meta["canSave"], meta["canEdit"], meta["canAdmin"]) == (False, False, False)
+
+
+def test_explore_is_disabled(http: httpx.Client) -> None:
+    settings = http.get(f"{GRAFANA}/api/frontend/settings").json()
+
+    assert settings["exploreEnabled"] is False
