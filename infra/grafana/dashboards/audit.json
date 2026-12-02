@@ -1,0 +1,412 @@
+{
+  "uid": "bank-agent-audit",
+  "title": "Аудит",
+  "description": "Журнал операций из PostgreSQL: события, подтверждения, отмены и истечения платежей",
+  "tags": [
+    "bank-agent"
+  ],
+  "editable": false,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "30s",
+  "timezone": "browser",
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "query",
+        "name": "client",
+        "label": "Клиент",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "audit-postgres"
+        },
+        "refresh": 2,
+        "query": "SELECT DISTINCT client_id FROM audit.audit_event\nWHERE $__timeFilter(occurred_at) AND client_id IS NOT NULL ORDER BY 1",
+        "definition": "клиенты с событиями за период",
+        "includeAll": true,
+        "allValue": "-1",
+        "multi": false,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "type": "textbox",
+        "name": "chat",
+        "label": "chatId",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "type": "textbox",
+        "name": "trace",
+        "label": "traceId",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "type": "custom",
+        "name": "type",
+        "label": "Тип",
+        "query": "USER_MESSAGE,AGENT_REPLY,LLM_CALL,TOOL_CALL,BANK_API_CALL,PAYMENT_DRAFT_PREPARED,CONFIRMATION_REQUESTED,PAYMENT_CONFIRMED,PAYMENT_CANCELLED,CONFIRMATION_EXPIRED,ERROR",
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": []
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "bank-agent"
+      ],
+      "asDropdown": false,
+      "title": "Bank Agent",
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
+  "panels": [
+    {
+      "type": "row",
+      "title": "События",
+      "id": 1,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "События по типу",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "audit-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "audit-postgres"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(occurred_at, $__interval), type AS metric, count(*) AS value\nFROM audit.audit_event\nWHERE $__timeFilter(occurred_at) AND type IN (${type:sqlstring})\n  AND ($client = -1 OR client_id = $client)\n  AND (${chat:sqlstring} = '' OR chat_id = ${chat:sqlstring})\n  AND (${trace:sqlstring} = '' OR trace_id = ${trace:sqlstring})\nGROUP BY 1, 2 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 80,
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 2,
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 16,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Число событий по типу",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "audit-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "audit-postgres"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT type AS \"тип\", count(*) AS \"событий\"\nFROM audit.audit_event\nWHERE $__timeFilter(occurred_at) AND type IN (${type:sqlstring})\n  AND ($client = -1 OR client_id = $client)\n  AND (${chat:sqlstring} = '' OR chat_id = ${chat:sqlstring})\n  AND (${trace:sqlstring} = '' OR trace_id = ${trace:sqlstring})\nGROUP BY 1 ORDER BY 2 DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [],
+      "id": 3,
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Лента событий",
+      "description": "Последние 500 событий по фильтрам. Ссылка в trace_id открывает трассу хода в Tempo.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "audit-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "audit-postgres"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT occurred_at AS \"время\", type AS \"тип\", service AS \"сервис\", client_id, user_id,\n       chat_id, turn_id, trace_id,\n       CASE type\n         WHEN 'TOOL_CALL' THEN concat_ws(' ', payload ->> 'tool', payload ->> 'status', payload ->> 'errorCode')\n         WHEN 'BANK_API_CALL' THEN concat_ws(' ', payload ->> 'operation', 'HTTP ' || (payload ->> 'httpStatus'),\n                                    'попытка ' || (payload ->> 'attempt'), payload ->> 'errorCode')\n         WHEN 'LLM_CALL' THEN concat_ws(' ', payload ->> 'profile', payload ->> 'model', payload ->> 'outcome')\n         WHEN 'ERROR' THEN concat_ws(' ', payload ->> 'code', payload ->> 'message')\n         ELSE concat_ws(' ', payload ->> 'amount', payload ->> 'currency', payload ->> 'recipientName',\n                        payload ->> 'status')\n       END AS \"кратко\",\n       payload::text AS payload\nFROM audit.audit_event\nWHERE $__timeFilter(occurred_at) AND type IN (${type:sqlstring})\n  AND ($client = -1 OR client_id = $client)\n  AND (${chat:sqlstring} = '' OR chat_id = ${chat:sqlstring})\n  AND (${trace:sqlstring} = '' OR trace_id = ${trace:sqlstring})\nORDER BY occurred_at DESC LIMIT 500"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Трасса в Tempo",
+                    "url": "/explore?orgId=1&left={\"datasource\":\"tempo\",\"queries\":[{\"refId\":\"A\",\"datasource\":{\"type\":\"tempo\",\"uid\":\"tempo\"},\"queryType\":\"traceql\",\"query\":\"${__value.raw}\"}],\"range\":{\"from\":\"now-7d\",\"to\":\"now\"}}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "payload"
+            },
+            "properties": [
+              {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
+                "id": "custom.width",
+                "value": 300
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [],
+      "id": 4,
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 12
+      }
+    },
+    {
+      "type": "row",
+      "title": "Подтверждения, отмены, истечения",
+      "id": 5,
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "table",
+      "title": "Итоги по типу",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "audit-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "audit-postgres"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT type AS \"событие\", count(*) AS \"платежей\", sum(amount) AS \"сумма\", currency AS \"валюта\"\nFROM audit.v_confirmations\nWHERE $__timeFilter(occurred_at)\n  AND ($client = -1 OR client_id = $client)\n  AND (${chat:sqlstring} = '' OR chat_id = ${chat:sqlstring})\nGROUP BY type, currency ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true
+          },
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [],
+      "id": 6,
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Подтверждения, отмены и истечения",
+      "description": "",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "audit-postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "audit-postgres"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT occurred_at AS \"время\", type AS \"событие\", user_id AS \"пользователь\", client_id,\n       amount AS \"сумма\", currency AS \"валюта\", recipient_name AS \"получатель\",\n       recipient_unp AS \"УНП\", recipient_account AS \"счёт получателя\",\n       payer_account AS \"счёт списания\", purpose AS \"назначение\", document_id, bank_reference,\n       status, close_reason, chat_id, trace_id\nFROM audit.v_confirmations\nWHERE $__timeFilter(occurred_at)\n  AND ($client = -1 OR client_id = $client)\n  AND (${chat:sqlstring} = '' OR chat_id = ${chat:sqlstring})\nORDER BY occurred_at DESC LIMIT 200"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace_id"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Трасса в Tempo",
+                    "url": "/explore?orgId=1&left={\"datasource\":\"tempo\",\"queries\":[{\"refId\":\"A\",\"datasource\":{\"type\":\"tempo\",\"uid\":\"tempo\"},\"queryType\":\"traceql\",\"query\":\"${__value.raw}\"}],\"range\":{\"from\":\"now-7d\",\"to\":\"now\"}}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "сумма"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [],
+      "id": 7,
+      "gridPos": {
+        "x": 8,
+        "y": 22,
+        "w": 16,
+        "h": 8
+      }
+    }
+  ]
+}

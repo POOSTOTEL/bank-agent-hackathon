@@ -2,6 +2,7 @@ import json
 import logging
 
 import pytest
+from opentelemetry._logs import SeverityNumber
 from opentelemetry.trace import SpanKind
 
 from app.observability.logging import JsonLogFormatter
@@ -97,6 +98,41 @@ async def test_records_latency_and_tokens_by_profile(provider: FakeProvider, sta
     assert succeeded.count == 1  # type: ignore[attr-defined]
     spent = {(point.attributes["profile"], point.attributes["direction"]): point.value for point in tokens}  # type: ignore[attr-defined]
     assert spent == {("native", "prompt"): 321, ("native", "completion"): 45}
+
+
+async def test_exports_log_records_with_trace_and_dialog_identifiers(
+    provider: FakeProvider, start_service: ServiceFactory
+) -> None:
+    provider.enqueue(CHAT, Reply(chat_reply(content=FINAL)))
+
+    async with start_service() as service:
+        await service.client.post("/v1/agent/step", json=step_request([user("Привет")]), headers=HEADERS)
+        exported = [readable.log_record for readable in service.logs.get_finished_logs()]
+
+    completed = next(record for record in exported if str(record.body).startswith("POST /v1/agent/step -> 200"))
+    assert f"{completed.trace_id:032x}" == TRACE_ID
+    assert completed.severity_text == "INFO"
+    assert completed.severity_number == SeverityNumber.INFO
+    attributes = dict(completed.attributes or {})
+    assert attributes["requestId"] == "3f2b8c1e-7a44-4f0b-9d5e-2c6a1b7e9f10"
+    assert (attributes["clientId"], attributes["userId"]) == ("2000000020", "30700047")
+    assert (attributes["chatId"], attributes["turnId"]) == ("chat-1", "turn-9")
+    assert attributes["traceId"] == TRACE_ID
+    assert attributes["logger"] == "app.observability.context"
+
+
+async def test_exported_records_mask_secrets_and_skip_the_exporter_itself(start_service: ServiceFactory) -> None:
+    async with start_service() as service:
+        logging.getLogger("app.test").warning("Authorization: Bearer %s", PROVIDER_KEY)
+        logging.getLogger("opentelemetry.exporter.otlp").error("export failed")
+        exported = [readable.log_record for readable in service.logs.get_finished_logs()]
+
+    bodies = [str(record.body) for record in exported]
+    assert "Authorization: Bearer ***" in bodies
+    assert not any(PROVIDER_KEY in body for body in bodies)
+    assert "export failed" not in bodies
+    warning = next(record for record in exported if record.body == "Authorization: Bearer ***")
+    assert (warning.severity_text, warning.severity_number) == ("WARN", SeverityNumber.WARN)
 
 
 def test_formatter_masks_configured_secrets_and_ignores_empty_ones() -> None:

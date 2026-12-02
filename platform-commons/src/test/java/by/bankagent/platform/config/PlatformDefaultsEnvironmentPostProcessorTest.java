@@ -27,6 +27,22 @@ class PlatformDefaultsEnvironmentPostProcessorTest {
     }
 
     @Test
+    void publishesHistogramsForLatencyPercentilesOfRequestsAndAgentTurns() {
+        MockEnvironment environment = new MockEnvironment();
+
+        postProcessor.postProcessEnvironment(environment, new SpringApplication());
+
+        String histogram = "management.metrics.distribution.percentiles-histogram.";
+        assertThat(environment.getProperty(histogram + "http.server.requests")).isEqualTo("true");
+        assertThat(environment.getProperty(histogram + "http.client.requests")).isEqualTo("true");
+        assertThat(environment.getProperty(histogram + "agent")).isEqualTo("true");
+        String maximum = "management.metrics.distribution.maximum-expected-value.";
+        assertThat(environment.getProperty(maximum + "agent.turn.duration")).isEqualTo("90s");
+        assertThat(environment.getProperty(maximum + "agent.llm.latency")).isEqualTo("90s");
+        assertThat(environment.getProperty(maximum + "agent.turn.steps")).isEqualTo("50");
+    }
+
+    @Test
     void letsTheServiceOverrideAnyDefault() {
         MockEnvironment environment = new MockEnvironment()
                 .withProperty("platform.audit.topic", "audit.events.test")
@@ -58,7 +74,37 @@ class PlatformDefaultsEnvironmentPostProcessorTest {
     }
 
     @Test
-    void runsAfterSpringBootHasMappedTheOpenTelemetryVariables() {
+    void keepsMetricsExportWhenTheOpenTelemetryVariableIsNotMappedYet() {
+        MockEnvironment environment = new MockEnvironment()
+                .withProperty("OTEL_EXPORTER_OTLP_ENDPOINT", "http://otel-lgtm:4318");
+
+        postProcessor.postProcessEnvironment(environment, new SpringApplication());
+
+        assertThat(environment.containsProperty("management.otlp.metrics.export.enabled")).isFalse();
+    }
+
+    @Test
+    void keepsMetricsExportWhenOnlyTheMetricsEndpointVariableIsSet() {
+        MockEnvironment environment = new MockEnvironment()
+                .withProperty("OTEL_EXPORTER_OTLP_METRICS_ENDPOINT", "http://otel-lgtm:4318/v1/metrics");
+
+        postProcessor.postProcessEnvironment(environment, new SpringApplication());
+
+        assertThat(environment.containsProperty("management.otlp.metrics.export.enabled")).isFalse();
+    }
+
+    @Test
+    void turnsMetricsExportOffWhenTheEndpointVariableIsBlank() {
+        MockEnvironment environment = new MockEnvironment()
+                .withProperty("OTEL_EXPORTER_OTLP_ENDPOINT", "");
+
+        postProcessor.postProcessEnvironment(environment, new SpringApplication());
+
+        assertThat(environment.getProperty("management.otlp.metrics.export.enabled")).isEqualTo("false");
+    }
+
+    @Test
+    void runsAfterEveryOrderedPostProcessor() {
         assertThat(postProcessor.getOrder()).isEqualTo(Integer.MAX_VALUE);
     }
 }

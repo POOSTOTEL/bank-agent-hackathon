@@ -73,7 +73,8 @@ auditPublisher.publish(AuditEventType.PAYMENT_CONFIRMED, PaymentEventPayload.of(
 ## Наблюдаемость
 
 - Логи - JSON в stdout (`logstash`), поля MDC на верхнем уровне.
-- Трассируется каждый запрос. Экспорт трасс, метрик и логов по OTLP включает переменная `OTEL_EXPORTER_OTLP_ENDPOINT`; без неё ничего не отправляется.
+- Трассируется каждый запрос. Экспорт трасс, метрик и логов по OTLP включает переменная `OTEL_EXPORTER_OTLP_ENDPOINT`; без неё ничего не отправляется. Экспорт метрик выключается, только если не заданы ни `OTEL_EXPORTER_OTLP_ENDPOINT`, ни `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, ни `management.otlp.metrics.export.url`: Spring Boot переносит переменные в свойства в постпроцессоре без порядка, и проверка только свойства выключала метрики на стенде с коллектором.
+- Метрики уходят раз в минуту. Для `http.server.requests`, `http.client.requests` и метрик `agent.*` публикуются гистограммы (для p50/p95 в Grafana); верхняя граница длительности хода и шага модели - 90 с, числа шагов - 50.
 - Наружу открыт только `/actuator/health`.
 
 ## Настройки
@@ -91,10 +92,11 @@ auditPublisher.publish(AuditEventType.PAYMENT_CONFIRMED, PaymentEventPayload.of(
 | `platform.http.clients.<имя>.*` | нет | `base-url`, `connect-timeout`, `read-timeout` клиента |
 | `management.tracing.sampling.probability` | `1.0` | Доля трассируемых запросов |
 | `logging.structured.format.console` | `logstash` | Формат логов в stdout |
+| `management.metrics.distribution.percentiles-histogram.*` | `http.server.requests`, `http.client.requests`, `agent` | Метрики с гистограммой |
 
 ## Допущения
 
 - `Clock` - UTC; часовой пояс банка сервис задаёт своей настройкой.
 - При недоступной Kafka события аудита теряются после `send-timeout`: на диск они не сохраняются.
 - Пока коллектор OTLP недоступен, SDK пишет в лог `ERROR` о неудачном экспорте (с собственным ограничением частоты). В compose адрес коллектора задан всегда, а сам он запускается только с профилем `observability`.
-- Экспорт логов проверен на поддельном коллекторе; на `otel-lgtm` с Loki не проверялся.
+- Экспорт логов, метрик и трасс проверен на `otel-lgtm` (задание T21, `docs/observability.md`).

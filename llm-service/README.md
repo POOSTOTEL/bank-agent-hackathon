@@ -76,6 +76,7 @@ uv run python -m app
 
 - Трасса продолжается из входящего `traceparent`; свои спаны `llm.agent_step`, `llm.embeddings`, `llm.rerank`, `llm.transcription`.
 - Логи - JSON в stdout с `traceId`, `spanId` и сквозными идентификаторами из заголовков `X-Request-ID`, `X-Client-Id`, `X-User-Id`, `X-Chat-Id`, `X-Turn-Id`. Значения всех настроенных ключей маскируются в каждой строке лога.
+- С `OTEL_EXPORTER_OTLP_ENDPOINT` те же записи уходят по OTLP (в Loki на стенде): тело - замаскированное сообщение, атрибуты - `logger` и те же идентификаторы, трасса - из текущего спана. Записи самого SDK OpenTelemetry не экспортируются, чтобы ошибка отправки не порождала новую.
 - Метрики: `llm.request.duration` (операция, профиль, модель, исход) и `llm.tokens` (операция, профиль, модель, `prompt`/`completion`).
 - Без профиля `observability` в compose коллектор не запущен, и экспортёр пишет ошибки отправки - это ожидаемо.
 

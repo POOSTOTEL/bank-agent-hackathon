@@ -27,7 +27,7 @@ STEP_TIMEOUT_SECONDS = 90
 async def real_service() -> AsyncIterator[httpx.AsyncClient]:
     if not os.environ.get("LLM_BASE_URL"):
         pytest.skip("LLM_BASE_URL is not set")
-    app = create_app(Settings(), build_telemetry([], []))
+    app = create_app(Settings(), build_telemetry([], [], []))
     async with (
         app.router.lifespan_context(app),
         httpx.AsyncClient(

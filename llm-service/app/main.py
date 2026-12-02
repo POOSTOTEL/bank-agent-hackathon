@@ -62,7 +62,7 @@ def create_app(settings: Settings | None = None, telemetry: Telemetry | None = N
     settings = settings or Settings()
     telemetry = telemetry or otlp_telemetry()
     profiles = load_profiles(settings.models_config_path, settings.llm_default_profile)
-    configure_logging(_secrets(settings, profiles))
+    configure_logging(_secrets(settings, profiles), telemetry.logger_provider)
 
     metrics = LlmMetrics(telemetry.meter)
     tracer = telemetry.tracer

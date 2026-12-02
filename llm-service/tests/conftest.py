@@ -7,6 +7,7 @@ from typing import Any
 import httpx
 import pytest
 import yaml
+from opentelemetry.sdk._logs.export import InMemoryLogRecordExporter, SimpleLogRecordProcessor
 from opentelemetry.sdk.metrics.export import InMemoryMetricReader
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
@@ -58,6 +59,7 @@ class ServiceUnderTest:
     client: httpx.AsyncClient
     spans: InMemorySpanExporter
     metrics: InMemoryMetricReader
+    logs: InMemoryLogRecordExporter
 
 
 @pytest.fixture(scope="session")
@@ -105,15 +107,17 @@ def start_service(provider: FakeProvider, tmp_path: Path, monkeypatch: pytest.Mo
         config_path.write_text(yaml.safe_dump({"profiles": described}, allow_unicode=True), encoding="utf-8")
         spans = InMemorySpanExporter()
         metrics = InMemoryMetricReader()
+        logs = InMemoryLogRecordExporter()
         options = {"llm_default_profile": described[0]["id"], "models_config_path": config_path, **settings}
-        app = create_app(Settings(**options), build_telemetry([SimpleSpanProcessor(spans)], [metrics]))
+        telemetry = build_telemetry([SimpleSpanProcessor(spans)], [metrics], [SimpleLogRecordProcessor(logs)])
+        app = create_app(Settings(**options), telemetry)
         async with (
             app.router.lifespan_context(app),
             httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=app, raise_app_exceptions=False), base_url="http://llm-service"
             ) as client,
         ):
-            yield ServiceUnderTest(client, spans, metrics)
+            yield ServiceUnderTest(client, spans, metrics, logs)
 
     return start
 
