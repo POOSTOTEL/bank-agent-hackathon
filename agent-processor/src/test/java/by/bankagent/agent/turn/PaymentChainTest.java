@@ -11,14 +11,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import by.bankagent.agent.support.Fakes;
 import by.bankagent.agent.support.IntegrationTest;
 import by.bankagent.agent.support.LlmScript;
+import by.bankagent.agent.support.TestClock;
 import by.bankagent.agent.support.TestData;
 import by.bankagent.contracts.agent.AgentReply;
+import by.bankagent.contracts.agent.ConversationMessage;
+import by.bankagent.contracts.agent.ConversationRole;
 import by.bankagent.contracts.agent.StepStatus;
 import by.bankagent.contracts.agent.StepType;
 import by.bankagent.contracts.agent.TurnStatus;
 import by.bankagent.contracts.agent.TurnStep;
 import by.bankagent.contracts.agent.UiActionType;
 import by.bankagent.contracts.audit.AuditEventType;
+import by.bankagent.contracts.audit.ErrorPayload;
 import by.bankagent.contracts.audit.LlmCallPayload;
 import by.bankagent.contracts.audit.ToolCallPayload;
 import by.bankagent.contracts.common.SourceRef;
@@ -168,6 +172,79 @@ class PaymentChainTest extends IntegrationTest {
     }
 
     @Test
+    void refusesAmountWhoseMinusSignTheModelDropped() throws Exception {
+        LlmScript llm = llmScript()
+                .thenCalls(LlmScript.call("call-1", "prepare_payment",
+                        Map.of("counterpartyId", "CP-001", "amount", "500.00", "purpose", "За товары")))
+                .thenAnswers(LlmScript.clarification(
+                        "Платёж не подготовлен: сумма отрицательная. Укажите положительную сумму.",
+                        "Платёж на отрицательную сумму невозможен.", "сумма"));
+
+        AgentReply reply = turn("Переведи Альфе -500 рублей за товары");
+
+        NEIGHBOURS.verify(0, postRequestedFor(urlPathEqualTo(Fakes.INTENTS)));
+        TurnStep prepare = reply.steps().get(1);
+        assertThat(prepare.status()).isEqualTo(StepStatus.FAILED);
+        assertThat(prepare.error().code()).isEqualTo("NEGATIVE_AMOUNT_REQUESTED");
+        assertThat(prepare.error().message()).isEqualTo(
+                "Пользователь указал отрицательную сумму -500.00. Платёж на такую сумму невозможен: "
+                        + "попросите указать положительную сумму.");
+        assertThat(prepare.error().retryable()).isFalse();
+        assertThat(llm.requests().get(1).messages().getLast().content())
+                .contains("\"code\":\"NEGATIVE_AMOUNT_REQUESTED\"");
+        assertThat(audit.payloads(AuditEventType.ERROR, ErrorPayload.class)).isEmpty();
+        assertThat(reply.actions()).isEmpty();
+    }
+
+    @Test
+    void refusesDroppedMinusSignOfAmountNamedInEarlierTurn() throws Exception {
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "prepare_payment",
+                        Map.of("counterpartyId", "CP-001", "amount", "500.00", "payerAccount", "BY00ACCOUNT1")))
+                .thenAnswers(LlmScript.answer("Укажите положительную сумму."));
+
+        AgentReply reply = turn("С первого",
+                new ConversationMessage(ConversationRole.USER, "Переведи Альфе -500 рублей за товары", null, TestClock.START),
+                new ConversationMessage(ConversationRole.AGENT, "С какого счёта списать?", null, TestClock.START));
+
+        NEIGHBOURS.verify(0, postRequestedFor(urlPathEqualTo(Fakes.INTENTS)));
+        assertThat(reply.steps().get(1).error().code()).isEqualTo("NEGATIVE_AMOUNT_REQUESTED");
+        assertThat(reply.actions()).isEmpty();
+    }
+
+    @Test
+    void tellsModelThatSeveralPayerAccountsAreChosenByTheUser() throws Exception {
+        LlmScript llm = llmScript().thenAnswers(LlmScript.answer("Чем помочь?"));
+
+        turn("Привет");
+
+        Object payerAccount = llm.requests().getFirst().tools().stream()
+                .filter(tool -> tool.name().equals("prepare_payment"))
+                .map(tool -> ((Map<?, ?>) tool.parameters().get("properties")).get("payerAccount"))
+                .findFirst().orElseThrow();
+        assertThat(((Map<?, ?>) payerAccount).get("description").toString())
+                .contains("единственный счёт клиента")
+                .contains("при нескольких счетах инструмент вернёт варианты");
+    }
+
+    @Test
+    void preparesAmountTheUserCorrectedToPositive() throws Exception {
+        fakes.answers(post(urlPathEqualTo(Fakes.INTENTS)), TestData.awaitingIntent("intent-1", chatId));
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "prepare_payment",
+                        Map.of("counterpartyId", "CP-001", "amount", "500.00", "purpose", "За товары")))
+                .thenAnswers(LlmScript.answer(DRAFT_PREPARED));
+
+        AgentReply reply = turn("Ошибся, 500",
+                new ConversationMessage(ConversationRole.USER, "Переведи Альфе -500 рублей за товары", null, TestClock.START),
+                new ConversationMessage(ConversationRole.AGENT, "Укажите положительную сумму.", null, TestClock.START));
+
+        NEIGHBOURS.verify(postRequestedFor(urlPathEqualTo(Fakes.INTENTS))
+                .withRequestBody(equalToJson("{\"amount\":\"500.00\",\"counterpartyId\":\"CP-001\"}", true, true)));
+        assertThat(reply.steps().get(1).status()).isEqualTo(StepStatus.SUCCEEDED);
+    }
+
+    @Test
     void yesWithPendingPaymentOpensOtpDialogAndSignsNothing() throws Exception {
         PaymentIntent intent = prepareDraft();
         fakes.pendingIntents(chatId, intent);
@@ -210,7 +287,7 @@ class PaymentChainTest extends IntegrationTest {
         fakes.answers(post(urlPathEqualTo(Fakes.cancelPath("intent-1"))), cancelled);
         llmScript()
                 .thenCalls(LlmScript.call("call-1", "cancel_payment", Map.of()))
-                .thenAnswers(LlmScript.answer("Платёж отменён, в банк ничего не отправлено.", new LlmFact("Отменено", "call-1")));
+                .thenAnswers(LlmScript.answer("Платёж отменён: черновик в банке не подписан и исполнен не будет.", new LlmFact("Отменено", "call-1")));
 
         AgentReply reply = turn("Нет");
 

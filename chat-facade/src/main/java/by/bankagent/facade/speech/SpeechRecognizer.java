@@ -48,10 +48,15 @@ public class SpeechRecognizer {
         }
     }
 
-    /** A recognition service that cannot be reached is named as such, not as some internal service. */
+    /**
+     * A recognition service that cannot be reached is named as such, not as some internal service. Its own
+     * {@code LLM_UNAVAILABLE} is renamed too: the detail of llm-service speaks of "the model", while here
+     * only speech recognition is down and the user can still type the request.
+     */
     private static ApiException unavailableIfNoAnswer(ApiException failure) {
         boolean noAnswer = failure.hasCode(CommonErrorCode.DEPENDENCY_UNAVAILABLE)
-                || failure.hasCode(CommonErrorCode.DEPENDENCY_TIMEOUT);
+                || failure.hasCode(CommonErrorCode.DEPENDENCY_TIMEOUT)
+                || failure.hasCode(LlmErrorCode.LLM_UNAVAILABLE);
         return noAnswer ? new ApiException(LlmErrorCode.LLM_UNAVAILABLE, failure) : failure;
     }
 }

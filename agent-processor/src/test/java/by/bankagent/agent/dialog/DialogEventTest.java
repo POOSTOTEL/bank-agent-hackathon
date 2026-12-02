@@ -59,7 +59,7 @@ class DialogEventTest extends IntegrationTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "PAYMENT_CANCELLED | CANCELLED | USER_CANCELLED | Платёж отменён: 840.50 BYN, получатель ООО Альфа. В банк ничего не отправлено.",
+        "PAYMENT_CANCELLED | CANCELLED | USER_CANCELLED | Платёж отменён: 840.50 BYN, получатель ООО Альфа. Черновик в банке не подписан и исполнен не будет.",
         "CONFIRMATION_EXPIRED | EXPIRED | CONFIRMATION_TIMEOUT | Срок подтверждения истёк: платёж 840.50 BYN получателю ООО Альфа не отправлен. Если он ещё нужен, подготовьте его заново.",
         "CONFIRMATION_FAILED | FAILED | OTP_ATTEMPTS_EXHAUSTED | Попытки ввода кода закончились: платёж 840.50 BYN получателю ООО Альфа не отправлен. Подготовьте его заново.",
         "CONFIRMATION_FAILED | FAILED | BANK_REJECTED | Банк отклонил подпись: платёж 840.50 BYN получателю ООО Альфа не отправлен. Проверьте реквизиты и подготовьте его заново."

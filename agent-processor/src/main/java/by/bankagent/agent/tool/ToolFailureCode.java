@@ -13,7 +13,9 @@ public enum ToolFailureCode implements ErrorCode {
     DUPLICATE_TOOL_CALL,
     NO_PENDING_PAYMENT,
     /** The chat has no earlier turn to explain. */
-    NO_PREVIOUS_TURN;
+    NO_PREVIOUS_TURN,
+    /** The model passed a positive amount that the user wrote only with a minus sign. */
+    NEGATIVE_AMOUNT_REQUESTED;
 
     private static final int UNPROCESSABLE = 422;
 

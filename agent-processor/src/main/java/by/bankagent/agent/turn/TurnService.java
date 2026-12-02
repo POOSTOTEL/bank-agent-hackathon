@@ -15,6 +15,8 @@ import by.bankagent.agent.trace.TurnKind;
 import by.bankagent.agent.trace.TurnStart;
 import by.bankagent.contracts.agent.AgentErrorCode;
 import by.bankagent.contracts.agent.AgentReply;
+import by.bankagent.contracts.agent.ConversationMessage;
+import by.bankagent.contracts.agent.ConversationRole;
 import by.bankagent.contracts.agent.TurnRequest;
 import by.bankagent.contracts.agent.tool.ToolError;
 import by.bankagent.contracts.agent.tool.ToolResult;
@@ -29,6 +31,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -150,7 +153,8 @@ public class TurnService {
     private void callTool(TurnRun run, ToolCall call) {
         Instant startedAt = clock.instant();
         ToolCallContext context = new ToolCallContext(
-                run.request().clientId(), run.request().chatId(), run.turnId(), run.nextStepId());
+                run.request().clientId(), run.request().chatId(), run.turnId(), run.nextStepId(),
+                userTexts(run.request()));
         ToolOutcome outcome;
         try {
             outcome = deadlineCalls.before(run.deadline(), () -> tools.execute(call, context, run.toolCalls()));
@@ -163,6 +167,17 @@ public class TurnService {
             run.intentEffects().add(outcome.intentEffect());
         }
         run.messages().add(conversation.toolResult(call, outcome.result()));
+    }
+
+    private static List<String> userTexts(TurnRequest request) {
+        List<String> texts = new ArrayList<>();
+        for (ConversationMessage message : request.history()) {
+            if (message.role() == ConversationRole.USER) {
+                texts.add(message.text());
+            }
+        }
+        texts.add(request.text());
+        return texts;
     }
 
     /** A tool call cut at the deadline: whatever it did on the other side is unknown to the turn. */

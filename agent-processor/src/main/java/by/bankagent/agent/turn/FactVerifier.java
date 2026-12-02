@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 /**
  * Keeps unconfirmed statements out of the facts: a fact of the model stays a fact only when it points
  * to a step of this turn or of an earlier turn of the same chat. Anything else becomes an assumption.
+ * A fact keeps only the sources of the step it is about ({@link FactSources}).
  */
 @Component
 class FactVerifier {
@@ -32,7 +33,8 @@ class FactVerifier {
         for (LlmFact fact : stated) {
             Optional<TurnStep> step = backingStep(fact, run);
             if (step.isPresent()) {
-                facts.add(new AnswerFact(fact.text(), step.get().stepId(), step.get().sources()));
+                TurnStep backing = step.get();
+                facts.add(new AnswerFact(fact.text(), backing.stepId(), FactSources.of(fact.text(), backing.sources())));
             } else {
                 unbacked.add(new Assumption(fact.text(), null, messages.text("answer.fact-without-source")));
             }

@@ -120,15 +120,18 @@ describe('OtpDialog', () => {
   })
 
   it('showsInvalidCodeWithAttemptsLeftAndClearsField', async () => {
-    server.on('POST', CONFIRM_PATH, problem(422, 'OTP_INVALID', 'Неверный код подтверждения.', { attemptsLeft: 2 }))
+    server.on(
+      'POST',
+      CONFIRM_PATH,
+      problem(422, 'OTP_INVALID', 'Неверный код подтверждения. Осталось попыток: 2.', { attemptsLeft: 2 }),
+    )
     await openDialog()
     await typeCode('000000')
 
     await click('otp-submit')
 
     const error = element('otp-error').textContent ?? ''
-    expect(error).toContain('Неверный код подтверждения.')
-    expect(error).toContain(ru.otp.attemptsLeft(2))
+    expect(error.trim()).toBe('Неверный код подтверждения. Осталось попыток: 2.')
     expect(element<HTMLInputElement>('otp-input').value).toBe('')
     expect(element('otp-input').getAttribute('aria-invalid')).toBe('true')
     expect(usePaymentStore().intents[INTENT_ID]?.otpAttemptsLeft).toBe(2)

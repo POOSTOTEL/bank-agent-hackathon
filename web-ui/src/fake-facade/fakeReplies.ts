@@ -30,7 +30,7 @@ const STEP_DURATION_INCREMENT_MS = 310
 export const EVENT_TEXT: Record<PaymentIntentStatus, string> = {
   AWAITING_CONFIRMATION: '',
   CONFIRMED: 'Платёж подтверждён кодом и принят банком.',
-  CANCELLED: 'Платёж отменён, в банк он не отправлен.',
+  CANCELLED: 'Платёж отменён: черновик в банке не подписан и исполнен не будет.',
   EXPIRED: 'Срок подтверждения истёк, платёж не отправлен.',
   FAILED: 'Платёж не подтверждён: попытки ввода кода закончились.',
 }

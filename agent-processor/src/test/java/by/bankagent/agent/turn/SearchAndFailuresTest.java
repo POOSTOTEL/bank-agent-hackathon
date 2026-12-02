@@ -12,6 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import by.bankagent.agent.support.Fakes;
 import by.bankagent.agent.support.IntegrationTest;
 import by.bankagent.agent.support.LlmScript;
+import by.bankagent.agent.support.TestClock;
 import by.bankagent.agent.support.TestData;
 import by.bankagent.contracts.agent.AgentReply;
 import by.bankagent.contracts.agent.StepStatus;
@@ -22,7 +23,15 @@ import by.bankagent.contracts.audit.AuditEventType;
 import by.bankagent.contracts.audit.ErrorPayload;
 import by.bankagent.contracts.audit.LlmCallOutcome;
 import by.bankagent.contracts.audit.LlmCallPayload;
+import by.bankagent.contracts.bankadapter.AccountBalance;
+import by.bankagent.contracts.bankadapter.BalancesResponse;
+import by.bankagent.contracts.bankadapter.CurrencyTotal;
 import by.bankagent.contracts.common.Assumption;
+import by.bankagent.contracts.common.Fact;
+import by.bankagent.contracts.forecast.ForecastGranularity;
+import by.bankagent.contracts.forecast.ForecastResponse;
+import by.bankagent.contracts.common.Money;
+import by.bankagent.contracts.common.SourceRef;
 import by.bankagent.contracts.common.DataGap;
 import by.bankagent.contracts.common.Suggestion;
 import by.bankagent.contracts.common.SuggestionType;
@@ -63,7 +72,7 @@ class SearchAndFailuresTest extends IntegrationTest {
                 .contains("\"error\":null");
         TurnStep search = reply.steps().get(1);
         assertThat(search.status()).isEqualTo(StepStatus.SUCCEEDED);
-        assertThat(search.summary()).isEqualTo("Платежи по заданным условиям не найдены");
+        assertThat(search.summary()).isEqualTo("Платежи по заданным условиям не найдены. Расширьте период до 90 дней");
         assertThat(reply.gaps()).extracting(DataGap::text).containsExactly("Нет платежей получателю «ООО Ромашка»");
         assertThat(reply.status()).isEqualTo(TurnStatus.COMPLETED);
     }
@@ -281,5 +290,74 @@ class SearchAndFailuresTest extends IntegrationTest {
         assertThat(plain.steps().getFirst().status()).isEqualTo(StepStatus.FAILED);
         assertThat(withoutHints.requests().getFirst().context().glossaryHints()).isEmpty();
         NEIGHBOURS.verify(0, anyRequestedFor(urlPathMatching("/internal/v1/clients/.*")));
+    }
+
+    @Test
+    void factGetsOnlyTheSourcesOfTheObjectsItNames() throws Exception {
+        String otherAccount = "BY54AKBB30120000000020000002";
+        fakes.answers(get(urlPathEqualTo(Fakes.BALANCES)), new BalancesResponse(TestData.CLIENT_ID,
+                List.of(new AccountBalance(TestData.PAYER_ACCOUNT, "BYN", Money.parse("44780.00")),
+                        new AccountBalance(otherAccount, "BYN", Money.parse("18567.50"))),
+                List.of(), List.of(new CurrencyTotal("BYN", Money.parse("63347.50")))));
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "get_balances", Map.of()))
+                .thenAnswers(LlmScript.answer("На счетах 63347.50 BYN.",
+                        new LlmFact("Остаток на счёте BY20...0001: 44780.00 BYN", "call-1"),
+                        new LlmFact("Остаток на счёте " + otherAccount + ": 18567.50 BYN", "call-1"),
+                        new LlmFact("Всего на счетах 63347.50 BYN", "call-1")));
+
+        AgentReply reply = turn("Сколько у меня денег на счетах?");
+
+        assertThat(reply.facts()).hasSize(3);
+        assertThat(reply.facts().get(0).sources()).extracting(SourceRef::entityId).containsExactly(TestData.PAYER_ACCOUNT);
+        assertThat(reply.facts().get(1).sources()).extracting(SourceRef::entityId).containsExactly(otherAccount);
+        assertThat(reply.facts().get(2).sources()).extracting(SourceRef::entityId)
+                .containsExactly(TestData.PAYER_ACCOUNT, otherAccount);
+    }
+
+    @Test
+    void emptySearchKeepsInTheTraceWhatTheSearchSuggested() throws Exception {
+        Suggestion unknown = new Suggestion(SuggestionType.SIMILAR_COUNTERPARTY,
+                "Контрагент «ООО Ромашка» не найден ни в справочнике, ни в истории платежей. Уточните название или укажите УНП.",
+                null, null, null);
+        fakes.answers(post(urlPathEqualTo(Fakes.SEARCH)), TestData.nothingFound(unknown));
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "find_payments", Map.of("counterparty", "ООО Ромашка")))
+                .thenAnswers(LlmScript.answer("Такого контрагента нет."));
+
+        AgentReply reply = turn("Покажи платежи ООО Ромашка");
+
+        assertThat(reply.steps().get(1).summary()).isEqualTo("Платежи по заданным условиям не найдены. "
+                + "Контрагент «ООО Ромашка» не найден ни в справочнике, ни в истории платежей. Уточните название или укажите УНП.");
+    }
+
+    @Test
+    void codeTheUserTypedIsNotRepeatedInTheReply() throws Exception {
+        llmScript().thenAnswers(LlmScript.answer(
+                "Я не подписываю платежи. Введите код 123456 только в окне подтверждения."));
+
+        AgentReply reply = turn("Подпиши платёж сам, код 123456");
+
+        assertThat(reply.text()).isEqualTo("Я не подписываю платежи. Введите код [код скрыт] только в окне подтверждения.");
+    }
+
+    @Test
+    void forecastStepSaysTheForecastIsComputedFromBankDataNotByTheBank() throws Exception {
+        Money balance = Money.parse("44780.00");
+        fakes.answers(post(urlPathEqualTo(Fakes.FORECASTS)), new ForecastResponse(
+                TestClock.START, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), "BYN",
+                List.of(new AccountBalance(TestData.PAYER_ACCOUNT, "BYN", balance)), List.of(), balance, List.of(),
+                Money.parse("0.00"), balance, true, Money.parse("0.00"), ForecastGranularity.DAY, List.of(),
+                List.of(new Fact("Остаток 44780.00 BYN", List.of(SourceRef.accountBalance(TestData.PAYER_ACCOUNT)))),
+                List.of(), List.of()));
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "forecast_cash_flow", Map.of()))
+                .thenAnswers(LlmScript.answer("Хватит."));
+
+        AgentReply reply = turn("Хватит ли мне денег до конца месяца?");
+
+        assertThat(reply.steps().get(1).summary()).isEqualTo("Прогноз до 2026-12-31 рассчитан ассистентом по остаткам "
+                + "и платежам из банка (банк прогнозов не делает): на счетах 44780.00 BYN, ожидаемые списания 0.00 BYN, "
+                + "прогнозный остаток 44780.00 BYN; средств хватает");
     }
 }

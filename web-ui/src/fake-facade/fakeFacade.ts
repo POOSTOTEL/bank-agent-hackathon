@@ -340,7 +340,7 @@ export class FakeFacade {
       this.close(active, 'CANCELLED', 'USER_CANCELLED')
       this.reportedIntents.add(active.intentId)
       return {
-        text: 'Платёж отменён, в банк он не отправлен.',
+        text: 'Платёж отменён: черновик в банке не подписан и исполнен не будет.',
         steps: [step(1, 'cancel_payment', { intentId: active.intentId }, 'Намерение отменено')],
       }
     }

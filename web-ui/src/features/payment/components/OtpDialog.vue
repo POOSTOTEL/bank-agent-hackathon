@@ -32,7 +32,6 @@ const checking = computed(() => store.confirmation.phase === 'checking')
 const remainingMs = computed(() =>
   intent.value === undefined ? 0 : Date.parse(intent.value.expiresAt) - now.value,
 )
-const attemptsLeft = computed(() => store.confirmation.attemptsLeft)
 
 /** The only place that sends the confirmation: the click on the button of this window. */
 function onConfirmClick(): void {
@@ -124,9 +123,6 @@ watch(awaiting, async (stillAwaiting) => {
             data-test="otp-error"
           >
             {{ store.confirmation.message }}
-            <template v-if="attemptsLeft !== null">
-              {{ ru.otp.attemptsLeft(attemptsLeft) }}
-            </template>
           </InlineNotice>
         </div>
 

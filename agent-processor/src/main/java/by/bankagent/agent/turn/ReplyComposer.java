@@ -76,7 +76,7 @@ class ReplyComposer {
         return new AgentReply(
                 run.turnId(),
                 clarification ? TurnStatus.NEEDS_CLARIFICATION : TurnStatus.COMPLETED,
-                textFor(answer.text(), actions),
+                textFor(withoutUserCodes(answer.text(), run), actions),
                 verified.facts(), assumptions, answer.gaps(),
                 clarification ? answer.missing() : List.of(),
                 clarification ? answer.reason() : null,
@@ -125,6 +125,10 @@ class ReplyComposer {
         boolean showsCard = showsPaymentCard(actions);
         boolean carriesRequest = modelText.toLowerCase(Locale.ROOT).contains(confirmationRequest.toLowerCase(Locale.ROOT));
         return showsCard && !carriesRequest ? confirmationRequest : modelText;
+    }
+
+    private String withoutUserCodes(String modelText, TurnRun run) {
+        return OneTimeCodes.hidden(modelText, run.request().text(), messages.text("reply.code-hidden"));
     }
 
     private String withDraftNotice(String text, List<UiAction> actions) {

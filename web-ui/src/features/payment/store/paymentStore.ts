@@ -23,8 +23,8 @@ export type ConfirmationPhase = 'idle' | 'checking' | 'invalidCode' | 'error'
 
 export interface ConfirmationState {
   phase: ConfirmationPhase
+  /** Text of the server; for a wrong code it already says how many attempts are left. */
   message: string | null
-  attemptsLeft: number | null
 }
 
 /** The intent shown in the OTP window together with the hash of the requisites it displayed. */
@@ -38,7 +38,7 @@ interface IntentTracking {
   watchers: number
 }
 
-const IDLE_CONFIRMATION: ConfirmationState = { phase: 'idle', message: null, attemptsLeft: null }
+const IDLE_CONFIRMATION: ConfirmationState = { phase: 'idle', message: null }
 
 export const usePaymentStore = defineStore('payment', () => {
   const intents = ref<Record<string, PaymentIntent>>({})
@@ -116,7 +116,7 @@ export const usePaymentStore = defineStore('payment', () => {
     if (dialog === null || confirmation.value.phase === 'checking') {
       return
     }
-    confirmation.value = { phase: 'checking', message: null, attemptsLeft: null }
+    confirmation.value = { phase: 'checking', message: null }
     mutationCount += 1
     try {
       const state = await confirmPaymentIntent(dialog.intentId, {
@@ -125,7 +125,7 @@ export const usePaymentStore = defineStore('payment', () => {
       })
       applyState(state)
       confirmation.value = IDLE_CONFIRMATION
-      void useOverviewStore().load()
+      void useOverviewStore().followPayment(state.intent.documentId)
     } catch (error) {
       await handleConfirmationError(dialog.intentId, error)
     } finally {
@@ -137,7 +137,7 @@ export const usePaymentStore = defineStore('payment', () => {
     const message = describeError(error)
     if (error instanceof ApiError && error.code === OTP_INVALID_CODE) {
       const attemptsLeft = error.problem.attemptsLeft ?? null
-      confirmation.value = { phase: 'invalidCode', message, attemptsLeft }
+      confirmation.value = { phase: 'invalidCode', message }
       if (attemptsLeft === 0) {
         await reloadAfterMutation(intentId)
       } else if (attemptsLeft !== null && intents.value[intentId] !== undefined) {
@@ -145,7 +145,7 @@ export const usePaymentStore = defineStore('payment', () => {
       }
       return
     }
-    confirmation.value = { phase: 'error', message, attemptsLeft: null }
+    confirmation.value = { phase: 'error', message }
     if (error instanceof ApiError && INTENT_CLOSING_CODES.has(error.code)) {
       await reloadAfterMutation(intentId)
     }

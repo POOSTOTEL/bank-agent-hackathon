@@ -133,6 +133,23 @@ class VoiceApiTest extends FacadeIntegrationTest {
     }
 
     @Test
+    void namesRecognitionAsUnavailableWhenTheRecognizerReportsItsProviderDown() throws Exception {
+        String authorization = signIn(Fixtures.CLIENT_ID);
+        String chatId = createChat(authorization);
+        SPEECH.answerWith(503, json.writeValueAsString(Map.of("type", "about:blank", "title", "Service Unavailable",
+                "status", 503, "detail", "Модель сейчас недоступна. Попробуйте повторить запрос через минуту.",
+                "code", "LLM_UNAVAILABLE", "retryable", true)));
+
+        JsonNode problem = body(mvc.perform(voiceRequest(authorization, chatId, RECORDING))
+                .andExpect(status().isServiceUnavailable()).andReturn());
+
+        assertThat(problem.get("code").asString()).isEqualTo("LLM_UNAVAILABLE");
+        assertThat(problem.get("detail").asString()).isEqualTo(
+                "Сервис распознавания речи сейчас недоступен. Повторите попытку через минуту или введите запрос текстом.");
+        assertThat(AGENT.getAllServeEvents()).isEmpty();
+    }
+
+    @Test
     void refusesRecordingDeclaredLargerThanTheLimitBeforeReadingIt() throws Exception {
         String authorization = signIn(Fixtures.CLIENT_ID);
         String chatId = createChat(authorization);

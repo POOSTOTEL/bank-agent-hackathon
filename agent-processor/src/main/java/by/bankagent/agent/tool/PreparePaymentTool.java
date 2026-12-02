@@ -8,6 +8,7 @@ import by.bankagent.contracts.agent.tool.AgentTool;
 import by.bankagent.contracts.agent.tool.PreparePaymentParams;
 import by.bankagent.contracts.agent.tool.ToolError;
 import by.bankagent.contracts.agent.tool.ToolResult;
+import by.bankagent.contracts.common.Money;
 import by.bankagent.contracts.payment.PaymentErrorCode;
 import by.bankagent.contracts.payment.PaymentIntent;
 import by.bankagent.contracts.payment.PaymentProcessorApi;
@@ -51,6 +52,10 @@ class PreparePaymentTool implements ToolHandler<PreparePaymentParams> {
 
     @Override
     public ToolOutcome execute(PreparePaymentParams parameters, ToolCallContext context) {
+        Money amount = parameters.amount();
+        if (amount != null && StatedAmounts.negatedByUser(amount.amount(), context.userTexts())) {
+            throw new ApiException(ToolFailureCode.NEGATIVE_AMOUNT_REQUESTED, amount.toString());
+        }
         PaymentIntent intent;
         try {
             intent = payments.prepare(context.clientId(), new PreparePaymentRequest(

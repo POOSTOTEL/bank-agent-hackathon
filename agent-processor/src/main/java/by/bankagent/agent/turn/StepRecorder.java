@@ -10,11 +10,13 @@ import by.bankagent.contracts.agent.tool.ToolError;
 import by.bankagent.contracts.audit.AuditEventType;
 import by.bankagent.contracts.audit.ToolCallPayload;
 import by.bankagent.contracts.common.SourceRef;
+import by.bankagent.contracts.common.Suggestion;
 import by.bankagent.contracts.llm.ToolCall;
 import by.bankagent.platform.audit.AuditPublisher;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
@@ -38,7 +40,7 @@ class StepRecorder {
         ToolError error = outcome.result().error();
         TurnStep step = new TurnStep(
                 run.nextStepId(), run.nextStepNumber(), StepType.TOOL_CALL, call.name(), call.arguments(),
-                outcome.summary(), outcome.result().sources(),
+                summaryOf(outcome), outcome.result().sources(),
                 error == null ? StepStatus.SUCCEEDED : StepStatus.FAILED, error, durationMs);
         save(run, new RecordedStep(step, call.id(), outcome.references()));
         audit.publish(AuditEventType.TOOL_CALL, new ToolCallPayload(
@@ -56,6 +58,19 @@ class StepRecorder {
                 error == null ? StepStatus.SUCCEEDED : StepStatus.FAILED, error, durationMs);
         save(run, new RecordedStep(step, null, List.of()));
         return step;
+    }
+
+    /**
+     * The trace is all an explanation can read later, so an empty result keeps what the tool offered
+     * instead, for example that the counterparty is unknown to the bank.
+     */
+    private static String summaryOf(ToolOutcome outcome) {
+        List<Suggestion> suggestions = outcome.result().suggestions();
+        if (suggestions.isEmpty()) {
+            return outcome.summary();
+        }
+        return outcome.summary() + ". "
+                + suggestions.stream().map(Suggestion::text).collect(Collectors.joining(" "));
     }
 
     private void save(TurnRun run, RecordedStep step) {

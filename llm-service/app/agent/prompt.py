@@ -8,10 +8,13 @@ from app.agent.calendar import CalendarPoints
 from app.schemas import StepContext, ToolDefinition, ToolMode
 
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
-AGENT_PROMPT_VERSION = "agent_system_v1"
+AGENT_PROMPT_VERSION = "agent_system_v2"
 
 _WEEKDAYS = ("понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье")
 _NO_PENDING_PAYMENT = "Платежа, ожидающего подтверждения, в этом чате нет."
+# The intent id and the deadline are not shown: the tools find the intent by the chat, and the model
+# would only copy a UUID and a UTC timestamp into the answer.
+_PENDING_PAYMENT = "В этом чате есть платёж, ожидающий подтверждения."
 
 
 def _read(name: str) -> str:
@@ -55,7 +58,6 @@ class PromptLibrary:
 
     def _context_block(self, context: StepContext) -> str:
         calendar = CalendarPoints(context.current_date)
-        pending = context.pending_payment
         values = {
             "TODAY": calendar.today.isoformat(),
             "WEEKDAY": _WEEKDAYS[calendar.today.weekday()],
@@ -71,12 +73,7 @@ class PromptLibrary:
             "LANGUAGE": context.language,
             "CLIENT_NAME": context.client_name,
             "GLOSSARY": _glossary_line(context),
-            "PENDING_PAYMENT": _NO_PENDING_PAYMENT
-            if pending is None
-            else (
-                f"В этом чате есть платёж, ожидающий подтверждения: намерение {pending.intent_id}, "
-                f"срок подтверждения до {pending.expires_at.isoformat()}."
-            ),
+            "PENDING_PAYMENT": _NO_PENDING_PAYMENT if context.pending_payment is None else _PENDING_PAYMENT,
         }
         return _fill(self.context, values)
 

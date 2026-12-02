@@ -35,7 +35,7 @@ async def test_returns_tool_calls_of_the_model_with_usage_and_raw_response(
     ]
     assert body["final"] is None
     usage = body["usage"]
-    assert (usage["profile"], usage["model"], usage["promptVersion"]) == ("native", "fake-model", "agent_system_v1")
+    assert (usage["profile"], usage["model"], usage["promptVersion"]) == ("native", "fake-model", "agent_system_v2")
     assert (usage["promptTokens"], usage["completionTokens"]) == (100, 20)
     assert usage["latencyMs"] >= 0
     assert json.loads(body["rawResponse"])["id"] == "chatcmpl-test"
@@ -82,10 +82,12 @@ async def test_sends_system_prompt_context_history_and_native_tools_to_the_provi
         "Начало года: 2026-01-01",
         "ИП Синицын А.В.",
         "«платёжка» - платёжное поручение",
-        "намерение intent-42",
+        "В этом чате есть платёж, ожидающий подтверждения.",
         "Черновик платежа подготовлен. Подтвердите отправку.",
     ):
         assert expected in system["content"]
+    assert "intent-42" not in system["content"]
+    assert "2026-03-15T10:05" not in system["content"]
     assert first == {"role": "user", "content": "Когда я платил Альфе?"}
     assert assistant["tool_calls"] == [
         {

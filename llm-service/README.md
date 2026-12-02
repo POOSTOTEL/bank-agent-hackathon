@@ -46,7 +46,7 @@ uv run python -m app
 
 Шаг агента: невалидный JSON, неизвестный инструмент или аргументы не по JSON Schema инструмента - один повторный запрос с перечнем ошибок (`app/prompts/agent_repair_v1.md`), затем `LLM_INVALID_OUTPUT` (502). Сбой провайдера (сеть, 408/409/429/5xx) повторяет SDK `openai` до `maxRetries` раз с таймаутом `requestTimeoutSeconds` на запрос; весь шаг ограничен `stepTimeoutSeconds`; после этого - `LLM_UNAVAILABLE` (503).
 
-Промпты - `app/prompts`, версия в имени файла; в `usage.promptVersion` - `agent_system_v1` (у `stub` - `stub_scenarios_v1`).
+Промпты - `app/prompts`, версия в имени файла; в `usage.promptVersion` - `agent_system_v2` (у `stub` - `stub_scenarios_v1`).
 
 ### Профиль `stub`
 
