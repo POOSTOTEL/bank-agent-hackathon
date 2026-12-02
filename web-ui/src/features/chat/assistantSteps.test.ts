@@ -84,4 +84,27 @@ describe('assistantSteps', () => {
     expect(steps[0]).toMatchObject({ failed: true, stopped: false, result: null })
     expect(steps[0]?.title).toBe(ru.steps.tool.find_counterparties.failed)
   })
+
+  it.each(['PAYMENT_CLARIFICATION_REQUIRED', 'PAYMENT_DETAILS_MISSING', 'PAYMENT_ALREADY_PREPARED_IN_TURN', 'NO_PENDING_PAYMENT'])(
+    'showsAnExpectedRefusal%sAsAQuestionNotAFailure',
+    (code) => {
+      const steps = assistantSteps([
+        step({
+          stepId: 's-1',
+          number: 1,
+          tool: 'prepare_payment',
+          summary: null,
+          status: 'FAILED',
+          error: { code, message: 'Нужно выбрать счёт списания.', retryable: false, details: {} },
+        }),
+      ])
+
+      expect(steps[0]).toMatchObject({
+        title: ru.steps.needsInput,
+        result: 'Нужно выбрать счёт списания.',
+        failed: false,
+        stopped: false,
+      })
+    },
+  )
 })

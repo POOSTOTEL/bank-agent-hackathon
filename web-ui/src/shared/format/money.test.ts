@@ -58,6 +58,7 @@ describe('money formatting', () => {
       ['УНП 190000001', 'a 9-digit УНП'],
       ['УНП 190000001, счёт BY20ALFA30132000000000000001', 'УНП and IBAN'],
       ['Счёт BY20ALFA30132000000000000001 BYN', 'IBAN followed by its currency'],
+      ['Счёт BY23 BPSB 3012 1962 7501 3933 0010 BYN', 'an IBAN written in groups'],
       ['Платёж от 20.05.2026', 'a date'],
       ['Документ 2026-05-20 и m-12345 BYN', 'an ISO date and an id'],
       ['Найдено 3 платежа', 'a count'],

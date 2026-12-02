@@ -17,6 +17,14 @@ type StepLabels = { done: string; failed: string }
 
 const toolLabels: Record<string, StepLabels | undefined> = ru.steps.tool
 
+/** Refusals that ask the user for something rather than report a failure: the turn goes on as a question. */
+const EXPECTED_REFUSALS = new Set([
+  'PAYMENT_CLARIFICATION_REQUIRED',
+  'PAYMENT_DETAILS_MISSING',
+  'PAYMENT_ALREADY_PREPARED_IN_TURN',
+  'NO_PENDING_PAYMENT',
+])
+
 /**
  * The actions the assistant actually performed for an answer: its tool calls, in the order they ran.
  * Parsing the request, the answer itself and dialog events are not actions the client asked about,
@@ -27,12 +35,13 @@ export function assistantSteps(steps: TurnStep[]): AssistantStep[] {
     .filter((step) => step.type === 'TOOL_CALL')
     .sort((left, right) => left.number - right.number)
   return executed.map((step, index) => {
-    const failed = step.status === 'FAILED'
+    const refusedAsExpected = step.status === 'FAILED' && EXPECTED_REFUSALS.has(step.error?.code ?? '')
+    const failed = step.status === 'FAILED' && !refusedAsExpected
     const labels = (step.tool === null ? undefined : toolLabels[step.tool]) ?? ru.steps.fallback
     return {
       id: step.stepId,
-      title: failed ? labels.failed : labels.done,
-      result: failed ? (step.error?.message ?? step.summary) : step.summary,
+      title: refusedAsExpected ? ru.steps.needsInput : failed ? labels.failed : labels.done,
+      result: step.status === 'FAILED' ? (step.error?.message ?? step.summary) : step.summary,
       sources: step.sources,
       failed,
       stopped: failed && index === executed.length - 1,

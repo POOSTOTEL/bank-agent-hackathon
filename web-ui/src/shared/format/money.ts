@@ -86,6 +86,8 @@ const CURRENCIES = [
 const BOUNDARY = `(^|[^\\d.,\\-−/_${LETTER}])`
 /** Integer in groups of three (`1 250`, `10 000`) or plain digits, then at most two fraction digits. */
 const NUMBER = `([-−]?)(\\d{1,3}(?:${SPACE}\\d{3})+|\\d+)(?:[.,](\\d{1,2}))?`
+/** The last group of an IBAN written in groups of four, such as `BY23 BPSB 3012 … 0010 BYN`: not an amount. */
+const IBAN_GROUP_BEFORE = /[A-Z0-9]{4}\s$/
 const MONEY_PATTERN = `${BOUNDARY}${NUMBER}${SPACE}?(${CURRENCIES})(?![${LETTER}\\d])`
 
 /**
@@ -100,6 +102,9 @@ export function splitMoneyText(text: string): MoneyTextPart[] {
   for (let match = pattern.exec(text); match !== null; match = pattern.exec(text)) {
     const [whole, boundary = '', sign = '', integer = '', fraction, currency = ''] = match
     const amountStart = match.index + boundary.length
+    if (IBAN_GROUP_BEFORE.test(text.slice(Math.max(0, amountStart - 5), amountStart))) {
+      continue
+    }
     if (amountStart > plainStart) {
       parts.push({ text: text.slice(plainStart, amountStart), money: false })
     }

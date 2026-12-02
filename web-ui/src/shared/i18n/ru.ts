@@ -139,6 +139,7 @@ export const ru = {
   steps: {
     title: 'Шаги ассистента',
     stopped: 'На этом шаге ассистент остановился',
+    needsInput: 'Нужно уточнение',
     /** What the assistant did, by tool: `done` after success, `failed` after an error. */
     tool: {
       get_client_profile: { done: 'Посмотрел профиль и счета', failed: 'Не удалось получить профиль и счета' },
