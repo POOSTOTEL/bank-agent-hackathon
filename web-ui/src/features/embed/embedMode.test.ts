@@ -34,6 +34,7 @@ describe('embedMode', () => {
       'https://b.example',
     ])
     expect(parseHostOrigins('', 'https://own')).toEqual(['https://own'])
+    expect(parseHostOrigins('*, not-a-url, https://a.example/path', 'https://own')).toEqual(['https://own'])
     expect(parseHostOrigins(undefined, 'https://own')).toEqual(['https://own'])
   })
 

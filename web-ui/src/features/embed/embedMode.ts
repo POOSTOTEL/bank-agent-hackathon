@@ -10,12 +10,21 @@ export function isEmbedded(url: URL): boolean {
   return url.searchParams.get(EMBED_PARAM) === EMBED_ENABLED
 }
 
-/** Origins allowed to host the module: `VITE_HOST_ORIGINS` (comma separated) or, when unset, this origin. */
+function isHttpOrigin(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.origin === value
+  } catch {
+    return false
+  }
+}
+
+/** Origins allowed to host the module: `VITE_HOST_ORIGINS` (comma separated) or, when none is valid (a wildcard is not), this origin. */
 export function parseHostOrigins(configured: string | undefined, ownOrigin: string): string[] {
   const origins = (configured ?? '')
     .split(',')
     .map((origin) => origin.trim())
-    .filter((origin) => origin !== '')
+    .filter(isHttpOrigin)
   return origins.length > 0 ? origins : [ownOrigin]
 }
 

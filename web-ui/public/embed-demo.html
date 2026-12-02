@@ -40,7 +40,7 @@
       }
 
       window.addEventListener('message', async (event) => {
-        if (event.origin !== location.origin || event.source !== frame.contentWindow) {
+        if (event.origin !== location.origin || event.source !== frame.contentWindow || !event.data) {
           return
         }
         print('module -> host: ' + JSON.stringify(event.data))
@@ -64,7 +64,7 @@
         }
       })
 
-      frame.src = '/app/?embed=1&theme=' + document.getElementById('theme').value + '&locale=ru'
+      frame.src = '/app/?embed=1&theme=' + document.getElementById('theme').value + ''
     </script>
   </body>
 </html>
