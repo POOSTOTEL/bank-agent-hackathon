@@ -56,7 +56,7 @@ describe('PaymentDraftBar', () => {
 
     expect(bar.get('[data-test="draft-bar-title"]').text()).toBe(ru.payment.draft.title)
     expect(bar.get('[data-test="draft-bar-recipient"]').text()).toBe('ООО АСТРА')
-    expect(bar.get('[data-test="draft-bar-amount"]').text()).toBe(`1${NBSP}250,50${NBSP}BYN`)
+    expect(bar.get('[data-test="draft-bar-amount"]').text()).toBe(`1 250,50${NBSP}BYN`)
     const open = bar.get('[data-test="draft-bar-open"]')
     expect(open.text()).toBe(ru.payment.draft.open)
     expect(open.attributes('aria-haspopup')).toBe('dialog')

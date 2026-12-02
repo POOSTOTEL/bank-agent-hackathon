@@ -44,7 +44,7 @@ describe('AgentMessage', () => {
     expect(facts.text()).toContain(ru.answer.facts)
     expect(facts.findAll('[data-test="fact"]')).toHaveLength(2)
     expect(facts.text()).toContain('BY20ALFA30132000000000000001')
-    expect(facts.text()).toContain('GET /accounts/{account}/balance')
+    expect(facts.text()).not.toContain('GET /accounts')
     expect(facts.findAll('[data-test="fact"]')[1]?.text()).toContain(ru.answer.noSource)
     const assumptions = wrapper.get('[data-test="assumptions"]').text()
     expect(assumptions).toContain(ru.answer.assumptions)

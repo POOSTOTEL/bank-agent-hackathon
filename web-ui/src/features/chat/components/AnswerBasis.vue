@@ -16,7 +16,7 @@ defineProps<{ facts: AnswerFact[]; assumptions: Assumption[]; gaps: DataGap[] }>
       <ul class="basis__list">
         <li v-for="(fact, index) in facts" :key="index" data-test="fact">
           <p><MoneyText :text="fact.text" /></p>
-          <SourceList :sources="fact.sources" />
+          <SourceList :sources="fact.sources" hide-api />
           <p v-if="fact.sources.length === 0" class="basis__note">{{ ru.answer.noSource }}</p>
         </li>
       </ul>
