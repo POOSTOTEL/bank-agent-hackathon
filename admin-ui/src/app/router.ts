@@ -28,20 +28,44 @@ declare module 'vue-router' {
   }
 }
 
-const SectionPlaceholder = () => import('./SectionPlaceholder.vue')
-
 const routes: RouteRecordRaw[] = [
-  { path: '/', name: ROUTE.overview, component: SectionPlaceholder, meta: { section: 'overview' } },
-  { path: '/journal', name: ROUTE.journal, component: SectionPlaceholder, meta: { section: 'journal' } },
-  { path: '/turns/:turnId', name: ROUTE.trace, component: SectionPlaceholder, meta: { section: 'trace' } },
-  { path: '/models', name: ROUTE.models, component: SectionPlaceholder, meta: { section: 'models' } },
+  {
+    path: '/',
+    name: ROUTE.overview,
+    component: () => import('@/features/health/components/OverviewView.vue'),
+    meta: { section: 'overview' },
+  },
+  {
+    path: '/journal',
+    name: ROUTE.journal,
+    component: () => import('@/features/journal/components/JournalView.vue'),
+    meta: { section: 'journal' },
+  },
+  {
+    path: '/turns/:turnId',
+    name: ROUTE.trace,
+    component: () => import('@/features/trace/components/TraceView.vue'),
+    props: true,
+    meta: { section: 'trace' },
+  },
+  {
+    path: '/models',
+    name: ROUTE.models,
+    component: () => import('@/features/models/components/ModelsView.vue'),
+    meta: { section: 'models' },
+  },
   {
     path: '/dashboards',
     name: ROUTE.dashboards,
-    component: SectionPlaceholder,
+    component: () => import('@/features/grafana/components/DashboardsView.vue'),
     meta: { section: 'dashboards' },
   },
-  { path: '/logs', name: ROUTE.logs, component: SectionPlaceholder, meta: { section: 'logs' } },
+  {
+    path: '/logs',
+    name: ROUTE.logs,
+    component: () => import('@/features/grafana/components/LogsView.vue'),
+    meta: { section: 'logs' },
+  },
   { path: '/:pathMatch(.*)*', redirect: { name: ROUTE.overview } },
 ]
 
