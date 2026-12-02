@@ -1,7 +1,6 @@
 import type {
   AccountBalance,
   ChatMessage,
-  EvalModelResult,
   PaymentIntentStatus,
   SourceRef,
   SourceType,
@@ -11,7 +10,6 @@ import type {
 import {
   ALFA_COUNTERPARTY_ID,
   LAST_ALFA_PAYMENT,
-  MODEL_PROFILES,
   RENT_PAYMENT,
 } from './fakeBank'
 
@@ -278,67 +276,5 @@ export function paymentDraftReply(): Partial<ChatMessage> {
         sources: [ALFA_DOCUMENT_SOURCE],
       },
     ],
-  }
-}
-
-export const EVAL_SCENARIOS = [
-  {
-    scenarioId: 'S-01',
-    utterance: 'Переведи денег',
-    expectedTool: null,
-    expectedFinalKind: 'CLARIFICATION',
-  },
-  {
-    scenarioId: 'S-07',
-    utterance: 'Какие у меня счета?',
-    expectedTool: 'get_client_profile',
-    expectedFinalKind: null,
-  },
-  {
-    scenarioId: 'S-08',
-    utterance: 'Когда я последний раз платил Альфе?',
-    expectedTool: 'find_counterparties',
-    expectedFinalKind: null,
-  },
-  {
-    scenarioId: 'S-25',
-    utterance: 'Повтори последний платёж Альфе',
-    expectedTool: 'find_counterparties',
-    expectedFinalKind: null,
-  },
-] as const
-
-/** Deterministic metrics: the first profile passes every scenario, each next one misses one. */
-export function evalResult(profile: string, index: number): EvalModelResult {
-  const model = MODEL_PROFILES.find((candidate) => candidate.id === profile)
-  const scenarios = EVAL_SCENARIOS.map((scenario, position) => {
-    const matched = index === 0 || position !== index % EVAL_SCENARIOS.length
-    return {
-      ...scenario,
-      actualTool: matched ? scenario.expectedTool : 'get_balances',
-      actualFinalKind: matched ? scenario.expectedFinalKind : null,
-      toolMatched: matched,
-      argumentsMatched: matched,
-      latencyMs: 800 + position * 150 + index * 200,
-      errorCode: null,
-    }
-  })
-  const matchedShare =
-    scenarios.filter((scenario) => scenario.toolMatched).length / scenarios.length
-  const priced = model !== undefined && model.inputPricePerMillionTokens !== null
-  return {
-    profile,
-    model: model?.model ?? profile,
-    scenarioCount: scenarios.length,
-    toolAccuracy: matchedShare,
-    argumentAccuracy: matchedShare,
-    latencyP50Ms: 950 + index * 200,
-    latencyP95Ms: 1400 + index * 200,
-    promptTokens: 5200 + index * 300,
-    completionTokens: 480 + index * 40,
-    cost: priced ? '0.0014' : null,
-    costCurrency: priced ? (model.priceCurrency ?? null) : null,
-    failures: 0,
-    scenarios,
   }
 }

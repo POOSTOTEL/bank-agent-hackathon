@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { useModelsStore } from '@/features/models/store/modelsStore'
 import { usePaymentStore } from '@/features/payment/store/paymentStore'
 import { describeError, isRetryable } from '@/shared/api/http'
 import type { Chat, ChatMessage, MessageExchange } from '@/shared/api/types'
@@ -144,10 +143,9 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   function exchangeWithAgent(chatId: string, request: OutgoingRequest): Promise<MessageExchange> {
-    const modelProfile = useModelsStore().chatProfile
     return request.kind === 'text'
-      ? sendMessage(chatId, { text: request.text, modelProfile })
-      : sendVoice(chatId, request.audio, modelProfile)
+      ? sendMessage(chatId, { text: request.text })
+      : sendVoice(chatId, request.audio)
   }
 
   function appendExchange(exchange: MessageExchange): void {

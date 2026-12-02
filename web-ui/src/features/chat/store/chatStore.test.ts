@@ -32,7 +32,6 @@ describe('chatStore', () => {
     expect(server.sent('POST', MESSAGES_PATH)[0]?.path).toBe(`/chats/${CHAT_ID}/messages`)
     expect(server.sent('POST', MESSAGES_PATH)[0]?.body).toEqual({
       text: 'Какие у меня счета?',
-      modelProfile: null,
     })
     expect(store.activeChatId).toBe(CHAT_ID)
     expect(store.messages.map((item) => item.text)).toEqual(['Какие у меня счета?', 'У вас 2 счёта.'])
@@ -113,7 +112,7 @@ describe('chatStore', () => {
 
     await store.retryTurn('m-agent-1')
 
-    expect(server.sent('POST', MESSAGES_PATH)[0]?.body).toEqual({ text: 'Остатки', modelProfile: null })
+    expect(server.sent('POST', MESSAGES_PATH)[0]?.body).toEqual({ text: 'Остатки' })
   })
 
   it('loadsLatestPageThenOlderPagePrependedWithoutDuplicates', async () => {

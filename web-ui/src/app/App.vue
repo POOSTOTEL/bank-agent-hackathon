@@ -14,7 +14,9 @@ watch(
   () => session.session?.token ?? null,
   (token) => {
     clearClientData()
-    void router.replace({ name: token === null ? ROUTE.login : ROUTE.chat })
+    if (token === null) {
+      void router.replace({ name: ROUTE.clients })
+    }
   },
 )
 </script>

@@ -1,7 +1,6 @@
 import type {
   AccountBalance,
   DemoClient,
-  ModelProfile,
   Payment,
   PaymentRecipient,
 } from '@/shared/api/types'
@@ -143,30 +142,3 @@ export function initialPayments(): Payment[] {
     }),
   ]
 }
-
-export const MODEL_PROFILES: ModelProfile[] = [
-  {
-    id: 'default',
-    model: 'deepseek/deepseek-v4.1-flash-1017',
-    toolMode: 'NATIVE',
-    inputPricePerMillionTokens: '0.20',
-    outputPricePerMillionTokens: '0.80',
-    priceCurrency: 'USD',
-  },
-  {
-    id: 'qwen',
-    model: 'qwen/qwen3-next-80b',
-    toolMode: 'JSON',
-    inputPricePerMillionTokens: '0.15',
-    outputPricePerMillionTokens: '0.60',
-    priceCurrency: 'USD',
-  },
-  {
-    id: 'stub',
-    model: 'stub',
-    toolMode: 'NATIVE',
-    inputPricePerMillionTokens: null,
-    outputPricePerMillionTokens: null,
-    priceCurrency: null,
-  },
-]

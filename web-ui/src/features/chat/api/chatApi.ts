@@ -30,13 +30,8 @@ export function sendMessage(chatId: string, request: SendMessageRequest): Promis
   })
 }
 
-export function sendVoice(
-  chatId: string,
-  audio: Blob,
-  modelProfile: string | null,
-): Promise<VoiceExchange> {
+export function sendVoice(chatId: string, audio: Blob): Promise<VoiceExchange> {
   return apiRequest<VoiceExchange>('POST', `/chats/${encodeURIComponent(chatId)}/voice`, {
-    query: { modelProfile: modelProfile ?? undefined },
     binary: { body: audio, contentType: audio.type },
   })
 }

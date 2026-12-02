@@ -93,7 +93,7 @@ describe('ChatComposer', () => {
     await input.trigger('keydown', { key: 'Enter' })
     await flushPromises()
 
-    expect(server.sent('POST', /messages$/)[0]?.body).toEqual({ text: 'Остатки', modelProfile: null })
+    expect(server.sent('POST', /messages$/)[0]?.body).toEqual({ text: 'Остатки' })
     expect((input.element as HTMLTextAreaElement).value).toBe('')
   })
 

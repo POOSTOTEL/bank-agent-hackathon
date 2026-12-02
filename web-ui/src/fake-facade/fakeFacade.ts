@@ -1,18 +1,12 @@
 import type {
-  AuditEvent,
-  AuditEventType,
-  Chat,
+      Chat,
   ChatMessage,
   ChatList,
   DemoClientList,
-  EvalRun,
-  EvalRunList,
-  MessageChannel,
+      MessageChannel,
   MessageExchange,
   MessagePage,
-  ModelProfileList,
-  AuditEventPage,
-  Overview,
+      Overview,
   Payment,
   PaymentIntent,
   PaymentIntentCloseReason,
@@ -30,7 +24,6 @@ import {
   initialPayments,
   LAST_ALFA_PAYMENT,
   LOW_BALANCE_CLIENT_ID,
-  MODEL_PROFILES,
   payment,
   TOTALS,
 } from './fakeBank'
@@ -40,8 +33,6 @@ import {
   balanceReply,
   capabilitiesReply,
   clarificationReply,
-  EVAL_SCENARIOS,
-  evalResult,
   EVENT_TEXT,
   findPaymentReply,
   forecastReply,
@@ -61,7 +52,6 @@ const INTENT_LIFETIME_MS = 5 * 60 * 1000
 const SHORT_INTENT_LIFETIME_MS = 20 * 1000
 const OTP_ATTEMPTS = 3
 const DEFAULT_PAGE_SIZE = 30
-const AUDIT_PAGE_SIZE = 50
 const SESSION_LIFETIME_MS = 8 * 60 * 60 * 1000
 const SEEDED_EXCHANGES = 40
 const CHAT_TITLE_LENGTH = 60
@@ -104,8 +94,6 @@ export class FakeFacade {
   private readonly chats = new Map<string, ChatRecord>()
   private readonly intents = new Map<string, PaymentIntent>()
   private readonly reportedIntents = new Set<string>()
-  private readonly audit: AuditEvent[] = []
-  private readonly evalRuns: EvalRun[] = []
   private readonly payments = new Map<number, Payment[]>()
   private sequence = 0
 
@@ -175,7 +163,6 @@ export class FakeFacade {
     chatId: string,
     text: string,
     channel: MessageChannel,
-    modelProfile: string | null,
   ): MessageExchange {
     const record = this.chatOf(clientId, chatId)
     const normalized = text.toLowerCase()
@@ -184,20 +171,14 @@ export class FakeFacade {
     }
     const eventMessages = this.reportClosedIntent(record)
     const userMessage = this.addMessage(record, { role: 'USER', channel, text, status: null })
-    this.recordEvent('USER_MESSAGE', 'chat-facade', record, {
-      messageId: userMessage.messageId,
-      text,
-      channel,
-    })
     if (record.chat.title === '') {
       record.chat.title = text.slice(0, CHAT_TITLE_LENGTH)
     }
     const agentMessage = this.addMessage(record, {
-      modelProfile: modelProfile ?? DEFAULT_PROFILE_ID,
+      modelProfile: DEFAULT_PROFILE_ID,
       turnId: this.id('turn'),
       ...this.reply(record, normalized),
     })
-    this.recordTurn(record, agentMessage)
     return { eventMessages, userMessage, agentMessage }
   }
 
@@ -254,74 +235,6 @@ export class FakeFacade {
       recentPayments: [...(this.payments.get(clientId) ?? [])],
       unavailableSections: [],
     }
-  }
-
-  listAudit(clientId: number, query: URLSearchParams): AuditEventPage {
-    const type = query.get('type')
-    const chatId = query.get('chatId')
-    const from = query.get('from')
-    const to = query.get('to')
-    const matching = this.audit
-      .filter((event) => event.clientId === clientId)
-      .filter((event) => type === null || event.type === type)
-      .filter((event) => chatId === null || event.chatId === chatId)
-      .filter((event) => from === null || event.occurredAt >= from)
-      .filter((event) => to === null || event.occurredAt < to)
-      .reverse()
-    const start = Number(query.get('cursor') ?? 0)
-    const end = start + Number(query.get('limit') ?? AUDIT_PAGE_SIZE)
-    return {
-      items: matching.slice(start, end),
-      nextCursor: end < matching.length ? String(end) : null,
-    }
-  }
-
-  listModels(): ModelProfileList {
-    return { items: MODEL_PROFILES, defaultProfile: DEFAULT_PROFILE_ID }
-  }
-
-  listEvalRuns(): EvalRunList {
-    return {
-      items: this.evalRuns.map((run) => ({
-        ...run,
-        results: run.results.map((result) => ({ ...result, scenarios: [] })),
-      })),
-    }
-  }
-
-  startEvalRun(profiles: string[]): EvalRun {
-    const unknown = profiles.find((id) => !MODEL_PROFILES.some((profile) => profile.id === id))
-    if (unknown !== undefined) {
-      throw new FakeProblem(404, 'MODEL_PROFILE_NOT_FOUND', `Профиль модели «${unknown}» не найден.`)
-    }
-    const run: EvalRun = {
-      runId: this.id('eval'),
-      status: 'QUEUED',
-      profiles,
-      scenarioCount: EVAL_SCENARIOS.length,
-      startedAt: new Date().toISOString(),
-      finishedAt: null,
-      results: [],
-      failureReason: null,
-    }
-    this.evalRuns.unshift(run)
-    return { ...run }
-  }
-
-  /** Every read moves the run one stage forward, so polling shows all the statuses. */
-  getEvalRun(runId: string): EvalRun {
-    const run = this.evalRuns.find((candidate) => candidate.runId === runId)
-    if (run === undefined) {
-      throw new FakeProblem(404, 'EVAL_RUN_NOT_FOUND', 'Такого прогона сравнения нет.')
-    }
-    if (run.status === 'QUEUED') {
-      run.status = 'RUNNING'
-    } else if (run.status === 'RUNNING') {
-      run.status = 'COMPLETED'
-      run.finishedAt = new Date().toISOString()
-      run.results = run.profiles.map(evalResult)
-    }
-    return { ...run }
   }
 
   private reply(record: ChatRecord, text: string): Partial<ChatMessage> {
@@ -438,8 +351,6 @@ export class FakeFacade {
     }
     this.intents.set(intentId, intent)
     record.activeIntentId = intentId
-    this.recordPaymentEvent('PAYMENT_DRAFT_PREPARED', intent)
-    this.recordPaymentEvent('CONFIRMATION_REQUESTED', intent)
     return intent
   }
 
@@ -494,14 +405,9 @@ export class FakeFacade {
     intent.status = status
     intent.closeReason = reason
     intent.closedAt = new Date().toISOString()
-    this.recordPaymentEvent(
-      status === 'EXPIRED' ? 'CONFIRMATION_EXPIRED' : status === 'FAILED' ? 'ERROR' : 'PAYMENT_CANCELLED',
-      intent,
-    )
   }
 
   private acceptPayment(intent: PaymentIntent): void {
-    this.recordPaymentEvent('PAYMENT_CONFIRMED', intent)
     this.payments.get(intent.clientId)?.unshift(
       payment({
         documentId: intent.documentId,
@@ -574,67 +480,6 @@ export class FakeFacade {
     record.messages.push(message)
     record.chat.updatedAt = message.createdAt
     return message
-  }
-
-  private recordTurn(record: ChatRecord, agentMessage: ChatMessage): void {
-    for (const toolStep of agentMessage.steps.filter((item) => item.type === 'TOOL_CALL')) {
-      this.recordEvent('TOOL_CALL', 'agent-processor', record, {
-        stepId: toolStep.stepId,
-        tool: toolStep.tool,
-        status: toolStep.status,
-        summary: toolStep.summary,
-        durationMs: toolStep.durationMs,
-      })
-    }
-    this.recordEvent('AGENT_REPLY', 'chat-facade', record, {
-      messageId: agentMessage.messageId,
-      status: agentMessage.status,
-      text: agentMessage.text,
-      stepCount: agentMessage.steps.length,
-      errorCode: agentMessage.error?.code ?? null,
-    })
-  }
-
-  private recordEvent(
-    type: AuditEventType,
-    service: string,
-    record: ChatRecord,
-    payload: Record<string, unknown>,
-  ): void {
-    this.audit.push({
-      eventId: this.id('evt'),
-      occurredAt: new Date().toISOString(),
-      service,
-      type,
-      clientId: record.clientId,
-      userId: FAKE_USER_ID,
-      chatId: record.chat.chatId,
-      turnId: null,
-      traceId: null,
-      payload,
-    })
-  }
-
-  private recordPaymentEvent(type: AuditEventType, intent: PaymentIntent): void {
-    const record = this.chats.get(intent.chatId)
-    if (record === undefined) {
-      return
-    }
-    this.recordEvent(type, 'payment-processor', record, {
-      intentId: intent.intentId,
-      documentId: intent.documentId,
-      amount: intent.requisites.amount,
-      currency: intent.requisites.currency,
-      recipientName: intent.requisites.recipient.name,
-      recipientUnp: intent.requisites.recipient.unp,
-      recipientAccount: intent.requisites.recipient.account,
-      payerAccount: intent.requisites.payerAccount,
-      purpose: intent.requisites.purpose,
-      requisitesHash: intent.requisitesHash,
-      status: intent.status,
-      closeReason: intent.closeReason,
-      bankReference: intent.bankReference,
-    })
   }
 
   private failsFirstTime(record: ChatRecord, failure: OneTimeFailure): boolean {

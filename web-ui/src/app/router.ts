@@ -3,10 +3,9 @@ import { createRouter, createWebHistory, type Router } from 'vue-router'
 import { useSessionStore } from '@/features/session/store/sessionStore'
 
 export const ROUTE = {
-  login: 'login',
-  chat: 'chat',
-  audit: 'audit',
-  models: 'models',
+  landing: 'landing',
+  clients: 'clients',
+  module: 'module',
 } as const
 
 export function createAppRouter(): Router {
@@ -14,43 +13,39 @@ export function createAppRouter(): Router {
     history: createWebHistory(),
     routes: [
       {
-        path: '/login',
-        name: ROUTE.login,
-        component: () => import('@/features/session/components/LoginView.vue'),
+        path: '/',
+        name: ROUTE.landing,
+        component: () => import('@/features/entry/components/LandingView.vue'),
         meta: { public: true },
       },
       {
-        path: '/',
+        path: '/app/clients',
+        name: ROUTE.clients,
+        component: () => import('@/features/entry/components/ClientPickerView.vue'),
+        meta: { public: true },
+      },
+      {
+        path: '/app',
         component: () => import('./AppLayout.vue'),
         children: [
           {
             path: '',
-            name: ROUTE.chat,
+            name: ROUTE.module,
             component: () => import('@/features/chat/components/ChatView.vue'),
-          },
-          {
-            path: 'audit',
-            name: ROUTE.audit,
-            component: () => import('@/features/audit/components/AuditView.vue'),
-          },
-          {
-            path: 'models',
-            name: ROUTE.models,
-            component: () => import('@/features/models/components/ModelsView.vue'),
           },
         ],
       },
-      { path: '/:pathMatch(.*)*', redirect: { name: ROUTE.chat } },
+      { path: '/:pathMatch(.*)*', redirect: { name: ROUTE.landing } },
     ],
   })
 
   router.beforeEach((to) => {
     const authenticated = useSessionStore().isAuthenticated
     if (to.meta.public !== true && !authenticated) {
-      return { name: ROUTE.login }
+      return { name: ROUTE.clients }
     }
-    if (to.name === ROUTE.login && authenticated) {
-      return { name: ROUTE.chat }
+    if (to.name === ROUTE.clients && authenticated) {
+      return { name: ROUTE.module }
     }
     return true
   })

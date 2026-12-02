@@ -59,16 +59,8 @@ function routes(facade: FakeFacade): [string, RegExp, Handler][] {
       'POST',
       /^\/chats\/([^/]+)\/messages$/,
       (request, [chatId = '']) => {
-        const profile =
-          typeof request.body.modelProfile === 'string' ? request.body.modelProfile : null
         return ok(
-          facade.sendMessage(
-            requireClient(request),
-            chatId,
-            String(request.body.text),
-            'TEXT',
-            profile,
-          ),
+          facade.sendMessage(requireClient(request), chatId, String(request.body.text), 'TEXT'),
         )
       },
     ],
@@ -81,7 +73,6 @@ function routes(facade: FakeFacade): [string, RegExp, Handler][] {
           chatId,
           VOICE_TRANSCRIPT,
           'VOICE',
-          request.query.get('modelProfile'),
         )
         return ok({ transcript: VOICE_TRANSCRIPT, ...exchange })
       },
@@ -110,24 +101,6 @@ function routes(facade: FakeFacade): [string, RegExp, Handler][] {
       (request, [intentId = '']) => ok(facade.cancelIntent(requireClient(request), intentId)),
     ],
     ['GET', /^\/overview$/, (request) => ok(facade.overview(requireClient(request)))],
-    [
-      'GET',
-      /^\/audit\/events$/,
-      (request) => ok(facade.listAudit(requireClient(request), request.query)),
-    ],
-    ['GET', /^\/models$/, () => ok(facade.listModels())],
-    ['GET', /^\/evals$/, () => ok(facade.listEvalRuns())],
-    [
-      'POST',
-      /^\/evals$/,
-      (request) => {
-        const profiles = Array.isArray(request.body.profiles)
-          ? request.body.profiles.map(String)
-          : []
-        return ok(facade.startEvalRun(profiles), 202)
-      },
-    ],
-    ['GET', /^\/evals\/([^/]+)$/, (_request, [runId = '']) => ok(facade.getEvalRun(runId))],
   ]
 }
 

@@ -6,7 +6,7 @@ import pytest
 from playwright.sync_api import Page, expect
 
 from support.scenarios import scenario
-from support.stand import EDGE_URL, MODEL_PROFILE, OTP_CODE, BankDocuments
+from support.stand import EDGE_URL, OTP_CODE, BankDocuments
 
 pytestmark = pytest.mark.ui
 
@@ -15,11 +15,8 @@ TURN_TIMEOUT_MS = 90_000
 
 
 def open_chat_with_payment_card(page: Page) -> None:
-    page.goto(EDGE_URL)
+    page.goto(f"{EDGE_URL}/app/clients")
     page.locator("[data-test=client]", has_text=CLIENT_UNP).click()
-    page.locator("[data-test=nav-models]").click()
-    page.locator("[data-test=chat-profile]").select_option(MODEL_PROFILE)
-    page.locator("[data-test=nav-chat]").click()
     page.locator("[data-test=new-chat]").click()
     page.locator("[data-test=message-input]").fill(scenario("repeat-last-payment").utterance)
     page.locator("[data-test=send]").click()
