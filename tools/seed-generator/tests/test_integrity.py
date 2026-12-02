@@ -7,12 +7,14 @@ from seedgen import dataset as datasets
 from seedgen import integrity
 from seedgen.dataset import Dataset
 from tests import support
-from tests.support import BELY, KHMURY, MINSKENERGO, NEFTEKHIM, PETROV, POZHSNAB, TODAY, VASIN, paid_to, set_value
+from tests.support import (BELY, KHMURY, NEFTEKHIM, PETROV, POZHSNAB, SHORT_OF_MONEY, TODAY, TRICOLOR, VASIN,
+                           paid_to, set_value)
 
 
 def issues(dataset: Dataset, title_part: str, today: date = TODAY) -> list[str]:
     checks = integrity.consistency_checks(dataset, support.HISTORY_ONLY)
-    checks += integrity.coverage_checks(dataset, today, datasets.read(support.ORGANIZERS_DIR))
+    checks += integrity.coverage_checks(dataset, today, datasets.read(support.ORGANIZERS_DIR),
+                                      support.ADDED_CLIENT_IDS)
     matching = [check for check in checks if title_part in check.title]
     assert len(matching) == 1, f"'{title_part}' matches {len(matching)} checks"
     return matching[0].issues
@@ -87,13 +89,16 @@ class OrganizersDataTest(unittest.TestCase):
         today = integrity.latest_document_date(self.organizers)
 
         self.assertEqual(today, date(2026, 11, 23))
-        self.assertEqual(len(issues(self.organizers, "История шести месяцев", today)), 6)
+        self.assertEqual(len(issues(self.organizers, "История шести месяцев", today)), 7)
+        self.assertIn("документы есть у 6 клиентов, ожидалось 26",
+                      issues(self.organizers, "История шести месяцев", today))
         self.assertEqual(issues(self.organizers, "во всех четырёх статусах", today), [
             "нет документов в статусе 'Черновик'", "нет документов в статусе 'Принят банком'",
             "нет документов в статусе 'Отклонен'"])
         self.assertIn("клиент 2000000020: регулярных получателей 0, нужно не меньше 3",
                       issues(self.organizers, "регулярные и разовые", today))
         self.assertEqual(issues(self.organizers, "по два счёта", today), [
+            "контрагентов с несколькими записями 2, ожидалось 3",
             "записи с УНП 200000107 имеют один и тот же идентификатор",
             "записи с УНП 200000110 имеют один и тот же идентификатор"])
         self.assertEqual(issues(self.organizers, "только из истории", today), [
@@ -101,6 +106,13 @@ class OrganizersDataTest(unittest.TestCase):
             "ожидался ровно 1"])
         self.assertEqual(issues(self.organizers, "граничных сценариев", today),
                          ["не найден клиент с остатком меньше регулярных списаний за месяц"])
+        self.assertEqual(issues(self.organizers, "нескольких банках", today), [
+            "контрагенты обслуживаются в 1 банках, нужно не меньше 3", "нет клиента со счетами в двух банках",
+            "ни один клиент банка не указан в справочнике другого клиента"])
+
+    def test_organizers_accounts_belong_to_the_bank_of_their_bic(self) -> None:
+        self.assertEqual(issues(self.organizers, "Код банка"), [])
+        self.assertEqual(issues(self.organizers, "Клиент банка в справочнике"), [])
 
 
 class BrokenGeneratedDataTest(unittest.TestCase):
@@ -111,9 +123,10 @@ class BrokenGeneratedDataTest(unittest.TestCase):
 
     def test_generated_set_itself_has_no_issues(self) -> None:
         checks = integrity.consistency_checks(self.dataset, support.HISTORY_ONLY)
-        checks += integrity.coverage_checks(self.dataset, TODAY, datasets.read(support.ORGANIZERS_DIR))
+        checks += integrity.coverage_checks(self.dataset, TODAY, datasets.read(support.ORGANIZERS_DIR),
+                                           support.ADDED_CLIENT_IDS)
 
-        self.assertEqual(len(checks), 19)
+        self.assertEqual(len(checks), 22)
         self.assertEqual([check.title for check in checks if check.issues], [])
 
     def test_balance_of_unknown_client(self) -> None:
@@ -128,6 +141,48 @@ class BrokenGeneratedDataTest(unittest.TestCase):
         self.assertEqual(issues(self.dataset, "один владелец"), [
             "счёт BY93BPSB30121962750139330011 числится сразу у нескольких владельцев: клиент 2000000021, "
             "контрагент УНП 200000101"])
+
+    def test_client_of_the_bank_listed_as_counterparty_shares_its_accounts_but_nobody_else_does(self) -> None:
+        tricolor_record = self.record("CP-040")
+        self.assertEqual(issues(self.dataset, "один владелец"), [])
+
+        tricolor_record["unp"] = "200000101"
+        self.assertEqual(issues(self.dataset, "один владелец"), [
+            f"счёт {tricolor_record['account']} числится сразу у нескольких владельцев: клиент {TRICOLOR}, "
+            f"контрагент УНП 200000101"])
+
+    def test_account_from_another_bank_than_its_bic(self) -> None:
+        self.record("CP-001")["bic"] = "ALBEBY2X"
+        payment = paid_to(self.dataset, VASIN, "ООО Альфа")[0]
+        support.set_value(payment, "COMMON_COLUMNS_CONTRAGENT_BANK_BIC", "GAOMBY2X")
+
+        self.assertEqual(issues(self.dataset, "Код банка"), [
+            "запись CP-001: счёт BY02BPSB30121962750139330000 не из банка с БИК ALBEBY2X",
+            f"счёт получателя BY02BPSB30121962750139330000 не из банка с БИК GAOMBY2X: документы {payment['id']}"])
+
+    def test_client_of_the_bank_listed_under_another_name_or_account(self) -> None:
+        self.record("CP-040")["name"] = "ООО Триколор Текстиль"
+        self.record("CP-041")["account"] = "BY02BPSB30121962750139330000"
+
+        self.assertEqual(issues(self.dataset, "Клиент банка в справочнике"), [
+            f"запись CP-040: название 'ООО Триколор Текстиль' не совпадает с профилем клиента {TRICOLOR} "
+            f"('ООО Триколор')",
+            f"запись CP-041: счёт BY02BPSB30121962750139330000 не числится у клиента {TRICOLOR}"])
+
+    def test_one_bank_for_everybody_and_no_client_among_counterparties(self) -> None:
+        for record in self.dataset.counterparties:
+            record["bic"] = "BPSBBY2X"
+        for client in self.dataset.clients:
+            client["accounts"] = client["accounts"][:1]
+        self.dataset.client_counterparties[:] = [link for link in self.dataset.client_counterparties
+                                                 if link["counterpartyId"] not in ("CP-040", "CP-041")]
+
+        self.assertEqual(issues(self.dataset, "нескольких банках"), [
+            "контрагенты обслуживаются в 1 банках, нужно не меньше 3", "нет клиента со счетами в двух банках",
+            "ни один клиент банка не указан в справочнике другого клиента"])
+
+    def record(self, record_id: str) -> dict:
+        return next(record for record in self.dataset.counterparties if record["counterparty_id"] == record_id)
 
     def test_two_directory_records_with_one_account(self) -> None:
         self.dataset.counterparties[1]["account"] = self.dataset.counterparties[2]["account"]
@@ -212,10 +267,11 @@ class BrokenGeneratedDataTest(unittest.TestCase):
             "контрагент организаторов ООО Альфа (УНП 200000101) пропал или переименован"])
 
     def test_missing_and_extra_clients(self) -> None:
-        self.dataset.clients[-1]["id"] = 2000000099
+        next(client for client in self.dataset.clients if client["id"] == 2000000034)["id"] = 2000000099
 
         self.assertEqual(issues(self.dataset, "организаторов сохранены"), [
-            "клиента 2000000034 нет в наборе", "в наборе появился клиент 2000000099, которого нет у организаторов"])
+            "клиента 2000000034 нет в наборе",
+            "в наборе появился клиент 2000000099, которого нет у организаторов и среди добавленных"])
 
     def test_repeated_and_unordered_document_identifiers(self) -> None:
         documents = self.dataset.documents[VASIN]
@@ -275,7 +331,7 @@ class BrokenGeneratedDataTest(unittest.TestCase):
     def test_history_checked_against_a_later_day_is_stale(self) -> None:
         found = issues(self.dataset, "История шести месяцев", date(2027, 2, 1))
 
-        self.assertEqual(len(found), 12)
+        self.assertEqual(len(found), 2 * 26)
         self.assertTrue(found[0].startswith("клиент 2000000020: документы вне периода 01.08.2026 - 01.02.2027: "))
         self.assertEqual(found[1], "клиент 2000000020: исполненные платежи не покрывают период "
                                    "01.08.2026 - 31.01.2027")
@@ -299,10 +355,10 @@ class BrokenGeneratedDataTest(unittest.TestCase):
                 if document["status"]["name"] != "Исполнен"
                 or support.value(document, "COMMON_COLUMNS_DOC_DATE")[3:5] != month]
 
-    def test_seventh_client_with_documents(self) -> None:
+    def test_one_more_client_with_documents(self) -> None:
         self.dataset.documents[KHMURY] = []
 
-        self.assertIn("документы есть у 7 клиентов, ожидалось 6", issues(self.dataset, "История шести месяцев"))
+        self.assertIn("документы есть у 27 клиентов, ожидалось 26", issues(self.dataset, "История шести месяцев"))
 
     def test_status_that_disappeared(self) -> None:
         for client_id, documents in self.dataset.documents.items():
@@ -365,7 +421,7 @@ class BrokenGeneratedDataTest(unittest.TestCase):
                                           if record["counterparty_id"] != "CP-017"]
 
         self.assertEqual(issues(self.dataset, "по два счёта"),
-                         ["контрагентов с несколькими записями 1, ожидалось 2"])
+                         ["контрагентов с несколькими записями 2, ожидалось 3"])
 
     def test_two_records_pointing_to_the_same_account(self) -> None:
         records = {record["counterparty_id"]: record for record in self.dataset.counterparties}
@@ -383,7 +439,7 @@ class BrokenGeneratedDataTest(unittest.TestCase):
 
     def test_no_client_short_of_money(self) -> None:
         for row in self.dataset.balances:
-            if row["clientId"] in (BELY, MINSKENERGO):
+            if row["clientId"] in SHORT_OF_MONEY:
                 row["balance"] = "50000.00"
 
         self.assertEqual(issues(self.dataset, "граничных сценариев"),
@@ -393,7 +449,7 @@ class BrokenGeneratedDataTest(unittest.TestCase):
         regular = integrity.regular_recipients(self.dataset.documents[BELY])
         monthly_debit = sum(median(amount for _, amount in payments) for payments in regular.values())
         for row in self.dataset.balances:
-            if row["clientId"] == MINSKENERGO:
+            if row["clientId"] in SHORT_OF_MONEY and row["clientId"] != BELY:
                 row["balance"] = "50000.00"
             if row["clientId"] == BELY:
                 row["balance"] = str(monthly_debit)
@@ -405,7 +461,7 @@ class BrokenGeneratedDataTest(unittest.TestCase):
         regular = integrity.regular_recipients(self.dataset.documents[BELY])
         monthly_debit = sum(median(amount for _, amount in payments) for payments in regular.values())
         for row in self.dataset.balances:
-            if row["clientId"] == MINSKENERGO:
+            if row["clientId"] in SHORT_OF_MONEY and row["clientId"] != BELY:
                 row["balance"] = "50000.00"
             if row["clientId"] == BELY:
                 row["balance"] = str(monthly_debit - Decimal("0.01"))

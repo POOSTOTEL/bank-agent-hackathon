@@ -2,22 +2,25 @@
 from datetime import date
 from pathlib import Path
 
+from seedgen import added_clients, documents, history
 from seedgen import catalog as catalogs
-from seedgen import documents, history
+from seedgen.added_plans import ADDED_PLANS
 from seedgen.catalog import Catalog
 from seedgen.dataset import Dataset
 from seedgen.plan import CLIENT_PLANS, ClientPlan
 
+PLANS: dict[int, ClientPlan] = {**CLIENT_PLANS, **ADDED_PLANS}
+
 
 def generate(today: date, source_dir: Path) -> Dataset:
     """Builds the data set whose history ends on the given day; the same day always gives the same result."""
-    catalog = catalogs.load(source_dir)
-    planned = history.plan_documents(catalog, CLIENT_PLANS, today)
+    catalog = catalogs.load(source_dir).with_added(added_clients.PROFILES, added_clients.DIRECTORY)
+    planned = history.plan_documents(catalog, PLANS, today)
     return Dataset(
         clients=list(catalog.clients),
-        balances=_balances(catalog, CLIENT_PLANS),
+        balances=_balances(catalog, PLANS),
         counterparties=[counterparty.as_directory_record() for counterparty in catalog.directory],
-        client_counterparties=_links(catalog, CLIENT_PLANS),
+        client_counterparties=_links(catalog, PLANS),
         documents=history.number_documents(planned),
     )
 

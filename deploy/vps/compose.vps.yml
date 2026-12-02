@@ -32,7 +32,7 @@ services:
   chat-facade:
     ports: !reset []
     environment:
-      MAX_ACTIVE_SESSIONS: ${MAX_ACTIVE_SESSIONS:-15}
+      MAX_ACTIVE_SESSIONS: ${MAX_ACTIVE_SESSIONS:-30}
       SESSION_IDLE_TIMEOUT: ${SESSION_IDLE_TIMEOUT:-10m}
   admin-facade:
     ports: !reset []

@@ -25,6 +25,13 @@ VAT = RegularKind("Налог на добавленную стоимость з�
 TELECOM = RegularKind("Оплата услуг связи за {period} по договору {agreement}", True, 40)
 PAYROLL = RegularKind(
     "Перечисление заработной платы за {period} по договору зарплатного проекта {agreement}", True, 30)
+SIMPLIFIED_TAX = RegularKind("Налог при упрощенной системе налогообложения за {period}", True, 40)
+SOCIAL_INSURANCE = RegularKind("Обязательные страховые взносы в ФСЗН за {period}", True, 30)
+UTILITIES = RegularKind("Оплата коммунальных услуг и электроэнергии за {period} по договору {agreement}", True, 40)
+LEASE = RegularKind("Лизинговый платеж за {period} по договору лизинга {agreement}", False, 0)
+SECURITY_SERVICE = RegularKind("Оплата услуг охраны за {period} по договору {agreement}", False, 0)
+SOFTWARE = RegularKind("Абонентская плата за сопровождение программного обеспечения за {period} "
+                       "по договору {agreement}", False, 0)
 
 
 @dataclass(frozen=True)
