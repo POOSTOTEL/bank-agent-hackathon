@@ -22,6 +22,7 @@ import org.springframework.validation.annotation.Validated;
  * @param demoUserId         bank user every session acts as; the bank receives it as creator and signer
  * @param maxAudioSize       largest voice recording accepted
  * @param bankZone           time zone of the bank, defines "today" for date filters
+ * @param occupancy          who may sign in as which demo client at the same time
  */
 @Validated
 @ConfigurationProperties("chat-facade")
@@ -33,7 +34,8 @@ public record FacadeProperties(
         @NotNull @Valid Context context,
         @NotNull DataSize maxAudioSize,
         @NotNull @Valid Overview overview,
-        @NotNull ZoneId bankZone) {
+        @NotNull ZoneId bankZone,
+        @NotNull @Valid Occupancy occupancy) {
 
     public FacadeProperties {
         demoClientIds = demoClientIds == null ? List.of() : List.copyOf(demoClientIds);
@@ -53,5 +55,12 @@ public record FacadeProperties(
      * @param recentPaymentsPeriod how far back the payments are requested from the bank
      */
     public record Overview(@Min(1) int recentPaymentsLimit, @NotNull Period recentPaymentsPeriod) {
+    }
+
+    /**
+     * @param idleTimeout how long after its last request a session stops occupying its client
+     * @param maxSessions how many sessions may be active at once
+     */
+    public record Occupancy(@NotNull Duration idleTimeout, @Min(1) int maxSessions) {
     }
 }

@@ -12,8 +12,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 /**
- * Admits a request of the external API only with a valid session token and makes its client and
- * bank user the call context of the request.
+ * Admits a request of the external API only with a valid session token whose session still holds its
+ * client, and makes that client and bank user the call context of the request.
  */
 class SessionInterceptor implements HandlerInterceptor {
 
@@ -22,15 +22,18 @@ class SessionInterceptor implements HandlerInterceptor {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final SessionTokenCodec tokens;
+    private final ClientOccupancy occupancy;
 
-    SessionInterceptor(SessionTokenCodec tokens) {
+    SessionInterceptor(SessionTokenCodec tokens, ClientOccupancy occupancy) {
         this.tokens = tokens;
+        this.occupancy = occupancy;
     }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         SessionPrincipal principal = bearerToken(request)
                 .flatMap(tokens::verify)
+                .filter(occupancy::holds)
                 .orElseThrow(() -> new ApiException(CommonErrorCode.UNAUTHORIZED));
         request.setAttribute(PRINCIPAL_ATTRIBUTE, principal);
         CallContext.bindClient(principal.clientId(), principal.userId());

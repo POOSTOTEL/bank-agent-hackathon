@@ -62,6 +62,7 @@ export const ru = {
       SOLE_PROPRIETOR: 'ИП',
     },
     unp: 'УНП',
+    busy: 'Сейчас занят другим участником',
     accounts: (count: number) =>
       count === 0 ? 'нет счетов' : counted(count, ['счёт', 'счёта', 'счетов']),
   },

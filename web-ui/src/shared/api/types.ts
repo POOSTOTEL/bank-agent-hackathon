@@ -29,6 +29,8 @@ export interface DemoClient {
   unp: string
   type: ClientType | null
   accountCount: number
+  /** Another session works with the client now, so it cannot be chosen. */
+  busy: boolean
 }
 
 export interface DemoClientList {

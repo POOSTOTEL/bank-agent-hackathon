@@ -28,6 +28,9 @@ public final class TestEnvironment {
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
             DockerImageName.parse("pgvector/pgvector:0.8.7-pg17").asCompatibleSubstituteFor("postgres"));
 
+    /** Fewer than the demo clients, so the limit can be reached. */
+    public static final int MAX_SESSIONS = 2;
+
     public static final GenericContainer<?> REDIS =
             new GenericContainer<>(DockerImageName.parse("redis:8.8.4-alpine")).withExposedPorts(REDIS_PORT);
 
@@ -53,6 +56,7 @@ public final class TestEnvironment {
         registry.add("platform.http.clients.llm-service.base-url", SPEECH::baseUrl);
         registry.add("chat-facade.max-audio-size", () -> MAX_AUDIO_BYTES + "B");
         registry.add("chat-facade.demo-client-ids", () -> "2000000020,2000000021,2000000099");
+        registry.add("chat-facade.occupancy.max-sessions", () -> MAX_SESSIONS);
     }
 
     public static void resetStandIns() {

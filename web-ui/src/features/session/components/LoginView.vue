@@ -42,7 +42,7 @@ function clientTypeLabel(type: ClientType | null): string {
           <button
             type="button"
             class="client"
-            :disabled="store.signingInClientId !== null"
+            :disabled="store.signingInClientId !== null || client.busy"
             :aria-busy="store.signingInClientId === client.clientId"
             data-test="client"
             @click="store.signIn(client.clientId)"
@@ -52,6 +52,7 @@ function clientTypeLabel(type: ClientType | null): string {
               {{ clientTypeLabel(client.type) }} · {{ ru.login.unp }} {{ client.unp }} ·
               {{ ru.login.accounts(client.accountCount) }}
             </span>
+            <span v-if="client.busy" class="client__busy" data-test="client-busy">{{ ru.login.busy }}</span>
           </button>
         </li>
       </ul>
@@ -121,6 +122,10 @@ function clientTypeLabel(type: ClientType | null): string {
   cursor: progress;
 }
 
+.client:disabled:not([aria-busy='true']) {
+  cursor: not-allowed;
+}
+
 .client__name {
   font-weight: var(--font-weight-medium);
 }
@@ -128,6 +133,11 @@ function clientTypeLabel(type: ClientType | null): string {
 .client__meta {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+.client__busy {
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
 }
 
 @media (min-width: 768px) {

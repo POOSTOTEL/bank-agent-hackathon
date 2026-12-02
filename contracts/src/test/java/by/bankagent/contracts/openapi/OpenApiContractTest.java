@@ -173,6 +173,7 @@ class OpenApiContractTest {
         assertThat(operations(facade)).containsExactlyInAnyOrder(
                 "GET /demo/clients",
                 "POST /sessions",
+                "DELETE /sessions/current",
                 "GET /chats",
                 "POST /chats",
                 "GET /chats/{chatId}/messages",

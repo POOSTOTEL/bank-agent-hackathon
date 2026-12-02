@@ -24,6 +24,7 @@ interface Route {
 }
 
 const API_PREFIX = '/api/v1'
+const HTTP_NO_CONTENT = 204
 
 /**
  * Stands in for chat-facade behind `fetch`. Routes answer in the order they were added;
@@ -66,13 +67,22 @@ export class FakeServer {
     }
     const response = await route.responder(request)
     const contentType = response.contentType ?? 'application/json'
-    const text = contentType.includes('json') ? JSON.stringify(response.body) : String(response.body)
+    const text =
+      response.status === HTTP_NO_CONTENT
+        ? null
+        : contentType.includes('json')
+          ? JSON.stringify(response.body)
+          : String(response.body)
     return new Response(text, { status: response.status, headers: { 'Content-Type': contentType } })
   }
 }
 
 export function ok(body: unknown, status = 200): FakeResponse {
   return { status, body }
+}
+
+export function noContent(): FakeResponse {
+  return { status: HTTP_NO_CONTENT, body: null }
 }
 
 /** A ProblemDetail as the facade's common error handler writes it. */

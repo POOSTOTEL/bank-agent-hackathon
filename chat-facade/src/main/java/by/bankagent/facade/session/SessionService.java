@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import by.bankagent.contracts.bankadapter.ClientProfile;
 import by.bankagent.contracts.common.CommonErrorCode;
@@ -25,22 +26,25 @@ public class SessionService {
     private final FacadeProperties properties;
     private final BankAdapterClient bankAdapter;
     private final SessionTokenCodec tokens;
+    private final ClientOccupancy occupancy;
     private final Clock clock;
 
-    public SessionService(
-            FacadeProperties properties, BankAdapterClient bankAdapter, SessionTokenCodec tokens, Clock clock) {
+    public SessionService(FacadeProperties properties, BankAdapterClient bankAdapter, SessionTokenCodec tokens,
+            ClientOccupancy occupancy, Clock clock) {
         this.properties = properties;
         this.bankAdapter = bankAdapter;
         this.tokens = tokens;
+        this.occupancy = occupancy;
         this.clock = clock;
     }
 
     /** Profiles of the configured demo clients; a client the bank does not know is left out. */
-    public List<ClientProfile> demoClients() {
-        List<ClientProfile> profiles = new ArrayList<>();
+    public List<DemoClient> demoClients() {
+        List<Long> busy = occupancy.busyClients();
+        List<DemoClient> clients = new ArrayList<>();
         for (long clientId : properties.demoClientIds()) {
             try {
-                profiles.add(profileOf(clientId));
+                clients.add(new DemoClient(profileOf(clientId), busy.contains(clientId)));
             } catch (ApiException failure) {
                 if (!failure.hasCode(CommonErrorCode.CLIENT_NOT_FOUND)) {
                     throw failure;
@@ -48,7 +52,7 @@ public class SessionService {
                 log.warn("Demo client {} is not known to the bank and is not offered for sign-in", clientId);
             }
         }
-        return profiles;
+        return clients;
     }
 
     public Session open(long clientId) {
@@ -56,7 +60,8 @@ public class SessionService {
             throw new ApiException(CommonErrorCode.CLIENT_NOT_FOUND);
         }
         ClientProfile profile = profileOf(clientId);
-        SessionPrincipal principal = new SessionPrincipal(clientId, properties.demoUserId());
+        SessionPrincipal principal = new SessionPrincipal(clientId, properties.demoUserId(), UUID.randomUUID());
+        occupancy.occupy(principal);
         Instant expiresAt = clock.instant().plus(properties.sessionTtl()).truncatedTo(ChronoUnit.SECONDS);
         return new Session(tokens.issue(principal, expiresAt), principal, profile.name(), expiresAt);
     }
@@ -65,6 +70,15 @@ public class SessionService {
         // The profile is read on behalf of this client: the internal call carries it as X-Client-Id.
         CallContext.bindClient(clientId, properties.demoUserId());
         return bankAdapter.profile(clientId);
+    }
+
+    /** Frees the client of the session for the next sign-in. */
+    public void close(SessionPrincipal principal) {
+        occupancy.release(principal);
+    }
+
+    /** @param busy another session works with the client now, so it cannot be chosen */
+    public record DemoClient(ClientProfile profile, boolean busy) {
     }
 
     /** An opened session. */

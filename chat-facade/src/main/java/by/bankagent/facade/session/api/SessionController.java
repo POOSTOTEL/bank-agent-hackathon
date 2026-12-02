@@ -5,12 +5,14 @@ import java.util.List;
 
 import by.bankagent.contracts.bankadapter.ClientProfile;
 import by.bankagent.contracts.bankadapter.ClientType;
+import by.bankagent.facade.session.SessionPrincipal;
 import by.bankagent.facade.session.SessionService;
 import by.bankagent.facade.session.SessionService.Session;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -39,14 +41,22 @@ class SessionController {
         return SessionResponse.of(sessions.open(request.clientId()));
     }
 
+    @DeleteMapping("/sessions/current")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void closeSession(SessionPrincipal principal) {
+        sessions.close(principal);
+    }
+
     record DemoClientList(List<DemoClient> items) {
     }
 
-    record DemoClient(long clientId, String name, String unp, @Nullable ClientType type, int accountCount) {
+    record DemoClient(
+            long clientId, String name, String unp, @Nullable ClientType type, int accountCount, boolean busy) {
 
-        static DemoClient of(ClientProfile profile) {
-            return new DemoClient(
-                    profile.clientId(), profile.name(), profile.unp(), profile.type(), profile.accounts().size());
+        static DemoClient of(SessionService.DemoClient client) {
+            ClientProfile profile = client.profile();
+            return new DemoClient(profile.clientId(), profile.name(), profile.unp(), profile.type(),
+                    profile.accounts().size(), client.busy());
         }
     }
 

@@ -7,7 +7,8 @@ info:
 
     Общие правила:
     - все методы, кроме `GET /demo/clients` и `POST /sessions`, требуют `Authorization: Bearer <token>`;
-      запрос без токена или с недействительным токеном - 401 `UNAUTHORIZED`;
+      запрос без токена или с недействительным токеном - 401 `UNAUTHORIZED`; токен перестаёт действовать,
+      когда сессия закрыта или её клиента после 10 минут бездействия занял другой вход;
     - чат и намерение принадлежат клиенту из токена, иначе 404 (чат, намерение) или 403;
     - суммы - decimal-строки (`"1250.00"`), моменты времени - ISO-8601 в UTC, даты - `YYYY-MM-DD`;
     - поле, помеченное в схеме типом `null`, присутствует в ответе всегда и может быть `null`;
@@ -73,6 +74,33 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '409':
+          description: |
+            `CLIENT_BUSY`: с клиентом работает другая сессия, её последний запрос был позже, чем
+            `SESSION_IDLE_TIMEOUT` (10 минут) назад
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: '`SESSION_LIMIT_REACHED`: активных сессий уже `MAX_ACTIVE_SESSIONS` (15), повторить позже'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /sessions/current:
+    delete:
+      tags: [session]
+      operationId: closeSession
+      summary: Выход; клиент сессии сразу становится доступен для входа
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '204':
+          description: Сессия закрыта, токен больше не действует
         default:
           $ref: '#/components/responses/Problem'
 
@@ -630,7 +658,7 @@ components:
 
     DemoClient:
       type: object
-      required: [clientId, name, unp, type, accountCount]
+      required: [clientId, name, unp, type, accountCount, busy]
       properties:
         clientId:
           type: integer
@@ -645,6 +673,9 @@ components:
             - type: 'null'
         accountCount:
           type: integer
+        busy:
+          type: boolean
+          description: С клиентом сейчас работает другая сессия, войти под ним нельзя
 
     DemoClientList:
       type: object

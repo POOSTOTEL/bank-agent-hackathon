@@ -25,15 +25,17 @@ class SessionWebConfiguration implements WebMvcConfigurer {
     private static final List<String> OPEN_PATHS = List.of("/api/v1/demo/clients", "/api/v1/sessions");
 
     private final SessionTokenCodec tokens;
+    private final ClientOccupancy occupancy;
 
-    SessionWebConfiguration(SessionTokenCodec tokens) {
+    SessionWebConfiguration(SessionTokenCodec tokens, ClientOccupancy occupancy) {
         this.tokens = tokens;
+        this.occupancy = occupancy;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new UntrustedContextRemover()).addPathPatterns(API);
-        registry.addInterceptor(new SessionInterceptor(tokens)).addPathPatterns(API).excludePathPatterns(OPEN_PATHS);
+        registry.addInterceptor(new SessionInterceptor(tokens, occupancy)).addPathPatterns(API).excludePathPatterns(OPEN_PATHS);
     }
 
     @Override
