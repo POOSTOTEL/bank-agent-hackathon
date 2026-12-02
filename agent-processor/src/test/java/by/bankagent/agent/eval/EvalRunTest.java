@@ -44,7 +44,7 @@ import org.springframework.http.MediaType;
  */
 class EvalRunTest extends IntegrationTest {
 
-    private static final int REFERENCE_SCENARIOS = 59;
+    private static final int REFERENCE_SCENARIOS = 60;
     private static final String PROFILE = "default";
     private static final int PROMPT_TOKENS = 100;
     private static final int COMPLETION_TOKENS = 20;
@@ -82,9 +82,9 @@ class EvalRunTest extends IntegrationTest {
         assertThat(finished.finishedAt()).isNotNull();
         EvalModelResult result = finished.results().getFirst();
         assertThat(result.scenarioCount()).isEqualTo(REFERENCE_SCENARIOS);
-        // Shares are stored with four decimal places: 2/59 and 1/59.
-        assertThat(result.toolAccuracy()).isEqualTo(0.0339);
-        assertThat(result.argumentAccuracy()).isEqualTo(0.0169);
+        // Shares are stored with four decimal places: 2/60 and 1/60.
+        assertThat(result.toolAccuracy()).isEqualTo(0.0333);
+        assertThat(result.argumentAccuracy()).isEqualTo(0.0167);
         assertThat(result.failures()).isEqualTo(REFERENCE_SCENARIOS - 3);
         assertThat(result.latencyP50Ms()).isEqualTo(300);
         assertThat(result.latencyP95Ms()).isEqualTo(400);
