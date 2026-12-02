@@ -25,7 +25,7 @@
   --color-accent: #0b7d75;
   --color-accent-text: #0a7068;
   --color-accent-soft: #e2f3f0;
-  --gradient-accent: linear-gradient(135deg, #12958b 0%, #0b7d75 55%, #0a6b6f 100%);
+  --gradient-accent: linear-gradient(135deg, #0b7d75 0%, #0a6b6f 100%);
   --color-success: #17713c;
   --color-success-soft: #e1f4e8;
   --color-warning: #8f5b00;
@@ -36,6 +36,7 @@
   --color-info-soft: #e9f1f6;
   --color-user-bubble: var(--gradient-accent);
   --color-user-bubble-text: #ffffff;
+  --color-on-accent: #ffffff;
   --color-segment-track: #eceff1;
   --color-segment-thumb: #ffffff;
   --color-chip: #ffffff;
@@ -134,6 +135,7 @@
   --color-danger-soft: #45201d;
   --color-info-soft: #1a2c33;
   --color-user-bubble-text: #ffffff;
+  --color-on-accent: #ffffff;
   --color-segment-track: #0f191b;
   --color-segment-thumb: #2a3a3e;
   --color-chip: #172124;

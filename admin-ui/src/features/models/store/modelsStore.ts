@@ -97,6 +97,9 @@ export const useModelsStore = defineStore('models', () => {
     } catch (error) {
       if (watchedRunId === runId) {
         currentRunError.value = describeError(error)
+        if (currentRun.value?.runId === runId) {
+          scheduleRefresh(currentRun.value)
+        }
       }
     }
   }

@@ -30,7 +30,7 @@ function leaveModule(): void {
 
     <div class="module-header__heading">
       <h1 class="module-header__title">{{ ru.module.title }}</h1>
-      <p v-if="clientName !== null" class="module-header__client" data-test="client-name">
+      <p v-if="clientName" class="module-header__client" data-test="client-name">
         {{ shortClientName(clientName) }}
       </p>
     </div>

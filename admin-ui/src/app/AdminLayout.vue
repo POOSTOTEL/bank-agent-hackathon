@@ -50,7 +50,6 @@ const NAV = [
   padding: var(--space-4);
 }
 
-/* Phone: bottom bar. */
 .nav {
   grid-row: 3;
   display: flex;
@@ -76,7 +75,6 @@ const NAV = [
   font-weight: var(--font-weight-bold);
 }
 
-/* Tablet and laptop: side navigation. */
 @media (min-width: 768px) {
   .layout {
     grid-template-columns: var(--size-sidebar-admin) 1fr;

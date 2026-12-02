@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { EvalRun } from '@/shared/api/types'
 
-import { useModelsStore } from './modelsStore'
+import { EVAL_POLL_INTERVAL_MS, useModelsStore } from './modelsStore'
 
 function run(overrides: Partial<EvalRun>): EvalRun {
   return {
@@ -68,6 +68,28 @@ describe('modelsStore', () => {
     expect(JSON.parse(init.body as string)).toEqual({ profiles: ['fast', 'slow'] })
     expect(store.currentRun?.runId).toBe('r-1')
     expect(store.runs).toHaveLength(1)
+  })
+
+  it('keepsPollingAfterFailedRefreshAndStopsOnTerminalStatus', async () => {
+    vi.useFakeTimers()
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(json(run({ status: 'RUNNING' })))
+      .mockRejectedValueOnce(new TypeError('network down'))
+      .mockResolvedValueOnce(json(run({ status: 'COMPLETED', finishedAt: '2026-12-02T10:05:00Z' })))
+    vi.stubGlobal('fetch', fetchMock)
+    const store = useModelsStore()
+
+    await store.openRun('r-1')
+    await vi.advanceTimersByTimeAsync(EVAL_POLL_INTERVAL_MS)
+    expect(store.currentRunError).not.toBeNull()
+    await vi.advanceTimersByTimeAsync(EVAL_POLL_INTERVAL_MS)
+    await vi.advanceTimersByTimeAsync(EVAL_POLL_INTERVAL_MS * 3)
+
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(store.currentRun?.status).toBe('COMPLETED')
+    expect(store.currentRunError).toBeNull()
+    vi.useRealTimers()
   })
 
   it('showsStartErrorWhenProfileIsUnknown', async () => {

@@ -39,6 +39,22 @@
         return (await response.json()).token
       }
 
+      let hostToken = null
+
+      async function releaseSession() {
+        if (hostToken === null) {
+          return
+        }
+        const token = hostToken
+        hostToken = null
+        try {
+          await fetch('/api/v1/sessions/current', { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } })
+          print('host: session released')
+        } catch (error) {
+          print('session not released: ' + error.message)
+        }
+      }
+
       window.addEventListener('message', async (event) => {
         if (event.origin !== location.origin || event.source !== frame.contentWindow || !event.data) {
           return
@@ -46,9 +62,10 @@
         print('module -> host: ' + JSON.stringify(event.data))
         if (event.data.type === 'module.ready') {
           try {
+            hostToken = await issueToken()
             const init = {
               type: 'host.init',
-              token: await issueToken(),
+              token: hostToken,
               theme: document.getElementById('theme').value,
               locale: 'ru',
               safeArea: { top: 24, bottom: 16 },
@@ -60,11 +77,12 @@
           }
         } else if (event.data.type === 'module.close') {
           frame.src = 'about:blank'
+          await releaseSession()
           print('host closed the module view')
         }
       })
 
-      frame.src = '/app/?embed=1&theme=' + document.getElementById('theme').value + ''
+      frame.src = '/app/?embed=1&theme=' + document.getElementById('theme').value
     </script>
   </body>
 </html>

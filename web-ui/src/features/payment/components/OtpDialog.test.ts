@@ -240,13 +240,22 @@ describe('OtpDialog', () => {
     expect(server.sent('POST', CONFIRM_PATH)).toHaveLength(1)
   })
 
+  it('pastedCodeWithSpaceIsNormalisedToSixDigits', async () => {
+    await openDialog()
+
+    await typeCode('123 456')
+
+    expect(element<HTMLInputElement>('otp-input').value).toBe('123456')
+    expect(element<HTMLButtonElement>('otp-submit').disabled).toBe(false)
+    expect(server.sent('POST', CONFIRM_PATH)).toHaveLength(0)
+  })
+
   it('otpInputUsesNumericOneTimeCode', async () => {
     await openDialog()
     const input = element<HTMLInputElement>('otp-input')
 
     expect(input.getAttribute('inputmode')).toBe('numeric')
     expect(input.getAttribute('autocomplete')).toBe('one-time-code')
-    expect(input.getAttribute('maxlength')).toBe('6')
 
     await typeCode('12a34')
     expect(input.value).toBe('1234')

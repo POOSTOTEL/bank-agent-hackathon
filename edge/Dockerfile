@@ -7,6 +7,8 @@ WORKDIR /workspace
 COPY web-ui/package.json web-ui/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY web-ui/ ./
+ARG VITE_HOST_ORIGINS=
+ENV VITE_HOST_ORIGINS=$VITE_HOST_ORIGINS
 # Type check, tests and bundle: an image is never built from code whose tests fail.
 RUN npm run typecheck && npm test && npm run build
 

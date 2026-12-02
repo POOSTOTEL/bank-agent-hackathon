@@ -34,6 +34,8 @@ services:
     environment:
       MAX_ACTIVE_SESSIONS: ${MAX_ACTIVE_SESSIONS:-15}
       SESSION_IDLE_TIMEOUT: ${SESSION_IDLE_TIMEOUT:-10m}
+  admin-facade:
+    ports: !reset []
   agent-processor:
     ports: !reset []
   payment-processor:

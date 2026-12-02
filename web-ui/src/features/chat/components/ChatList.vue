@@ -25,7 +25,8 @@ function openChat(chatId: string): void {
 </script>
 
 <template>
-  <nav class="chats" :aria-label="ru.chat.listLabel">
+  <div class="chats">
+    <nav class="chats__nav" :aria-label="ru.chat.listLabel">
     <AppButton
       variant="primary"
       :disabled="store.awaitingAgent"
@@ -59,6 +60,7 @@ function openChat(chatId: string): void {
         </button>
       </li>
     </ul>
+    </nav>
 
     <button
       type="button"
@@ -70,11 +72,12 @@ function openChat(chatId: string): void {
       <IconTheme />
       {{ theme === 'dark' ? ru.theme.switchToLight : ru.theme.switchToDark }}
     </button>
-  </nav>
+  </div>
 </template>
 
 <style scoped>
-.chats {
+.chats,
+.chats__nav {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

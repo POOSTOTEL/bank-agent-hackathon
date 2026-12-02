@@ -10,7 +10,7 @@
 
 ## Допустимые origin
 
-`VITE_HOST_ORIGINS` - список origin хоста через запятую, задаётся при сборке (образец - `.env.example`). Пусто - допустим только origin самого модуля (так работает `embed-demo.html`).
+`VITE_HOST_ORIGINS` - список origin хоста через запятую, задаётся при сборке образа `edge` аргументом `VITE_HOST_ORIGINS` (переменная окружения или `.env` в корне репозитория; образец - `.env.example`), для локального `npm run build` - в `web-ui/.env`. Пусто - допустим только origin самого модуля (так работает `embed-demo.html`).
 
 Модуль принимает сообщения только от `window.parent` с origin из списка и отправляет сообщения только на origin из списка, `*` не используется. Заголовки `X-Frame-Options` и `Content-Security-Policy: frame-ancestors` в `edge` не заданы; для боевого хоста их ограничивают на стороне банка.
 

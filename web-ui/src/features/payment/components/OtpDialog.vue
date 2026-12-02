@@ -123,7 +123,6 @@ watch(awaiting, async (stillAwaiting) => {
           type="text"
           inputmode="numeric"
           autocomplete="one-time-code"
-          :maxlength="OTP_LENGTH"
           :readonly="checking"
           :aria-invalid="store.confirmation.phase === 'invalidCode'"
           :aria-describedby="otpErrorId"

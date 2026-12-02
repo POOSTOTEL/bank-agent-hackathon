@@ -56,7 +56,7 @@ import IconSpark from '@/shared/ui/icons/IconSpark.vue'
   height: calc(var(--size-touch) + var(--space-3));
   border-radius: var(--radius-lg);
   background: var(--gradient-accent);
-  color: var(--color-user-bubble-text);
+  color: var(--color-on-accent);
 }
 
 .landing__title {
