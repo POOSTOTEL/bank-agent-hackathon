@@ -63,6 +63,12 @@ public final class BankAdapterFake {
                 clientId, List.of(new AccountBalance(account, "BYN", Money.parse(balance))), List.of(), List.of()))));
     }
 
+    /** Balances of several accounts, each in its own currency. */
+    public void hasBalances(long clientId, AccountBalance... balances) {
+        server.stubFor(get(urlPathEqualTo(CLIENTS + clientId + "/balances")).willReturn(body(new BalancesResponse(
+                clientId, Arrays.asList(balances), List.of(), List.of()))));
+    }
+
     public void hasUnavailableBalance(long clientId, String account, CommonErrorCode reason) {
         server.stubFor(get(urlPathEqualTo(CLIENTS + clientId + "/balances")).willReturn(body(new BalancesResponse(
                 clientId, List.of(), List.of(new UnavailableAccount(account, reason, "Банк не ответил вовремя.")),

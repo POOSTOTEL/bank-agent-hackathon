@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -31,6 +32,8 @@ class RequisitesAssemblyTest {
     private static final long CLIENT = 2000000020L;
     private static final String MAIN = "BY23BPSB30121962750139330010";
     private static final String SECOND = "BY54BPSB30121692710539330020";
+    private static final String USD_ACCOUNT = "BY71BPSB30121962750139330840";
+    private static final String CLIENT_UNP = "791006979";
     private static final String BANK = "ОАО 'СБЕР БАНК' Г.МИНСК";
     private static final String BIC = "BPSBBY2X";
 
@@ -329,7 +332,7 @@ class RequisitesAssemblyTest {
                 "BY12BPSB30121000000000000150", null, " ");
 
         ApiException refusal = refusalOf(() -> RequisitesAssembly.assemble(CLIENT,
-                byCounterparty("CP-050", null, Money.parse("10"), "Оплата", null), List.of(MAIN),
+                byCounterparty("CP-050", null, Money.parse("10"), "Оплата", null), own(List.of(MAIN)),
                 List.of(incomplete), Optional.empty()));
 
         assertThat(refusal.properties().get(PaymentProcessorApi.PROBLEM_MISSING))
@@ -363,21 +366,156 @@ class RequisitesAssemblyTest {
                 PaymentErrorCode.PAYMENT_AMOUNT_INVALID);
     }
 
+    @Test
+    void statedCurrencyDebitsTheOnlyAccountInIt() {
+        AssembledRequisites assembled = RequisitesAssembly.assemble(CLIENT,
+                byCounterparty("CP-001", null, Money.parse("100"), "Оплата", null, "USD"),
+                withCurrencies(MAIN, "BYN", USD_ACCOUNT, "USD"), DIRECTORY, Optional.empty());
+
+        assertThat(assembled.payerAccount()).isEqualTo(USD_ACCOUNT);
+        assertThat(assembled.sources()).contains(new RequisiteSource(RequisiteField.PAYER_ACCOUNT, PROFILE));
+    }
+
+    @Test
+    void statedCurrencyNoAccountIsInIsRefusedWithTheCurrenciesOfTheAccounts() {
+        ApiException refusal = refusalOf(() -> RequisitesAssembly.assemble(CLIENT,
+                byCounterparty("CP-001", null, Money.parse("100"), "Оплата", null, "EUR"),
+                withCurrencies(MAIN, "BYN", SECOND, "BYN", USD_ACCOUNT, "USD"), DIRECTORY, Optional.empty()));
+
+        assertThat(refusal.errorCode()).isEqualTo(PaymentErrorCode.PAYMENT_CURRENCY_UNAVAILABLE);
+        assertThat(refusal.properties().get(PaymentProcessorApi.PROBLEM_CURRENCY)).isEqualTo("EUR");
+        assertThat(refusal.properties().get(PaymentProcessorApi.PROBLEM_ACCOUNT_CURRENCIES))
+                .isEqualTo(List.of("BYN", "USD"));
+    }
+
+    @Test
+    void severalAccountsInTheStatedCurrencyAreOfferedWithoutTheOthers() {
+        ApiException refusal = refusalOf(() -> RequisitesAssembly.assemble(CLIENT,
+                byCounterparty("CP-001", null, Money.parse("100"), "Оплата", null, "BYN"),
+                withCurrencies(MAIN, "BYN", USD_ACCOUNT, "USD", SECOND, "BYN"), DIRECTORY, Optional.empty()));
+
+        assertThat(clarifications(refusal)).containsExactly(new PaymentClarification(
+                ClarificationKind.PAYER_ACCOUNT, "payerAccount", List.of(
+                        new ClarificationOption(MAIN, PROFILE), new ClarificationOption(SECOND, PROFILE))));
+    }
+
+    @Test
+    void chosenAccountInAnotherCurrencyIsNotDebitedInsteadTheAccountsInTheStatedOneAreOffered() {
+        ApiException refusal = refusalOf(() -> RequisitesAssembly.assemble(CLIENT,
+                byCounterparty("CP-001", null, Money.parse("100"), "Оплата", MAIN, "USD"),
+                withCurrencies(MAIN, "BYN", USD_ACCOUNT, "USD"), DIRECTORY, Optional.empty()));
+
+        assertThat(clarifications(refusal)).containsExactly(new PaymentClarification(
+                ClarificationKind.PAYER_ACCOUNT, "payerAccount", List.of(new ClarificationOption(USD_ACCOUNT, PROFILE))));
+    }
+
+    @Test
+    void accountWhoseCurrencyTheBankDidNotReturnIsNotDebitedForAStatedCurrency() {
+        assertRefused(() -> RequisitesAssembly.assemble(CLIENT,
+                byCounterparty("CP-001", null, Money.parse("100"), "Оплата", null, "BYN"),
+                new ClientAccounts(CLIENT_UNP, List.of(MAIN), Map.of()), DIRECTORY, Optional.empty()),
+                PaymentErrorCode.PAYMENT_CURRENCY_UNAVAILABLE);
+    }
+
+    @Test
+    void repeatInTheCurrencyOfItsDocumentKeepsTheDocumentAccount() {
+        AssembledRequisites assembled = RequisitesAssembly.assemble(CLIENT, byDocument(null, null, null, null, "BYN"),
+                withCurrencies(MAIN, "BYN", SECOND, "BYN"), DIRECTORY, Optional.of(documentTo(ALFA.account(), MAIN)));
+
+        assertThat(assembled.payerAccount()).isEqualTo(MAIN);
+    }
+
+    @Test
+    void repeatInAnotherCurrencyDebitsTheAccountInThatCurrency() {
+        AssembledRequisites assembled = RequisitesAssembly.assemble(CLIENT, byDocument(null, null, null, null, "USD"),
+                withCurrencies(MAIN, "BYN", USD_ACCOUNT, "USD"), DIRECTORY,
+                Optional.of(documentTo(ALFA.account(), MAIN)));
+
+        assertThat(assembled.payerAccount()).isEqualTo(USD_ACCOUNT);
+    }
+
+    @Test
+    void repeatInAnotherCurrencyWithoutAnAccountInItIsRefused() {
+        assertRefused(() -> RequisitesAssembly.assemble(CLIENT, byDocument(null, null, null, null, "USD"),
+                withCurrencies(MAIN, "BYN"), DIRECTORY, Optional.of(documentTo(ALFA.account(), MAIN))),
+                PaymentErrorCode.PAYMENT_CURRENCY_UNAVAILABLE);
+    }
+
+    @Test
+    void counterpartyWithTheClientsUnpIsTheClientItself() {
+        DirectoryEntry self = new DirectoryEntry("CP-090", "ИП Васин", CLIENT_UNP, "BY12BPSB30121000000000000190", BANK,
+                BIC);
+
+        assertRefused(() -> RequisitesAssembly.assemble(CLIENT,
+                byCounterparty("CP-090", null, Money.parse("10"), "Перевод", null), own(List.of(MAIN, SECOND)),
+                List.of(ALFA, self), Optional.empty()), PaymentErrorCode.OWN_ACCOUNT_TRANSFER_UNAVAILABLE);
+    }
+
+    @Test
+    void counterpartyAccountThatIsTheClientsOwnIsRefused() {
+        DirectoryEntry ownAccount = new DirectoryEntry("CP-091", "Собственный счёт", "200000191", SECOND, BANK, BIC);
+
+        assertRefused(() -> RequisitesAssembly.assemble(CLIENT,
+                byCounterparty("CP-091", null, Money.parse("10"), "Перевод", null), own(List.of(MAIN, SECOND)),
+                List.of(ALFA, ownAccount), Optional.empty()), PaymentErrorCode.OWN_ACCOUNT_TRANSFER_UNAVAILABLE);
+    }
+
+    @Test
+    void repeatOfATransferToAnOwnAccountIsRefused() {
+        assertRefused(() -> assemble(byDocument(null, null, null, null), List.of(MAIN, SECOND),
+                Optional.of(documentTo(SECOND, MAIN))), PaymentErrorCode.OWN_ACCOUNT_TRANSFER_UNAVAILABLE);
+    }
+
+    @Test
+    void chosenRecipientAccountThatIsTheClientsOwnIsRefused() {
+        assertRefused(() -> assemble(byCounterparty("CP-001", SECOND, Money.parse("10"), "Перевод", null),
+                List.of(MAIN, SECOND), Optional.empty()), PaymentErrorCode.OWN_ACCOUNT_TRANSFER_UNAVAILABLE);
+    }
+
+    private static ClientAccounts own(List<String> accounts) {
+        return new ClientAccounts(CLIENT_UNP, accounts, Map.of());
+    }
+
+    /** Accounts and their currencies, given in pairs. */
+    private static ClientAccounts withCurrencies(String... accountsAndCurrencies) {
+        List<String> accounts = new java.util.ArrayList<>();
+        Map<String, String> currencies = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < accountsAndCurrencies.length; i += 2) {
+            accounts.add(accountsAndCurrencies[i]);
+            currencies.put(accountsAndCurrencies[i], accountsAndCurrencies[i + 1]);
+        }
+        return new ClientAccounts(CLIENT_UNP, accounts, currencies);
+    }
+
     private static AssembledRequisites assemble(
             PreparePaymentRequest request, List<String> accounts, Optional<SourceDocument> document) {
-        return RequisitesAssembly.assemble(CLIENT, request, accounts, DIRECTORY, document);
+        return RequisitesAssembly.assemble(CLIENT, request, own(accounts), DIRECTORY, document);
     }
 
     private static PreparePaymentRequest byDocument(
             @Nullable String accountChoice, @Nullable Money amount, @Nullable String purpose,
             @Nullable String payerAccount) {
-        return new PreparePaymentRequest("chat-1", DOCUMENT_ID, null, accountChoice, amount, purpose, payerAccount);
+        return byDocument(accountChoice, amount, purpose, payerAccount, null);
+    }
+
+    private static PreparePaymentRequest byDocument(
+            @Nullable String accountChoice, @Nullable Money amount, @Nullable String purpose,
+            @Nullable String payerAccount, @Nullable String currency) {
+        return new PreparePaymentRequest(
+                "chat-1", DOCUMENT_ID, null, accountChoice, amount, purpose, payerAccount, currency, null);
     }
 
     private static PreparePaymentRequest byCounterparty(
             String counterpartyId, @Nullable String accountChoice, @Nullable Money amount, @Nullable String purpose,
             @Nullable String payerAccount) {
-        return new PreparePaymentRequest("chat-1", null, counterpartyId, accountChoice, amount, purpose, payerAccount);
+        return byCounterparty(counterpartyId, accountChoice, amount, purpose, payerAccount, null);
+    }
+
+    private static PreparePaymentRequest byCounterparty(
+            String counterpartyId, @Nullable String accountChoice, @Nullable Money amount, @Nullable String purpose,
+            @Nullable String payerAccount, @Nullable String currency) {
+        return new PreparePaymentRequest(
+                "chat-1", null, counterpartyId, accountChoice, amount, purpose, payerAccount, currency, null);
     }
 
     private static SourceDocument documentTo(String recipientAccount, String payerAccount) {

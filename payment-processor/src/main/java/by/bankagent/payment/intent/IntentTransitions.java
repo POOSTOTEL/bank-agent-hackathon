@@ -38,9 +38,13 @@ public class IntentTransitions {
         this.properties = properties;
     }
 
-    /** Stores a new intent; the intent the chat was waiting on, if any, is cancelled as superseded. */
+    /**
+     * Stores a new intent; the intent the chat was waiting on, if any, is cancelled as superseded.
+     *
+     * @param turn the dialog turn the intent is prepared in; null outside a turn
+     */
     @Transactional
-    public Intent open(Intent fresh) {
+    public Intent open(Intent fresh, @Nullable PreparationTurn turn) {
         Instant now = clock.now();
         repository.lockAwaitingConfirmation(fresh.clientId(), fresh.chatId()).ifPresent(previous -> {
             requireNoSignatureInProgress(previous, now);
@@ -49,7 +53,7 @@ public class IntentTransitions {
             journal.closed(previous.intent(), superseded, now);
             log.info("Intent {} superseded by {}", superseded.id(), fresh.id());
         });
-        repository.insert(fresh);
+        repository.insert(fresh, turn);
         journal.opened(fresh);
         log.info("Intent {} awaits confirmation until {}", fresh.id(), fresh.expiresAt());
         return fresh;

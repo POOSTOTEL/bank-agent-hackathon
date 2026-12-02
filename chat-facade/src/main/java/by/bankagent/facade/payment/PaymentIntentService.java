@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Optional;
 
 import by.bankagent.contracts.agent.UiAction;
+import by.bankagent.contracts.agent.UiActionType;
 import by.bankagent.contracts.payment.ConfirmPaymentRequest;
 import by.bankagent.contracts.payment.PaymentErrorCode;
 import by.bankagent.contracts.payment.PaymentIntent;
+import by.bankagent.contracts.payment.PaymentIntentStatus;
 import by.bankagent.facade.chat.Chat;
 import by.bankagent.facade.chat.ChatMessage;
 import by.bankagent.facade.chat.ChatService;
@@ -62,9 +64,19 @@ public class PaymentIntentService {
         return state(payments.cancel(intentId), owned.chat(), Seen.ON_CARD_CANCEL);
     }
 
-    /** Starts watching the intents the agent has just shown in the chat. */
+    /**
+     * Starts watching the intents the agent has just shown in the chat. An intent the turn itself has cancelled
+     * or replaced ({@code UPDATE_PAYMENT_STATUS}) is closed for the dialog without a message: the agent's answer
+     * already says what happened to it. Any other update leaves the watch as it is.
+     */
     public void watchShownIntents(Chat chat, List<UiAction> actions) {
-        actions.forEach(action -> notifier.watch(action.paymentIntent(), chat));
+        for (UiAction action : actions) {
+            if (action.type() != UiActionType.UPDATE_PAYMENT_STATUS) {
+                notifier.watch(action.paymentIntent(), chat);
+            } else if (action.paymentIntent().status() == PaymentIntentStatus.CANCELLED) {
+                notifier.forget(action.paymentIntent().intentId(), chat);
+            }
+        }
     }
 
     /**

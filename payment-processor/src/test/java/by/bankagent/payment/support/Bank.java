@@ -11,6 +11,10 @@ public final class Bank {
 
     public static final String ACCOUNT_MAIN = "BY23BPSB30121962750139330010";
     public static final String ACCOUNT_SECOND = "BY54BPSB30121692710539330020";
+    public static final String ACCOUNT_USD = "BY71BPSB30121962750139330840";
+    public static final String ACCOUNT_EUR = "BY18BPSB30121962750139330978";
+    /** UNP of the client in the bank profile served by {@code BankAdapterFake#hasClient}. */
+    public static final String CLIENT_UNP = "791006979";
     public static final String FOREIGN_ACCOUNT = "BY11BPSB30120000000000000099";
 
     public static final String BANK_NAME = "ОАО 'СБЕР БАНК' Г.МИНСК";

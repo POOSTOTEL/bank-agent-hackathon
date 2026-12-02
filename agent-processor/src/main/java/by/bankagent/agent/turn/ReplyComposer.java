@@ -1,6 +1,7 @@
 package by.bankagent.agent.turn;
 
 import by.bankagent.agent.text.AgentMessages;
+import by.bankagent.agent.tool.PaymentIntents;
 import by.bankagent.contracts.agent.AgentReply;
 import by.bankagent.contracts.agent.AnswerFact;
 import by.bankagent.contracts.agent.StepStatus;
@@ -17,6 +18,7 @@ import by.bankagent.contracts.common.DataGap;
 import by.bankagent.contracts.common.ErrorCode;
 import by.bankagent.contracts.llm.FinalAnswer;
 import by.bankagent.contracts.llm.FinalKind;
+import by.bankagent.contracts.payment.PaymentIntentCloseReason;
 import by.bankagent.platform.audit.AuditPublisher;
 import by.bankagent.platform.error.ApiException;
 import by.bankagent.platform.error.ErrorMessages;
@@ -124,7 +126,7 @@ class ReplyComposer {
         String confirmationRequest = messages.text("payment.draft-prepared");
         boolean showsCard = showsPaymentCard(actions);
         boolean carriesRequest = modelText.toLowerCase(Locale.ROOT).contains(confirmationRequest.toLowerCase(Locale.ROOT));
-        return showsCard && !carriesRequest ? confirmationRequest : modelText;
+        return withReplacementNotice(showsCard && !carriesRequest ? confirmationRequest : modelText, actions);
     }
 
     private String withoutUserCodes(String modelText, TurnRun run) {
@@ -132,7 +134,21 @@ class ReplyComposer {
     }
 
     private String withDraftNotice(String text, List<UiAction> actions) {
-        return showsPaymentCard(actions) ? text + " " + messages.text("payment.draft-prepared") : text;
+        String withDraft = showsPaymentCard(actions) ? text + " " + messages.text("payment.draft-prepared") : text;
+        return withReplacementNotice(withDraft, actions);
+    }
+
+    /** A draft is never replaced silently: the answer names the draft that stopped being valid. */
+    private String withReplacementNotice(String text, List<UiAction> actions) {
+        StringBuilder result = new StringBuilder(text);
+        actions.stream()
+                .filter(action -> action.type() == UiActionType.UPDATE_PAYMENT_STATUS)
+                .map(UiAction::paymentIntent)
+                .filter(intent -> intent.closeReason() == PaymentIntentCloseReason.SUPERSEDED)
+                .map(intent -> messages.text("payment.draft-replaced", PaymentIntents.summaryArguments(intent)))
+                .filter(notice -> !text.contains(notice))
+                .forEach(notice -> result.append(' ').append(notice));
+        return result.toString();
     }
 
     private static boolean showsPaymentCard(List<UiAction> actions) {

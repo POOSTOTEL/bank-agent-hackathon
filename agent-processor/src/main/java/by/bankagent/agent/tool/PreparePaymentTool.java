@@ -15,9 +15,13 @@ import by.bankagent.contracts.payment.PaymentProcessorApi;
 import by.bankagent.contracts.payment.PreparePaymentRequest;
 import by.bankagent.platform.error.ApiException;
 import by.bankagent.platform.error.ErrorMessages;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
@@ -34,12 +38,16 @@ class PreparePaymentTool implements ToolHandler<PreparePaymentParams> {
     };
 
     private final PaymentClient payments;
+    private final PaymentIntents intents;
     private final AgentMessages messages;
     private final ErrorMessages errorMessages;
     private final JsonMapper json;
 
-    PreparePaymentTool(PaymentClient payments, AgentMessages messages, ErrorMessages errorMessages, JsonMapper json) {
+    PreparePaymentTool(
+            PaymentClient payments, PaymentIntents intents, AgentMessages messages, ErrorMessages errorMessages,
+            JsonMapper json) {
         this.payments = payments;
+        this.intents = intents;
         this.messages = messages;
         this.errorMessages = errorMessages;
         this.json = json;
@@ -50,28 +58,61 @@ class PreparePaymentTool implements ToolHandler<PreparePaymentParams> {
         return AgentTool.PREPARE_PAYMENT;
     }
 
+    /**
+     * A new intent supersedes the one the chat was waiting on: that one is reported as replaced, both in the
+     * summary and as an effect, so that its card stops offering a confirmation.
+     */
     @Override
     public ToolOutcome execute(PreparePaymentParams parameters, ToolCallContext context) {
         Money amount = parameters.amount();
         if (amount != null && StatedAmounts.negatedByUser(amount.amount(), context.userTexts())) {
             throw new ApiException(ToolFailureCode.NEGATIVE_AMOUNT_REQUESTED, amount.toString());
         }
+        Optional<PaymentIntent> waiting = intents.pendingBeforePreparation(context);
         PaymentIntent intent;
         try {
             intent = payments.prepare(context.clientId(), new PreparePaymentRequest(
                     context.chatId(), parameters.basedOnDocumentId(), parameters.counterpartyId(),
                     parameters.counterpartyAccountChoice(), parameters.amount(), parameters.purpose(),
-                    parameters.payerAccount()));
+                    parameters.payerAccount(), currencyCode(parameters.currency()), context.turnId()));
         } catch (ApiException failure) {
             if (failure.hasCode(PaymentErrorCode.PAYMENT_CLARIFICATION_REQUIRED)) {
                 return choiceRequired(failure, parameters, context);
             }
+            if (failure.hasCode(PaymentErrorCode.PAYMENT_ALREADY_PREPARED_IN_TURN)) {
+                return onePaymentPerTurn(failure);
+            }
             throw failure;
         }
+        Optional<PaymentIntent> replaced = waiting
+                .filter(previous -> !previous.intentId().equals(intent.intentId()))
+                .flatMap(previous -> intents.supersededState(context, previous.intentId()));
         String summary = messages.text("tool.summary.payment.prepared", PaymentIntents.summaryArguments(intent));
+        List<FoundReference> references = new ArrayList<>();
+        if (replaced.isPresent()) {
+            summary = summary + ". " + messages.text("payment.draft-replaced",
+                    PaymentIntents.summaryArguments(replaced.get()));
+            references.add(PaymentIntents.reference(replaced.get(), context.stepId()));
+        }
+        references.add(PaymentIntents.reference(intent, context.stepId()));
         return ToolOutcome.of(ToolResult.success(intent, PaymentIntents.sources(intent), List.of()), summary)
-                .withReferences(List.of(PaymentIntents.reference(intent, context.stepId())))
-                .withIntentEffect(new IntentEffect(IntentEffectType.PREPARED, intent));
+                .withReferences(references)
+                .withIntentEffect(new IntentEffect(IntentEffectType.PREPARED, intent, replaced.orElse(null)));
+    }
+
+    /** The model writes the code as it likes; the service accepts an upper-case ISO 4217 code only. */
+    private static @Nullable String currencyCode(@Nullable String currency) {
+        return currency == null || currency.isBlank() ? null : currency.strip().toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * The turn has already prepared a payment. The model is told what to do instead of retrying: answer about
+     * the prepared one and leave the next payment to a separate message.
+     */
+    private ToolOutcome onePaymentPerTurn(ApiException failure) {
+        return ToolOutcome.failed(new ToolError(
+                failure.errorCode().code(), messages.text("tool.error.payment.one-per-turn"), false,
+                failure.properties()));
     }
 
     /** Keeps the offered options and the request, so that the next turn can repeat the call with the user's choice. */

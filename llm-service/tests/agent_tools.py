@@ -76,6 +76,7 @@ AGENT_TOOLS: list[dict[str, Any]] = [
             "amount": _MONEY,
             "purpose": {"type": "string"},
             "payerAccount": {"type": "string"},
+            "currency": {"type": "string"},
         },
     ),
     _tool("get_pending_payment", "Платёж этого чата, ожидающий подтверждения, если он есть.", {}),

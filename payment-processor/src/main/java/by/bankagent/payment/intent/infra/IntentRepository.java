@@ -19,6 +19,8 @@ import by.bankagent.contracts.payment.PaymentWarning;
 import by.bankagent.contracts.payment.RequisiteSource;
 import by.bankagent.payment.intent.Intent;
 import by.bankagent.payment.intent.IntentRecord;
+import by.bankagent.payment.intent.PreparationTurn;
+import by.bankagent.payment.intent.PreparedInTurn;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -89,6 +91,16 @@ public class IntentRepository {
                 .optional();
     }
 
+    /** The intent a dialog turn has prepared, with the fingerprint of the request that prepared it. */
+    public Optional<PreparedInTurn> findPreparedInTurn(long clientId, String turnId) {
+        return jdbc.sql("SELECT * FROM payment_intent WHERE client_id = :clientId AND turn_id = :turnId")
+                .param("clientId", clientId)
+                .param("turnId", turnId)
+                .query((row, rowNumber) -> new PreparedInTurn(
+                        toRecord(row, rowNumber).intent(), row.getString("request_fingerprint")))
+                .optional();
+    }
+
     /** Intents of a client, newest first. */
     public List<Intent> findByClient(
             long clientId, @Nullable String chatId, @Nullable PaymentIntentStatus status, int limit) {
@@ -128,7 +140,12 @@ public class IntentRepository {
                 .list();
     }
 
-    public void insert(Intent intent) {
+    /**
+     * @param turn the dialog turn the intent is prepared in; null for an intent prepared outside a turn
+     * @throws org.springframework.dao.DuplicateKeyException when the chat already has an intent awaiting
+     *         confirmation, or the turn has already prepared one
+     */
+    public void insert(Intent intent, @Nullable PreparationTurn turn) {
         PaymentRequisites requisites = intent.requisites();
         PaymentRecipient recipient = requisites.recipient();
         jdbc.sql("""
@@ -136,13 +153,17 @@ public class IntentRepository {
                             id, client_id, chat_id, status, close_reason, amount, currency, purpose, payer_account,
                             recipient_name, recipient_unp, recipient_account, recipient_bank_name, recipient_bank_bic,
                             requisites_hash, requisite_sources, warnings, document_id, document_status,
-                            bank_reference, otp_attempts_left, created_at, expires_at, closed_at)
+                            bank_reference, otp_attempts_left, created_at, expires_at, closed_at, turn_id,
+                            request_fingerprint)
                         VALUES (
                             :id, :clientId, :chatId, :status, :closeReason, :amount, :currency, :purpose, :payerAccount,
                             :recipientName, :recipientUnp, :recipientAccount, :recipientBankName, :recipientBankBic,
                             :requisitesHash, CAST(:requisiteSources AS jsonb), CAST(:warnings AS jsonb), :documentId,
-                            :documentStatus, :bankReference, :otpAttemptsLeft, :createdAt, :expiresAt, :closedAt)
+                            :documentStatus, :bankReference, :otpAttemptsLeft, :createdAt, :expiresAt, :closedAt,
+                            :turnId, :requestFingerprint)
                         """)
+                .param("turnId", turn == null ? null : turn.turnId(), Types.VARCHAR)
+                .param("requestFingerprint", turn == null ? null : turn.requestFingerprint(), Types.VARCHAR)
                 .param("id", intent.id())
                 .param("clientId", intent.clientId())
                 .param("chatId", intent.chatId())

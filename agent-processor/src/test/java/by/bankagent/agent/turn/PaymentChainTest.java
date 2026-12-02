@@ -1,7 +1,9 @@
 package by.bankagent.agent.turn;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
@@ -20,6 +22,7 @@ import by.bankagent.contracts.agent.StepStatus;
 import by.bankagent.contracts.agent.StepType;
 import by.bankagent.contracts.agent.TurnStatus;
 import by.bankagent.contracts.agent.TurnStep;
+import by.bankagent.contracts.agent.UiAction;
 import by.bankagent.contracts.agent.UiActionType;
 import by.bankagent.contracts.audit.AuditEventType;
 import by.bankagent.contracts.audit.ErrorPayload;
@@ -86,7 +89,8 @@ class PaymentChainTest extends IntegrationTest {
         NEIGHBOURS.verify(postRequestedFor(urlPathEqualTo(Fakes.INTENTS))
                 .withRequestBody(equalToJson(
                         "{\"chatId\":\"" + chatId + "\",\"basedOnDocumentId\":9001,\"counterpartyId\":null,"
-                                + "\"counterpartyAccountChoice\":null,\"amount\":null,\"purpose\":null,\"payerAccount\":null}")));
+                                + "\"counterpartyAccountChoice\":null,\"amount\":null,\"purpose\":null,\"payerAccount\":null,"
+                                + "\"currency\":null,\"turnId\":\"" + reply.turnId() + "\"}")));
         NEIGHBOURS.verify(0, anyRequestedFor(urlMatching(".*/(confirm|signature).*")));
 
         List<AgentStepRequest> requests = llm.requests();
@@ -293,7 +297,7 @@ class PaymentChainTest extends IntegrationTest {
         AgentReply reply = turn("Нет");
 
         NEIGHBOURS.verify(1, postRequestedFor(urlPathEqualTo(Fakes.cancelPath("intent-1"))));
-        assertThat(reply.actions()).isEmpty();
+        assertThat(reply.actions()).containsExactly(new UiAction(UiActionType.UPDATE_PAYMENT_STATUS, cancelled));
         assertThat(reply.steps().get(1).summary()).startsWith("Платёж отменён: 840.50 BYN");
         assertThat(reply.facts()).hasSize(1);
 
@@ -301,6 +305,104 @@ class PaymentChainTest extends IntegrationTest {
         NEIGHBOURS.resetRequests();
         turn("Спасибо");
         assertThat(next.requests().getFirst().context().pendingPayment()).isNull();
+    }
+
+    @Test
+    void passesTheStatedCurrencyAndTheTurnToPaymentProcessor() throws Exception {
+        fakes.answers(post(urlPathEqualTo(Fakes.INTENTS)), TestData.awaitingIntent("intent-1", chatId));
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "prepare_payment",
+                        Map.of("counterpartyId", "CP-001", "amount", "100.00", "purpose", "Оплата", "currency", " usd")))
+                .thenAnswers(LlmScript.answer(DRAFT_PREPARED));
+
+        AgentReply reply = turn("Переведи Альфе 100 долларов, оплата");
+
+        NEIGHBOURS.verify(postRequestedFor(urlPathEqualTo(Fakes.INTENTS)).withRequestBody(equalToJson(
+                "{\"currency\":\"USD\",\"turnId\":\"" + reply.turnId() + "\"}", true, true)));
+    }
+
+    @Test
+    void currencyNoAccountIsInReachesTheModelAsTheReasonAndShowsNoCard() throws Exception {
+        fakes.fails(post(urlPathEqualTo(Fakes.INTENTS)), 422, "PAYMENT_CURRENCY_UNAVAILABLE",
+                "Платёж в EUR подготовить нельзя: у клиента нет счёта в EUR.", false,
+                Map.of("currency", "EUR", "accountCurrencies", List.of("BYN")));
+        LlmScript llm = llmScript()
+                .thenCalls(LlmScript.call("call-1", "prepare_payment",
+                        Map.of("counterpartyId", "CP-001", "amount", "100.00", "purpose", "Оплата", "currency", "EUR")))
+                .thenAnswers(LlmScript.answer("Платёж в евро подготовить нельзя: у вас нет счёта в EUR."));
+
+        AgentReply reply = turn("Переведи Альфе 100 евро, оплата");
+
+        assertThat(reply.steps().get(1).error().code()).isEqualTo("PAYMENT_CURRENCY_UNAVAILABLE");
+        assertThat(llm.requests().get(1).messages().getLast().content())
+                .contains("PAYMENT_CURRENCY_UNAVAILABLE").contains("\"accountCurrencies\":[\"BYN\"]");
+        assertThat(reply.actions()).isEmpty();
+    }
+
+    @Test
+    void secondPaymentOfOneModelResponseIsRefusedAndOnlyTheFirstIsShown() throws Exception {
+        PaymentIntent first = TestData.awaitingIntent("intent-1", chatId);
+        fakes.answers(post(urlPathEqualTo(Fakes.INTENTS)), first);
+        NEIGHBOURS.stubFor(post(urlPathEqualTo(Fakes.INTENTS))
+                .withRequestBody(matchingJsonPath("$.counterpartyId", equalTo("CP-002")))
+                .willReturn(Fakes.problem(409, "PAYMENT_ALREADY_PREPARED_IN_TURN",
+                        "За один запрос готовится только один платёж.", false, Map.of("intentId", "intent-1"))));
+        LlmScript llm = llmScript()
+                .thenCalls(
+                        LlmScript.call("call-1", "prepare_payment", Map.of("basedOnDocumentId", 9001)),
+                        LlmScript.call("call-2", "prepare_payment",
+                                Map.of("counterpartyId", "CP-002", "amount", "50.00", "purpose", "Оплата")))
+                .thenAnswers(LlmScript.answer(DRAFT_PREPARED));
+
+        AgentReply reply = turn("Повтори платёж Альфе и заплати Бете 50 рублей");
+
+        TurnStep second = reply.steps().get(2);
+        assertThat(second.status()).isEqualTo(StepStatus.FAILED);
+        assertThat(second.error().code()).isEqualTo("PAYMENT_ALREADY_PREPARED_IN_TURN");
+        assertThat(second.error().message()).contains("уже подготовлен").contains("отдельным сообщением");
+        assertThat(llm.requests().get(1).messages().getLast().content()).contains("PAYMENT_ALREADY_PREPARED_IN_TURN");
+        assertThat(reply.actions()).containsExactly(new UiAction(UiActionType.SHOW_PAYMENT_CONFIRMATION, first));
+        NEIGHBOURS.verify(2, postRequestedFor(urlPathEqualTo(Fakes.INTENTS))
+                .withRequestBody(matchingJsonPath("$.turnId", equalTo(reply.turnId()))));
+    }
+
+    @Test
+    void newDraftReplacesTheWaitingOneAndSaysSo() throws Exception {
+        PaymentIntent previous = prepareDraft();
+        PaymentIntent superseded = TestData.intent(
+                "intent-1", chatId, PaymentIntentStatus.CANCELLED, PaymentIntentCloseReason.SUPERSEDED, null);
+        PaymentIntent next = TestData.awaitingIntent("intent-2", chatId);
+        fakes.pendingIntents(chatId, previous);
+        fakes.intentsInStatus(chatId, PaymentIntentStatus.CANCELLED, superseded);
+        fakes.answers(post(urlPathEqualTo(Fakes.INTENTS)), next);
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "prepare_payment",
+                        Map.of("counterpartyId", "CP-001", "amount", "100.00", "purpose", "Оплата")))
+                .thenAnswers(LlmScript.answer(DRAFT_PREPARED));
+
+        AgentReply reply = turn("Теперь переведи Альфе 100 рублей, оплата");
+
+        assertThat(reply.actions()).containsExactly(
+                new UiAction(UiActionType.UPDATE_PAYMENT_STATUS, superseded),
+                new UiAction(UiActionType.SHOW_PAYMENT_CONFIRMATION, next));
+        assertThat(reply.text()).isEqualTo(DRAFT_PREPARED
+                + " Прежний черновик платежа (840.50 BYN, получатель ООО Альфа) заменён новым и больше не действует.");
+        assertThat(reply.steps().get(1).summary()).contains("заменён");
+    }
+
+    @Test
+    void paymentFoundExpiredInsteadOfPendingUpdatesItsCard() throws Exception {
+        PaymentIntent expired = TestData.intent(
+                "intent-1", chatId, PaymentIntentStatus.EXPIRED, PaymentIntentCloseReason.CONFIRMATION_TIMEOUT, null);
+        fakes.pendingIntents(chatId, expired);
+        fakes.intentsInStatus(chatId, PaymentIntentStatus.AWAITING_CONFIRMATION);
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "get_pending_payment", Map.of()))
+                .thenAnswers(LlmScript.answer("Срок подтверждения платежа истёк, он не отправлен."));
+
+        AgentReply reply = turn("Что с моим платежом?");
+
+        assertThat(reply.actions()).containsExactly(new UiAction(UiActionType.UPDATE_PAYMENT_STATUS, expired));
     }
 
     /** A previous turn of the chat that left a payment awaiting confirmation. */

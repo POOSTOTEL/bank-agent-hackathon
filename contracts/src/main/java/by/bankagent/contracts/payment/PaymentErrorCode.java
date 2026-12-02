@@ -16,6 +16,21 @@ public enum PaymentErrorCode implements ErrorCode {
     COUNTERPARTY_NOT_FOUND(404),
     /** A search query matches several counterparties equally well. */
     COUNTERPARTY_AMBIGUOUS(422),
+    /**
+     * The user named a currency no eligible account of the client is in. Nothing is converted and no draft
+     * is created; the problem carries {@code currency} and {@code accountCurrencies}.
+     */
+    PAYMENT_CURRENCY_UNAVAILABLE(422),
+    /**
+     * This dialog turn has already prepared a different payment: a turn prepares at most one. Refused before
+     * anything is asked from the bank; the problem carries {@code intentId} of the payment prepared in the turn.
+     */
+    PAYMENT_ALREADY_PREPARED_IN_TURN(409),
+    /**
+     * The recipient is the client itself (its UNP or one of its accounts): a transfer between own accounts is
+     * a separate bank operation the assistant does not offer.
+     */
+    OWN_ACCOUNT_TRANSFER_UNAVAILABLE(422),
     INTENT_NOT_FOUND(404),
     INTENT_EXPIRED(409),
     /** The intent is already cancelled, failed, or confirmed with different data. */

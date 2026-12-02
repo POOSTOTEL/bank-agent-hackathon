@@ -1,9 +1,12 @@
 package by.bankagent.payment.intent.infra;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import by.bankagent.contracts.bankadapter.BalancesResponse;
+import by.bankagent.contracts.bankadapter.ClientProfile;
 import by.bankagent.contracts.bankadapter.Counterparty;
 import by.bankagent.contracts.bankadapter.CreatePaymentDraftRequest;
 import by.bankagent.contracts.bankadapter.Payment;
@@ -12,6 +15,7 @@ import by.bankagent.contracts.common.SourceRef;
 import by.bankagent.contracts.payment.PaymentRequisites;
 import by.bankagent.payment.intent.AccountFunds;
 import by.bankagent.payment.intent.BankDraft;
+import by.bankagent.payment.intent.ClientAccounts;
 import by.bankagent.payment.intent.DirectoryEntry;
 import by.bankagent.payment.intent.RecipientRecord;
 import by.bankagent.payment.intent.SourceDocument;
@@ -29,9 +33,18 @@ public class BankRequisites {
         this.bankAdapter = bankAdapter;
     }
 
-    /** Accounts of the client's bank profile, in the bank's order. */
-    public List<String> clientAccounts(long clientId) {
-        return bankAdapter.client(clientId).accounts();
+    /** UNP and accounts of the client's bank profile, accounts in the bank's order, without their currencies. */
+    public ClientAccounts clientAccounts(long clientId) {
+        ClientProfile profile = bankAdapter.client(clientId);
+        return new ClientAccounts(profile.unp(), profile.accounts(), Map.of());
+    }
+
+    /** ISO 4217 code of each account whose balance the bank returns now; an unavailable account has none. */
+    public Map<String, String> accountCurrencies(long clientId) {
+        Map<String, String> currencies = new LinkedHashMap<>();
+        bankAdapter.balances(clientId).balances()
+                .forEach(balance -> currencies.put(balance.account(), balance.currency()));
+        return currencies;
     }
 
     public List<DirectoryEntry> counterpartyDirectory(long clientId) {

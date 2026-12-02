@@ -15,9 +15,12 @@ import by.bankagent.contracts.agent.StepStatus;
 import by.bankagent.contracts.agent.StepType;
 import by.bankagent.contracts.agent.TurnStatus;
 import by.bankagent.contracts.agent.TurnStep;
+import by.bankagent.contracts.agent.UiAction;
+import by.bankagent.contracts.agent.UiActionType;
 import by.bankagent.contracts.common.SourceRef;
 import by.bankagent.contracts.payment.PaymentIntent;
 import by.bankagent.contracts.payment.PaymentIntentCloseReason;
+import by.bankagent.contracts.payment.PaymentIntentStatus;
 import by.bankagent.platform.context.CallContext;
 import java.time.Clock;
 import java.time.Instant;
@@ -65,9 +68,13 @@ public class DialogEventService {
         TurnStep step = new TurnStep(
                 stepId, EVENT_STEP_NUMBER, StepType.DIALOG_EVENT, null, arguments(event), text, sources,
                 StepStatus.SUCCEEDED, null, 0);
+        // Every event closes the intent: its cards and OTP dialog in the chat take the final state.
+        List<UiAction> actions = intent.status() == PaymentIntentStatus.AWAITING_CONFIRMATION
+                ? List.of()
+                : List.of(new UiAction(UiActionType.UPDATE_PAYMENT_STATUS, intent));
         AgentReply reply = new AgentReply(
                 turnId, TurnStatus.COMPLETED, text, List.of(new AnswerFact(text, stepId, sources)), List.of(), List.of(),
-                List.of(), null, List.of(step), List.of(), null, null, occurredAt);
+                List.of(), null, List.of(step), actions, null, null, occurredAt);
 
         trace.startTurn(new TurnStart(
                 turnId, event.chatId(), event.clientId(), TurnKind.DIALOG_EVENT, null, null, occurredAt));

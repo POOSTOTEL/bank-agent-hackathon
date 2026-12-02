@@ -12,6 +12,7 @@ import by.bankagent.contracts.common.FieldViolation;
 import by.bankagent.contracts.common.Money;
 import by.bankagent.contracts.common.ProblemProperties;
 import by.bankagent.contracts.payment.PaymentErrorCode;
+import by.bankagent.contracts.payment.PaymentProcessorApi;
 import by.bankagent.contracts.payment.PaymentRequisites;
 import by.bankagent.contracts.payment.PaymentWarning;
 import by.bankagent.contracts.payment.PaymentWarningCode;
@@ -20,6 +21,7 @@ import by.bankagent.payment.intent.infra.BankRequisites;
 import by.bankagent.payment.intent.infra.IntentRepository;
 import by.bankagent.payment.text.UserTexts;
 import by.bankagent.platform.error.ApiException;
+import org.jspecify.annotations.Nullable;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
@@ -54,6 +56,10 @@ public class PaymentPreparation {
         this.texts = texts;
     }
 
+    /**
+     * @throws ApiException {@code PAYMENT_ALREADY_PREPARED_IN_TURN} before anything is asked from the bank when
+     *                      the request's turn has already prepared a different payment
+     */
     public Intent prepare(long clientId, PreparePaymentRequest request) {
         BankUser.requirePresent();
         requireSingleSource(request);
@@ -61,34 +67,77 @@ public class PaymentPreparation {
         if (request.amount() != null) {
             RequisitesAssembly.requireValidAmount(request.amount());
         }
+        @Nullable PreparationTurn turn = request.turnId() == null
+                ? null
+                : PreparationTurn.of(clientId, request, request.turnId());
+        Optional<Intent> preparedInTurn = preparedInTurn(clientId, turn);
+        if (preparedInTurn.isPresent()) {
+            return preparedInTurn.get();
+        }
         requireChatNotBeingSigned(clientId, request.chatId());
 
-        List<String> clientAccounts = bank.clientAccounts(clientId);
+        ClientAccounts client = bank.clientAccounts(clientId);
+        if (request.currency() != null) {
+            client = client.withCurrencies(bank.accountCurrencies(clientId));
+        }
         List<DirectoryEntry> directory = bank.counterpartyDirectory(clientId);
         Optional<SourceDocument> document = Optional.ofNullable(request.basedOnDocumentId())
                 .map(documentId -> bank.document(clientId, documentId));
-        AssembledRequisites assembled =
-                RequisitesAssembly.assemble(clientId, request, clientAccounts, directory, document);
+        AssembledRequisites assembled = RequisitesAssembly.assemble(clientId, request, client, directory, document);
 
         AccountFunds funds = bank.funds(clientId, assembled.payerAccount());
+        requireStatedCurrency(request.currency(), funds, client);
         PaymentRequisites requisites = new PaymentRequisites(
                 assembled.amount(), funds.currency(), assembled.purpose(), assembled.payerAccount(),
                 assembled.recipient());
-        UUID intentId = UUID.randomUUID();
+        UUID intentId = turn == null ? UUID.randomUUID() : turn.intentId(clientId);
         BankDraft draft = bank.createDraft(clientId, intentId, requisites, assembled.technical());
         Intent intent = Intent.awaitingConfirmation(
                 intentId, clientId, request.chatId(), requisites, assembled.sources(),
                 insufficientFundsWarning(funds, requisites.amount()), draft, properties.otpAttempts(), clock.now(),
                 properties.timeToLive());
-        return open(intent);
+        return open(intent, turn);
     }
 
-    private Intent open(Intent intent) {
+    private Intent open(Intent intent, @Nullable PreparationTurn turn) {
         try {
-            return transitions.open(intent);
+            return transitions.open(intent, turn);
         } catch (DuplicateKeyException concurrentPreparation) {
+            // A retry of this request, or another request of the same turn, got there first.
+            Optional<Intent> preparedInTurn = preparedInTurn(intent.clientId(), turn);
+            if (preparedInTurn.isPresent()) {
+                return preparedInTurn.get();
+            }
             // Another payment was prepared in this chat between our check and insert: it is now the one to supersede.
-            return transitions.open(intent);
+            return transitions.open(intent, turn);
+        }
+    }
+
+    /**
+     * The intent this very request has already prepared in its turn, for a retry.
+     *
+     * @throws ApiException {@code PAYMENT_ALREADY_PREPARED_IN_TURN} when the turn prepared a different payment
+     */
+    private Optional<Intent> preparedInTurn(long clientId, @Nullable PreparationTurn turn) {
+        if (turn == null) {
+            return Optional.empty();
+        }
+        Optional<PreparedInTurn> prepared = repository.findPreparedInTurn(clientId, turn.turnId());
+        if (prepared.isEmpty()) {
+            return Optional.empty();
+        }
+        Intent intent = prepared.get().intent();
+        if (!prepared.get().requestFingerprint().equals(turn.requestFingerprint())) {
+            throw new ApiException(PaymentErrorCode.PAYMENT_ALREADY_PREPARED_IN_TURN)
+                    .withProperty(PaymentProcessorApi.PROBLEM_INTENT_ID, intent.id().toString());
+        }
+        return Optional.of(intent);
+    }
+
+    /** The bank debits the account in its own currency: a payment is never prepared in another one than asked. */
+    private static void requireStatedCurrency(@Nullable String currency, AccountFunds funds, ClientAccounts client) {
+        if (currency != null && !currency.equals(funds.currency())) {
+            throw PayerAccountSelection.currencyUnavailable(currency, client.distinctCurrencies());
         }
     }
 

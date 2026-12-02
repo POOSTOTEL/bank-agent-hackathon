@@ -25,14 +25,14 @@ class PaymentContractTest {
     void prepareRequestHasNoRecipientRequisites() {
         assertThat(Components.jsonNames(PreparePaymentRequest.class)).containsExactly(
                 "chatId", "basedOnDocumentId", "counterpartyId", "counterpartyAccountChoice",
-                "amount", "purpose", "payerAccount");
+                "amount", "purpose", "payerAccount", "currency", "turnId");
     }
 
     @Test
     void prepareToolParametersHaveNoRecipientRequisites() {
         assertThat(Components.jsonNames(PreparePaymentParams.class)).containsExactly(
                 "basedOnDocumentId", "counterpartyId", "counterpartyAccountChoice",
-                "amount", "purpose", "payerAccount");
+                "amount", "purpose", "payerAccount", "currency");
     }
 
     @Test
