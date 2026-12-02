@@ -734,7 +734,14 @@ components:
 
     UiActionType:
       type: string
-      enum: [SHOW_PAYMENT_CONFIRMATION, OPEN_OTP_DIALOG]
+      description: |
+        SHOW_PAYMENT_CONFIRMATION - показать карточку платежа с кнопками «Подтвердить» и «Отменить».
+        OPEN_OTP_DIALOG - открыть окно ввода кода для ожидающего платежа.
+        UPDATE_PAYMENT_STATUS - намерение сменило состояние в этом ходе: отменено из чата, найдено истёкшим или
+        заменено новым черновиком. UI применяет состояние из paymentIntent ко всем карточкам и окнам OTP с тем же
+        intentId во всей истории чата: у завершённого платежа убираются кнопки и таймер и показывается новый статус,
+        открытое окно OTP закрывается.
+      enum: [SHOW_PAYMENT_CONFIRMATION, OPEN_OTP_DIALOG, UPDATE_PAYMENT_STATUS]
 
     UiAction:
       type: object

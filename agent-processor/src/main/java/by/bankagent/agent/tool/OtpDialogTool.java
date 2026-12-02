@@ -6,8 +6,8 @@ import by.bankagent.contracts.agent.tool.OtpDialogRequest;
 import by.bankagent.contracts.agent.tool.RequestOtpDialogParams;
 import by.bankagent.contracts.agent.tool.ToolResult;
 import by.bankagent.contracts.payment.PaymentIntent;
-import by.bankagent.platform.error.ApiException;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,10 +19,12 @@ class OtpDialogTool implements ToolHandler<RequestOtpDialogParams> {
 
     private final PaymentIntents intents;
     private final AgentMessages messages;
+    private final NothingPending nothingPending;
 
-    OtpDialogTool(PaymentIntents intents, AgentMessages messages) {
+    OtpDialogTool(PaymentIntents intents, AgentMessages messages, NothingPending nothingPending) {
         this.intents = intents;
         this.messages = messages;
+        this.nothingPending = nothingPending;
     }
 
     @Override
@@ -32,8 +34,11 @@ class OtpDialogTool implements ToolHandler<RequestOtpDialogParams> {
 
     @Override
     public ToolOutcome execute(RequestOtpDialogParams parameters, ToolCallContext context) {
-        PaymentIntent pending = intents.pending(context)
-                .orElseThrow(() -> new ApiException(ToolFailureCode.NO_PENDING_PAYMENT));
+        Optional<PaymentIntent> found = intents.pending(context);
+        if (found.isEmpty()) {
+            return nothingPending.outcome(context);
+        }
+        PaymentIntent pending = found.get();
         String summary = messages.text("tool.summary.otp.requested", PaymentIntents.summaryArguments(pending));
         return ToolOutcome.of(
                         ToolResult.success(new OtpDialogRequest(pending.intentId()), PaymentIntents.sources(pending), List.of()),

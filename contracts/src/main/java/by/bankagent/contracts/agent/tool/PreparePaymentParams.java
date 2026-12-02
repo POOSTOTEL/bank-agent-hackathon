@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  * @param amount                    omitted to repeat the amount of the source document
  * @param purpose                   omitted to repeat the purpose of the source document
  * @param payerAccount              the user's choice among the client's own accounts
+ * @param currency                  ISO 4217 code of the currency the user explicitly named; omitted when none was named
  */
 public record PreparePaymentParams(
         @Nullable Long basedOnDocumentId,
@@ -20,5 +21,6 @@ public record PreparePaymentParams(
         @Nullable String counterpartyAccountChoice,
         @Nullable Money amount,
         @Nullable String purpose,
-        @Nullable String payerAccount) {
+        @Nullable String payerAccount,
+        @Nullable String currency) {
 }

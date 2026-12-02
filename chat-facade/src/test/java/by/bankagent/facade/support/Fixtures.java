@@ -69,11 +69,15 @@ public final class Fixtures {
     }
 
     public static AgentReply answerWithPaymentCard(String turnId, PaymentIntent intent) {
-        AgentReply plain = answer(turnId, "Черновик платежа подготовлен. Подтвердите отправку.");
+        return answerWithActions(turnId, "Черновик платежа подготовлен. Подтвердите отправку.",
+                new UiAction(UiActionType.SHOW_PAYMENT_CONFIRMATION, intent));
+    }
+
+    public static AgentReply answerWithActions(String turnId, String text, UiAction... actions) {
+        AgentReply plain = answer(turnId, text);
         return new AgentReply(plain.turnId(), plain.status(), plain.text(), plain.facts(), plain.assumptions(),
-                plain.gaps(), plain.missing(), plain.clarificationReason(), plain.steps(),
-                List.of(new UiAction(UiActionType.SHOW_PAYMENT_CONFIRMATION, intent)), plain.modelProfile(), null,
-                plain.createdAt());
+                plain.gaps(), plain.missing(), plain.clarificationReason(), plain.steps(), List.of(actions),
+                plain.modelProfile(), null, plain.createdAt());
     }
 
     /** What the agent says about a dialog event: a plain message without facts or steps. */

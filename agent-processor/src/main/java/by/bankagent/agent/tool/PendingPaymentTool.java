@@ -29,10 +29,14 @@ class PendingPaymentTool implements ToolHandler<GetPendingPaymentParams> {
     public ToolOutcome execute(GetPendingPaymentParams parameters, ToolCallContext context) {
         Optional<PaymentIntent> pending = intents.pending(context);
         if (pending.isEmpty()) {
-            return ToolOutcome.of(
-                            ToolResult.success(null, List.of(), List.of()),
-                            messages.text("tool.summary.payment.nothing-pending"))
-                    .withIntentEffect(new IntentEffect(IntentEffectType.NOTHING_PENDING, null));
+            Optional<PaymentIntent> expired = intents.expiredInsteadOfPending(context);
+            String summary = expired
+                    .map(intent -> messages.text("tool.summary.payment.expired", PaymentIntents.summaryArguments(intent)))
+                    .orElseGet(() -> messages.text("tool.summary.payment.nothing-pending"));
+            return ToolOutcome.of(ToolResult.success(null, List.of(), List.of()), summary)
+                    .withReferences(expired.map(intent -> List.of(PaymentIntents.reference(intent, context.stepId())))
+                            .orElse(List.of()))
+                    .withIntentEffect(new IntentEffect(IntentEffectType.NOTHING_PENDING, expired.orElse(null)));
         }
         PaymentIntent intent = pending.get();
         String summary = messages.text("tool.summary.payment.pending", PaymentIntents.summaryArguments(intent));

@@ -163,7 +163,7 @@ class PaymentIntentLifecycleApiTest extends ServiceTest {
     }
 
     private PaymentIntent prepareIn(String chatId) throws Exception {
-        return api.prepared(CLIENT, new PreparePaymentRequest(chatId, SOURCE_DOCUMENT, null, null, null, null, null));
+        return api.prepared(CLIENT, new PreparePaymentRequest(chatId, SOURCE_DOCUMENT, null, null, null, null, null, null, null));
     }
 
     private ResultActions list(String query) throws Exception {

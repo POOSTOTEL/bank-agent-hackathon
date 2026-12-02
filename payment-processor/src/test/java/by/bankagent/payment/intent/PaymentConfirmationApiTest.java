@@ -59,7 +59,7 @@ class PaymentConfirmationApiTest extends ServiceTest {
         bank.hasPayments(CLIENT, payment(SOURCE_DOCUMENT).build());
         bank.hasBalance(CLIENT, ACCOUNT_MAIN, "24950.00");
         bank.createsDraft(CLIENT, DRAFT);
-        intent = api.prepared(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, null, null, null, null, null));
+        intent = api.prepared(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, null, null, null, null, null, null, null));
         audit.clear();
     }
 
@@ -227,6 +227,24 @@ class PaymentConfirmationApiTest extends ServiceTest {
         assertThat(api.current(intent.intentId(), CLIENT).status()).isEqualTo(PaymentIntentStatus.CANCELLED);
     }
 
+    /** The card of a replaced draft may still be on the screen: its OTP must not sign anything. */
+    @Test
+    void rejectsConfirmationOfAnIntentReplacedByANewerDraft() throws Exception {
+        bank.signs(CLIENT, DRAFT, REFERENCE);
+        PaymentIntent newer = api.prepared(CLIENT, new PreparePaymentRequest(
+                CHAT, SOURCE_DOCUMENT, null, null, null, null, null, null, "turn-2"));
+
+        api.confirm(intent, CLIENT, OTP)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INTENT_ALREADY_FINAL"));
+
+        assertThat(bank.signatureRequests()).isEmpty();
+        PaymentIntent replaced = api.current(intent.intentId(), CLIENT);
+        assertThat(replaced.status()).isEqualTo(PaymentIntentStatus.CANCELLED);
+        assertThat(replaced.closeReason()).isEqualTo(PaymentIntentCloseReason.SUPERSEDED);
+        assertThat(api.current(newer.intentId(), CLIENT).status()).isEqualTo(PaymentIntentStatus.AWAITING_CONFIRMATION);
+    }
+
     @Test
     void rejectsConfirmationOfRequisitesTheUserWasNotShown() throws Exception {
         bank.signs(CLIENT, DRAFT, REFERENCE);
@@ -370,7 +388,7 @@ class PaymentConfirmationApiTest extends ServiceTest {
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.code").value("CONFIRMATION_IN_PROGRESS"))
                     .andExpect(jsonPath("$.retryable").value(true));
-            api.prepare(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, null, null, null, null, null))
+            api.prepare(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, null, null, null, null, null, null, null))
                     .andExpect(status().isConflict())
                     .andExpect(jsonPath("$.code").value("CONFIRMATION_IN_PROGRESS"));
             api.read(intent.intentId(), CLIENT).andExpect(jsonPath("$.status").value("AWAITING_CONFIRMATION"));

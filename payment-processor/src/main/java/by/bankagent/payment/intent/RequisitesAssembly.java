@@ -36,15 +36,18 @@ public final class RequisitesAssembly {
     }
 
     /**
-     * @param clientAccounts accounts of the client's bank profile
-     * @param directory      the client's counterparty directory
-     * @param document       the document named by {@code basedOnDocumentId}; empty for a payment by {@code counterpartyId}
-     * @throws ApiException {@code PAYMENT_DETAILS_MISSING} with the missing fields, or
-     *                      {@code PAYMENT_CLARIFICATION_REQUIRED} with every choice the user has to make
+     * @param client    the client's own accounts, with their currencies when the request names a currency
+     * @param directory the client's counterparty directory
+     * @param document  the document named by {@code basedOnDocumentId}; empty for a payment by {@code counterpartyId}
+     * @throws ApiException {@code PAYMENT_DETAILS_MISSING} with the missing fields,
+     *                      {@code PAYMENT_CLARIFICATION_REQUIRED} with every choice the user has to make,
+     *                      {@code PAYMENT_CURRENCY_UNAVAILABLE} when no account is in the stated currency, or
+     *                      {@code OWN_ACCOUNT_TRANSFER_UNAVAILABLE} when the recipient is the client itself
      */
     public static AssembledRequisites assemble(
-            long clientId, PreparePaymentRequest request, List<String> clientAccounts, List<DirectoryEntry> directory,
+            long clientId, PreparePaymentRequest request, ClientAccounts client, List<DirectoryEntry> directory,
             Optional<SourceDocument> document) {
+        requireNotOwnRecipient(request, client, directory, document);
         Selection<RecipientRecord> recipient = document
                 .map(source -> RecipientSelection.fromDocument(source, directory, request.counterpartyAccountChoice()))
                 .orElseGet(() -> RecipientSelection.fromDirectory(
@@ -55,11 +58,12 @@ public final class RequisitesAssembly {
                 .or(() -> document.flatMap(source -> documented(blankToNull(source.purpose()), source)));
         requireNothingMissing(amount, purpose, recipient);
         requireValidAmount(amount.orElseThrow().value());
-        Selection<Sourced<String>> payerAccount =
-                PayerAccountSelection.select(clientId, clientAccounts, document, request.payerAccount());
+        Selection<Sourced<String>> payerAccount = PayerAccountSelection.select(
+                clientId, client, document, request.payerAccount(), request.currency());
 
         if (recipient instanceof Selection.Chosen<RecipientRecord>(RecipientRecord chosenRecipient)
                 && payerAccount instanceof Selection.Chosen<Sourced<String>>(Sourced<String> chosenAccount)) {
+            requireNotOwn(client, chosenRecipient.unp(), chosenRecipient.account());
             List<RequisiteSource> sources = new ArrayList<>();
             sources.add(new RequisiteSource(RequisiteField.AMOUNT, amount.orElseThrow().source()));
             sources.add(new RequisiteSource(RequisiteField.PURPOSE, purpose.orElseThrow().source()));
@@ -75,6 +79,29 @@ public final class RequisitesAssembly {
         addClarification(clarifications, payerAccount);
         throw new ApiException(PaymentErrorCode.PAYMENT_CLARIFICATION_REQUIRED)
                 .withProperty(PaymentProcessorApi.PROBLEM_CLARIFICATIONS, clarifications);
+    }
+
+    /**
+     * A transfer between the client's own accounts is a separate bank operation the assistant does not offer.
+     * It is recognised before any choice is asked: by the UNP or the account of the source, or by the chosen account.
+     */
+    private static void requireNotOwnRecipient(
+            PreparePaymentRequest request, ClientAccounts client, List<DirectoryEntry> directory,
+            Optional<SourceDocument> document) {
+        document.ifPresent(source -> requireNotOwn(client, source.recipient().unp(), source.recipient().account()));
+        if (request.counterpartyId() != null) {
+            directory.stream()
+                    .filter(entry -> entry.counterpartyId().equals(request.counterpartyId()))
+                    .findFirst()
+                    .ifPresent(entry -> requireNotOwn(client, entry.unp(), entry.account()));
+        }
+        requireNotOwn(client, null, request.counterpartyAccountChoice());
+    }
+
+    private static void requireNotOwn(ClientAccounts client, @Nullable String unp, @Nullable String account) {
+        if (client.isOwn(unp, account)) {
+            throw new ApiException(PaymentErrorCode.OWN_ACCOUNT_TRANSFER_UNAVAILABLE);
+        }
     }
 
     private static String requireCounterpartyId(PreparePaymentRequest request) {

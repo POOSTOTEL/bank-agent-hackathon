@@ -32,6 +32,13 @@ public final class PaymentProcessorApi {
     /** Member of {@code COUNTERPARTY_AMBIGUOUS}: list of {@code CounterpartyCandidate} to choose from. */
     public static final String PROBLEM_CANDIDATES = "candidates";
 
+    /** Member of {@code PAYMENT_CURRENCY_UNAVAILABLE}: the ISO 4217 code the user asked to pay in. */
+    public static final String PROBLEM_CURRENCY = "currency";
+    /** Member of {@code PAYMENT_CURRENCY_UNAVAILABLE}: ISO 4217 codes of the client's accounts, sorted, without repeats. */
+    public static final String PROBLEM_ACCOUNT_CURRENCIES = "accountCurrencies";
+    /** Member of {@code PAYMENT_ALREADY_PREPARED_IN_TURN}: id of the intent the turn has already prepared. */
+    public static final String PROBLEM_INTENT_ID = "intentId";
+
     private PaymentProcessorApi() {
     }
 }

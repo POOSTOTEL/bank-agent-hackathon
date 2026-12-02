@@ -9,6 +9,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 
 import by.bankagent.contracts.payment.PaymentIntent;
 import by.bankagent.contracts.payment.PaymentIntentList;
+import by.bankagent.contracts.payment.PaymentIntentStatus;
 import by.bankagent.contracts.retrieval.GlossaryMatch;
 import by.bankagent.contracts.retrieval.NormalizeTextResponse;
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -52,6 +53,14 @@ public final class Fakes {
 
     public void pendingIntents(String chatId, PaymentIntent... intents) {
         answers(get(urlPathEqualTo(INTENTS)).withQueryParam("chatId", equalTo(chatId)),
+                new PaymentIntentList(List.of(intents)));
+    }
+
+    /** Intents of the chat in one status; stubbed after {@link #pendingIntents}, it wins for that status. */
+    public void intentsInStatus(String chatId, PaymentIntentStatus status, PaymentIntent... intents) {
+        answers(get(urlPathEqualTo(INTENTS))
+                        .withQueryParam("chatId", equalTo(chatId))
+                        .withQueryParam("status", equalTo(status.name())),
                 new PaymentIntentList(List.of(intents)));
     }
 

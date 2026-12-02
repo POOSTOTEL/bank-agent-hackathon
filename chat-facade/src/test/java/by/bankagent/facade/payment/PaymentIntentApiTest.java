@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Map;
 
+import by.bankagent.contracts.agent.UiAction;
+import by.bankagent.contracts.agent.UiActionType;
 import by.bankagent.contracts.payment.PaymentIntent;
 import by.bankagent.contracts.payment.PaymentIntentCloseReason;
 import by.bankagent.contracts.payment.PaymentIntentStatus;
@@ -160,6 +162,38 @@ class PaymentIntentApiTest extends FacadeIntegrationTest {
         AGENT.verify(1, postRequestedFor(urlEqualTo(EVENTS)));
         AGENT.verify(postRequestedFor(urlEqualTo(EVENTS))
                 .withRequestBody(matchingJsonPath("$.type", equalTo("PAYMENT_SUPERSEDED"))));
+    }
+
+    /** The turn that replaced the draft has said so itself: the UI gets the update, the chat gets no second message. */
+    @Test
+    void passesTheStatusUpdateOfAReplacedIntentToTheUiAndDoesNotReportTheReplacementAgain() throws Exception {
+        String authorization = signIn(Fixtures.CLIENT_ID);
+        String chatId = createChat(authorization);
+        agentAnswersTurnWith(Fixtures.answerWithPaymentCard("turn-1",
+                intent(chatId, PaymentIntentStatus.AWAITING_CONFIRMATION, null)));
+        sendMessage(authorization, chatId, "Заплати ООО Альфа");
+        paymentProcessorHas(intent(chatId, PaymentIntentStatus.AWAITING_CONFIRMATION, null));
+        PaymentIntent superseded = intent(chatId, PaymentIntentStatus.CANCELLED, PaymentIntentCloseReason.SUPERSEDED);
+        PaymentIntent replacement = Fixtures.intent("5b0e7c1a-2f44-4f7e-8d0b-6c1e2a9f3d10", Fixtures.CLIENT_ID, chatId,
+                PaymentIntentStatus.AWAITING_CONFIRMATION, null);
+        agentAnswersTurnWith(Fixtures.answerWithActions("turn-2",
+                "Черновик платежа подготовлен. Подтвердите отправку. Прежний черновик заменён новым.",
+                new UiAction(UiActionType.UPDATE_PAYMENT_STATUS, superseded),
+                new UiAction(UiActionType.SHOW_PAYMENT_CONFIRMATION, replacement)));
+
+        JsonNode exchange = sendMessage(authorization, chatId, "Нет, сумма 300");
+        paymentProcessorHas(superseded);
+        agentAnswersTurnWith(Fixtures.answer("turn-3", "Хорошо."));
+        JsonNode next = sendMessage(authorization, chatId, "Спасибо");
+
+        assertConformsTo("MessageExchange", exchange);
+        JsonNode actions = exchange.get("agentMessage").get("actions");
+        assertThat(actions.get(0).get("type").asString()).isEqualTo("UPDATE_PAYMENT_STATUS");
+        assertThat(actions.get(0).get("paymentIntent").get("intentId").asString()).isEqualTo(INTENT_ID);
+        assertThat(actions.get(0).get("paymentIntent").get("status").asString()).isEqualTo("CANCELLED");
+        assertThat(actions.get(1).get("type").asString()).isEqualTo("SHOW_PAYMENT_CONFIRMATION");
+        assertThat(next.get("eventMessages")).isEmpty();
+        AGENT.verify(0, postRequestedFor(urlEqualTo(EVENTS)));
     }
 
     @Test

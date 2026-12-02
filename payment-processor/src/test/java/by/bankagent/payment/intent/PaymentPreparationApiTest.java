@@ -2,11 +2,15 @@ package by.bankagent.payment.intent;
 
 import static by.bankagent.payment.support.Bank.ACCOUNT_MAIN;
 import static by.bankagent.payment.support.Bank.ACCOUNT_SECOND;
+import static by.bankagent.payment.support.Bank.ACCOUNT_USD;
 import static by.bankagent.payment.support.Bank.ALFA;
 import static by.bankagent.payment.support.Bank.ASTRA_FIRST;
 import static by.bankagent.payment.support.Bank.ASTRA_SECOND;
+import static by.bankagent.payment.support.Bank.BANK_BIC;
+import static by.bankagent.payment.support.Bank.BANK_NAME;
 import static by.bankagent.payment.support.Bank.BANK_USER;
 import static by.bankagent.payment.support.Bank.CLIENT;
+import static by.bankagent.payment.support.Bank.CLIENT_UNP;
 import static by.bankagent.payment.support.PaymentFixture.payment;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
@@ -27,6 +31,8 @@ import java.util.List;
 import by.bankagent.contracts.audit.AuditEvent;
 import by.bankagent.contracts.audit.AuditEventType;
 import by.bankagent.contracts.audit.PaymentEventPayload;
+import by.bankagent.contracts.bankadapter.AccountBalance;
+import by.bankagent.contracts.bankadapter.Counterparty;
 import by.bankagent.contracts.bankadapter.PaymentRecipient;
 import by.bankagent.contracts.bankadapter.PaymentStatus;
 import by.bankagent.contracts.common.CommonErrorCode;
@@ -149,7 +155,7 @@ class PaymentPreparationApiTest extends ServiceTest {
     @Test
     void preparesPaymentToDirectoryEntryWithAmountAndPurposeOfTheRequest() throws Exception {
         PaymentIntent intent = api.prepared(CLIENT, new PreparePaymentRequest(
-                CHAT, null, "CP-001", null, Money.parse("1500"), "Оплата по счёту № 95", null));
+                CHAT, null, "CP-001", null, Money.parse("1500"), "Оплата по счёту № 95", null, null, null));
 
         SourceRef entry = SourceRef.counterparty("CP-001");
         assertThat(intent.requisites()).isEqualTo(new PaymentRequisites(Money.parse("1500.00"), "BYN",
@@ -169,7 +175,7 @@ class PaymentPreparationApiTest extends ServiceTest {
 
     @Test
     void asksToChooseTheRecipientAccountAndCreatesNothing() throws Exception {
-        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-007", null, Money.parse("10"), "Оплата", null))
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-007", null, Money.parse("10"), "Оплата", null, null, null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("PAYMENT_CLARIFICATION_REQUIRED"))
                 .andExpect(jsonPath("$.detail")
@@ -189,7 +195,7 @@ class PaymentPreparationApiTest extends ServiceTest {
     @Test
     void preparesPaymentToTheChosenRecipientAccount() throws Exception {
         PaymentIntent intent = api.prepared(CLIENT, new PreparePaymentRequest(
-                CHAT, null, "CP-007", ASTRA_SECOND.account(), Money.parse("10"), "Оплата", null));
+                CHAT, null, "CP-007", ASTRA_SECOND.account(), Money.parse("10"), "Оплата", null, null, null));
 
         assertThat(intent.requisites().recipient()).isEqualTo(new PaymentRecipient(ASTRA_SECOND.name(),
                 ASTRA_SECOND.unp(), ASTRA_SECOND.account(), ASTRA_SECOND.bankName(), ASTRA_SECOND.bankBic()));
@@ -199,7 +205,7 @@ class PaymentPreparationApiTest extends ServiceTest {
     void asksToChooseThePayerAccountWhenTheClientHasSeveral() throws Exception {
         bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_SECOND);
 
-        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-001", null, Money.parse("10"), "Оплата", null))
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-001", null, Money.parse("10"), "Оплата", null, null, null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("PAYMENT_CLARIFICATION_REQUIRED"))
                 .andExpect(jsonPath("$.clarifications[0].kind").value("PAYER_ACCOUNT"))
@@ -273,7 +279,7 @@ class PaymentPreparationApiTest extends ServiceTest {
     void newIntentSupersedesTheOneWaitingInTheSameChat() throws Exception {
         PaymentIntent first = api.prepared(CLIENT, repeatOf(SOURCE_DOCUMENT));
         PaymentIntent otherChat = api.prepared(CLIENT, new PreparePaymentRequest(
-                "chat-2", SOURCE_DOCUMENT, null, null, null, null, null));
+                "chat-2", SOURCE_DOCUMENT, null, null, null, null, null, null, null));
         audit.clear();
         clock.advance(Duration.ofSeconds(30));
 
@@ -300,10 +306,10 @@ class PaymentPreparationApiTest extends ServiceTest {
 
     @Test
     void refusesRequestWithoutSourceOrWithBothSources() throws Exception {
-        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, null, null, Money.parse("10"), "Оплата", null))
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, null, null, Money.parse("10"), "Оплата", null, null, null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("PAYMENT_SOURCE_INVALID"));
-        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, "CP-001", null, null, null, null))
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, "CP-001", null, null, null, null, null, null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("PAYMENT_SOURCE_INVALID"));
 
@@ -313,7 +319,7 @@ class PaymentPreparationApiTest extends ServiceTest {
     @Test
     void refusesNegativeAmountBeforeAskingTheBank() throws Exception {
         api.prepare(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, null, null, Money.parse("-150"), null,
-                        null))
+                        null, null, null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("PAYMENT_AMOUNT_INVALID"))
                 .andExpect(jsonPath("$.detail").value("Сумма платежа должна быть больше нуля и содержать не более "
@@ -324,7 +330,7 @@ class PaymentPreparationApiTest extends ServiceTest {
 
     @Test
     void reportsWhichDetailsTheCallerHasToSupply() throws Exception {
-        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-001", null, null, null, null))
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-001", null, null, null, null, null, null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("PAYMENT_DETAILS_MISSING"))
                 .andExpect(jsonPath("$.missing").value(contains("AMOUNT", "PURPOSE")));
@@ -334,7 +340,7 @@ class PaymentPreparationApiTest extends ServiceTest {
 
     @Test
     void refusesCounterpartyThatIsNotInTheClientsDirectory() throws Exception {
-        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-004", null, Money.parse("10"), "Оплата", null))
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-004", null, Money.parse("10"), "Оплата", null, null, null))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("COUNTERPARTY_NOT_FOUND"));
 
@@ -345,7 +351,7 @@ class PaymentPreparationApiTest extends ServiceTest {
     void refusesClientWithoutAccounts() throws Exception {
         bank.hasClient(CLIENT);
 
-        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-001", null, Money.parse("10"), "Оплата", null))
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, null, "CP-001", null, Money.parse("10"), "Оплата", null, null, null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("CLIENT_HAS_NO_ACCOUNTS"))
                 .andExpect(jsonPath("$.detail").value("У клиента нет счетов, с которых можно списать платёж."));
@@ -404,11 +410,11 @@ class PaymentPreparationApiTest extends ServiceTest {
 
     @Test
     void refusesChatIdThatCannotBeJournalled() throws Exception {
-        api.prepare(CLIENT, new PreparePaymentRequest("chat 1\n", SOURCE_DOCUMENT, null, null, null, null, null))
+        api.prepare(CLIENT, new PreparePaymentRequest("chat 1\n", SOURCE_DOCUMENT, null, null, null, null, null, null, null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.violations[0].field").value("chatId"));
-        api.prepare(CLIENT, new PreparePaymentRequest(" ", SOURCE_DOCUMENT, null, null, null, null, null))
+        api.prepare(CLIENT, new PreparePaymentRequest(" ", SOURCE_DOCUMENT, null, null, null, null, null, null, null))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.violations[0].field").value("chatId"));
@@ -416,8 +422,167 @@ class PaymentPreparationApiTest extends ServiceTest {
         assertThat(NEIGHBOURS.getAllServeEvents()).isEmpty();
     }
 
+    @Test
+    void preparesInTheStatedCurrencyFromTheAccountInIt() throws Exception {
+        bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_USD);
+        bank.hasBalances(CLIENT, new AccountBalance(ACCOUNT_MAIN, "BYN", Money.parse("24950.00")),
+                new AccountBalance(ACCOUNT_USD, "USD", Money.parse("3000.00")));
+
+        PaymentIntent intent = api.prepared(CLIENT, new PreparePaymentRequest(
+                CHAT, null, "CP-001", null, Money.parse("100"), "Оплата", null, "USD", null));
+
+        assertThat(intent.requisites().currency()).isEqualTo("USD");
+        assertThat(intent.requisites().payerAccount()).isEqualTo(ACCOUNT_USD);
+        assertThat(bank.requests(postRequestedFor(urlPathEqualTo("/internal/v1/clients/" + CLIENT + "/payment-drafts"))
+                .withRequestBody(equalToJson("{\"payerAccount\":\"" + ACCOUNT_USD + "\"}", true, true)))).hasSize(1);
+    }
+
+    @Test
+    void refusesStatedCurrencyNoAccountIsInAndCreatesNothing() throws Exception {
+        bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_USD);
+        bank.hasBalances(CLIENT, new AccountBalance(ACCOUNT_MAIN, "BYN", Money.parse("24950.00")),
+                new AccountBalance(ACCOUNT_USD, "USD", Money.parse("3000.00")));
+
+        api.prepare(CLIENT, new PreparePaymentRequest(
+                        CHAT, null, "CP-001", null, Money.parse("100"), "Оплата", null, "EUR", null))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PAYMENT_CURRENCY_UNAVAILABLE"))
+                .andExpect(jsonPath("$.currency").value("EUR"))
+                .andExpect(jsonPath("$.accountCurrencies").value(contains("BYN", "USD")))
+                .andExpect(jsonPath("$.detail").value(
+                        "Платёж в EUR подготовить нельзя: у клиента нет счёта в EUR, с которого можно его списать. "
+                                + "Валюты счетов клиента: BYN, USD. Ассистент не конвертирует валюту: "
+                                + "уточните валюту платежа или счёт списания."));
+
+        assertNothingCreated();
+    }
+
+    @Test
+    void asksWhichAccountWhenSeveralAreInTheStatedCurrency() throws Exception {
+        bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_USD, ACCOUNT_SECOND);
+        bank.hasBalances(CLIENT, new AccountBalance(ACCOUNT_MAIN, "BYN", Money.parse("24950.00")),
+                new AccountBalance(ACCOUNT_USD, "USD", Money.parse("3000.00")),
+                new AccountBalance(ACCOUNT_SECOND, "BYN", Money.parse("100.00")));
+
+        api.prepare(CLIENT, new PreparePaymentRequest(
+                        CHAT, null, "CP-001", null, Money.parse("100"), "Оплата", null, "BYN", null))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.clarifications[0].kind").value("PAYER_ACCOUNT"))
+                .andExpect(jsonPath("$.clarifications[0].options[*].value")
+                        .value(contains(ACCOUNT_MAIN, ACCOUNT_SECOND)));
+
+        assertNothingCreated();
+    }
+
+    @Test
+    void repeatInAnotherCurrencyWithoutAnAccountInItIsRefused() throws Exception {
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, null, null, null, null, null, "USD", null))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PAYMENT_CURRENCY_UNAVAILABLE"))
+                .andExpect(jsonPath("$.accountCurrencies").value(contains("BYN")));
+
+        assertNothingCreated();
+    }
+
+    @Test
+    void refusesACurrencyCodeThatIsNotIso() throws Exception {
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, null, null, null, null, null, "byn", null))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        assertNothingCreated();
+    }
+
+    @Test
+    void preparesOnePaymentPerTurnAndRefusesAnotherBeforeAskingTheBank() throws Exception {
+        PaymentIntent first = api.prepared(CLIENT, inTurn(repeatOf(SOURCE_DOCUMENT), "turn-1"));
+        NEIGHBOURS.resetRequests();
+
+        api.prepare(CLIENT, inTurn(new PreparePaymentRequest(
+                        CHAT, null, "CP-001", null, Money.parse("10"), "Оплата", null, null, null), "turn-1"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PAYMENT_ALREADY_PREPARED_IN_TURN"))
+                .andExpect(jsonPath("$.intentId").value(first.intentId()));
+
+        assertThat(NEIGHBOURS.getAllServeEvents()).isEmpty();
+        assertThat(intentCount()).isEqualTo(1);
+        assertThat(api.current(first.intentId(), CLIENT).status()).isEqualTo(PaymentIntentStatus.AWAITING_CONFIRMATION);
+    }
+
+    @Test
+    void repeatedRequestOfTheSameTurnReturnsTheIntentAlreadyPrepared() throws Exception {
+        PaymentIntent first = api.prepared(CLIENT, inTurn(repeatOf(SOURCE_DOCUMENT), "turn-1"));
+
+        PaymentIntent repeated = api.prepared(CLIENT, inTurn(repeatOf(SOURCE_DOCUMENT), "turn-1"));
+
+        assertThat(repeated).isEqualTo(first);
+        assertThat(bank.draftRequests()).hasSize(1);
+        assertThat(intentCount()).isEqualTo(1);
+    }
+
+    @Test
+    void choiceAskedInATurnLeavesTheTurnFreeToPrepare() throws Exception {
+        bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_SECOND);
+        bank.hasBalances(CLIENT, new AccountBalance(ACCOUNT_MAIN, "BYN", Money.parse("24950.00")),
+                new AccountBalance(ACCOUNT_SECOND, "BYN", Money.parse("100.00")));
+        api.prepare(CLIENT, inTurn(new PreparePaymentRequest(
+                        CHAT, null, "CP-001", null, Money.parse("10"), "Оплата", null, null, null), "turn-1"))
+                .andExpect(status().isUnprocessableEntity());
+
+        PaymentIntent intent = api.prepared(CLIENT, inTurn(new PreparePaymentRequest(
+                CHAT, null, "CP-001", null, Money.parse("10"), "Оплата", ACCOUNT_SECOND, null, null), "turn-1"));
+
+        assertThat(intent.requisites().payerAccount()).isEqualTo(ACCOUNT_SECOND);
+    }
+
+    @Test
+    void nextTurnPreparesTheNextPaymentAndReplacesTheWaitingOne() throws Exception {
+        PaymentIntent first = api.prepared(CLIENT, inTurn(repeatOf(SOURCE_DOCUMENT), "turn-1"));
+
+        PaymentIntent second = api.prepared(CLIENT, inTurn(new PreparePaymentRequest(
+                CHAT, null, "CP-001", null, Money.parse("10"), "Оплата", null, null, null), "turn-2"));
+
+        assertThat(second.intentId()).isNotEqualTo(first.intentId());
+        assertThat(api.current(first.intentId(), CLIENT).closeReason()).isEqualTo(PaymentIntentCloseReason.SUPERSEDED);
+        assertThat(bank.draftRequests()).hasSize(2);
+    }
+
+    @Test
+    void refusesPaymentToTheClientItselfAndCreatesNothing() throws Exception {
+        bank.hasCounterparties(CLIENT, ALFA, new Counterparty(
+                "CP-090", "ИП Васин", CLIENT_UNP, "BY12BPSB30121000000000000190", BANK_NAME, BANK_BIC));
+
+        api.prepare(CLIENT, new PreparePaymentRequest(
+                        CHAT, null, "CP-090", null, Money.parse("10"), "Перевод", null, null, null))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("OWN_ACCOUNT_TRANSFER_UNAVAILABLE"))
+                .andExpect(jsonPath("$.detail").value(
+                        "Переводы между собственными счетами клиента ассистент пока не выполняет. "
+                                + "Такой перевод можно сделать в интернет-банке."));
+
+        assertNothingCreated();
+    }
+
+    @Test
+    void refusesRepeatOfATransferToAnOwnAccount() throws Exception {
+        bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_SECOND);
+        bank.hasPayments(CLIENT, payment(SOURCE_DOCUMENT).recipientAccount(ACCOUNT_SECOND).build());
+
+        api.prepare(CLIENT, repeatOf(SOURCE_DOCUMENT))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("OWN_ACCOUNT_TRANSFER_UNAVAILABLE"));
+
+        assertNothingCreated();
+    }
+
+    private static PreparePaymentRequest inTurn(PreparePaymentRequest request, String turnId) {
+        return new PreparePaymentRequest(request.chatId(), request.basedOnDocumentId(), request.counterpartyId(),
+                request.counterpartyAccountChoice(), request.amount(), request.purpose(), request.payerAccount(),
+                request.currency(), turnId);
+    }
+
     private static PreparePaymentRequest repeatOf(long documentId) {
-        return new PreparePaymentRequest(CHAT, documentId, null, null, null, null, null);
+        return new PreparePaymentRequest(CHAT, documentId, null, null, null, null, null, null, null);
     }
 
     private void assertNothingCreated() {

@@ -80,7 +80,10 @@ class ErrorCodesTest {
             "PAYMENT_CLARIFICATION_REQUIRED, 422",
             "PAYMENT_AMOUNT_INVALID, 422",
             "PAYMENT_DETAILS_MISSING, 422",
-            "PAYMENT_SOURCE_INVALID, 422"
+            "PAYMENT_SOURCE_INVALID, 422",
+            "PAYMENT_CURRENCY_UNAVAILABLE, 422",
+            "PAYMENT_ALREADY_PREPARED_IN_TURN, 409",
+            "OWN_ACCOUNT_TRANSFER_UNAVAILABLE, 422"
     })
     void paymentCodeHasItsStatusAndIsNeverRetryable(PaymentErrorCode code, int httpStatus) {
         assertThat(code.httpStatus()).isEqualTo(httpStatus);

@@ -81,7 +81,7 @@ class IntentEventNotifier {
         }
     }
 
-    /** Stops watching an intent that no longer exists. */
+    /** Stops watching an intent that no longer exists or whose outcome the dialog already knows. */
     void forget(String intentId, Chat chat) {
         watch.settle(intentId, chat.chatId(), null, clock.instant());
     }

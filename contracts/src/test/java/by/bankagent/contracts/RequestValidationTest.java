@@ -66,9 +66,21 @@ class RequestValidationTest {
 
     @Test
     void prepareRequestRequiresOnlyTheChat() {
-        assertThat(invalidFields(new PreparePaymentRequest("chat-1", null, null, null, null, null, null))).isEmpty();
-        assertThat(invalidFields(new PreparePaymentRequest("", 1L, null, null, Money.parse("-5"), null, null)))
+        assertThat(invalidFields(new PreparePaymentRequest("chat-1", null, null, null, null, null, null, null, null)))
+                .isEmpty();
+        assertThat(invalidFields(new PreparePaymentRequest("", 1L, null, null, Money.parse("-5"), null, null, null, null)))
                 .containsExactly("chatId");
+    }
+
+    @Test
+    void prepareRequestAcceptsOnlyAnIsoCurrencyCodeAndADialogTurnId() {
+        assertThat(invalidFields(new PreparePaymentRequest(
+                "chat-1", 1L, null, null, null, null, null, "USD", "turn-1:a"))).isEmpty();
+        assertThat(invalidFields(new PreparePaymentRequest(
+                "chat-1", 1L, null, null, null, null, null, "usd", "turn 1")))
+                .containsExactlyInAnyOrder("currency", "turnId");
+        assertThat(invalidFields(new PreparePaymentRequest(
+                "chat-1", 1L, null, null, null, null, null, "рубли", null))).containsExactly("currency");
     }
 
     @Test

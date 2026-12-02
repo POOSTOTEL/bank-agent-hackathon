@@ -14,6 +14,8 @@ import by.bankagent.contracts.agent.DialogEventType;
 import by.bankagent.contracts.agent.StepType;
 import by.bankagent.contracts.agent.TurnStatus;
 import by.bankagent.contracts.agent.TurnStep;
+import by.bankagent.contracts.agent.UiAction;
+import by.bankagent.contracts.agent.UiActionType;
 import by.bankagent.contracts.common.SourceRef;
 import by.bankagent.contracts.payment.PaymentIntent;
 import by.bankagent.contracts.payment.PaymentIntentCloseReason;
@@ -36,7 +38,7 @@ class DialogEventTest extends IntegrationTest {
         assertThat(reply.text()).isEqualTo(
                 "Платёж подтверждён и принят банком: 840.50 BYN, получатель ООО Альфа. Референс банка: IFT0000020099999.");
         assertThat(reply.modelProfile()).isNull();
-        assertThat(reply.actions()).isEmpty();
+        assertThat(reply.actions()).containsExactly(new UiAction(UiActionType.UPDATE_PAYMENT_STATUS, confirmed));
         assertThat(reply.steps()).hasSize(1);
         TurnStep step = reply.steps().getFirst();
         assertThat(step.type()).isEqualTo(StepType.DIALOG_EVENT);
