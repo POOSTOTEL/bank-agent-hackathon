@@ -6,6 +6,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* The module is a fixed shell: rubber-band scrolling of the page would only drag it around. */
+  overscroll-behavior: none;
 }
 
 html,

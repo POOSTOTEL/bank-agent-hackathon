@@ -45,3 +45,5 @@
 ## Проверка руками
 
 Стек запущен (`docker compose up -d --build edge`), открыть `/embed-demo.html`: страница выпускает токен, грузит модуль в iframe, отвечает `host.init` на `module.ready`, печатает события модуля. Стрелка назад в шапке модуля печатает `module.close`.
+
+Клавиатура на устройстве: открыть модуль с `?debugViewport=1` (например `/app/?embed=1&debugViewport=1`). Поверх модуля появится журнал событий `focusin/focusout`, `resize/scroll` видимой области и повторных замеров: высота и `offsetTop` видимой области, высота макета, `window.scrollY`. Полный журнал (до 200 записей) лежит в `window.__viewportLog`, его можно прочитать через Web Inspector Safari на подключённом iPhone.
