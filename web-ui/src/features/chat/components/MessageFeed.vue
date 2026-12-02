@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { formatTime } from '@/shared/format/datetime'
 import { ru } from '@/shared/i18n/ru'
 import AppButton from '@/shared/ui/AppButton.vue'
 import InlineNotice from '@/shared/ui/InlineNotice.vue'
 
+import { ANCHOR_ATTRIBUTE, captureAnchor, isNearEnd, restoreAnchor } from '../feedScroll'
 import { useChatStore } from '../store/chatStore'
 import AgentMessage from './AgentMessage.vue'
 import EmptyChat from './EmptyChat.vue'
@@ -32,39 +33,106 @@ const pendingText = computed(() => {
   return request.kind === 'text' ? request.text : ru.chat.voiceMessage
 })
 
-async function scrollToLatest(): Promise<void> {
-  await nextTick()
-  if (scroller.value !== null) {
-    scroller.value.scrollTop = scroller.value.scrollHeight
+/**
+ * Whether the feed follows new messages. It does while the user is at the end of the feed and
+ * after they send a message; scrolling up to read history turns it off, so nothing jumps.
+ */
+let followEnd = true
+let loadingOlder = false
+let resizeObserver: ResizeObserver | null = null
+
+function scrollToEnd(): void {
+  const element = scroller.value
+  if (element !== null) {
+    element.scrollTop = element.scrollHeight
   }
 }
 
-/** Older messages are added above; the visible ones must stay where the user reads them. */
-async function loadOlder(): Promise<void> {
-  const element = scroller.value
-  if (element === null) {
+/** Scrolls to the latest message once it is rendered, and again after cards in it have laid out. */
+async function revealLatest(force: boolean): Promise<void> {
+  if (force) {
+    followEnd = true
+  }
+  if (!followEnd) {
     return
   }
-  const heightBefore = element.scrollHeight
-  await store.loadOlderMessages()
   await nextTick()
-  element.scrollTop += element.scrollHeight - heightBefore
+  scrollToEnd()
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => {
+      if (followEnd) {
+        scrollToEnd()
+      }
+    })
+  }
+}
+
+/** Older messages are added above; the message the user reads stays at the same place on screen. */
+async function loadOlder(): Promise<void> {
+  const element = scroller.value
+  if (element === null || loadingOlder || !store.hasOlderMessages || store.historyLoading) {
+    return
+  }
+  loadingOlder = true
+  const anchor = captureAnchor(element)
+  const heightBefore = element.scrollHeight
+  const topBefore = element.scrollTop
+  try {
+    await store.loadOlderMessages()
+    await nextTick()
+    if (anchor === null || !restoreAnchor(element, anchor)) {
+      element.scrollTop = topBefore + element.scrollHeight - heightBefore
+    }
+  } finally {
+    loadingOlder = false
+  }
 }
 
 function onScroll(): void {
   const element = scroller.value
-  if (
-    element !== null &&
-    element.scrollTop <= LOAD_OLDER_SCROLL_THRESHOLD_PX &&
-    store.hasOlderMessages &&
-    !store.historyLoading
-  ) {
+  if (element === null) {
+    return
+  }
+  followEnd = isNearEnd(element)
+  if (element.scrollTop <= LOAD_OLDER_SCROLL_THRESHOLD_PX) {
     void loadOlder()
   }
 }
 
-watch([lastMessageId, () => store.pending], scrollToLatest)
-onMounted(scrollToLatest)
+// A message the user sends always brings the feed to the end; answers and events only while the
+// user is there already.
+watch(
+  () => store.pending?.request,
+  (request, previous) => {
+    if (request !== undefined && request !== previous) {
+      void revealLatest(true)
+    }
+  },
+)
+watch([lastMessageId, () => store.awaitingAgent], () => void revealLatest(false))
+// Another chat, or the same one opened again, starts at its latest message.
+watch(
+  () => store.messages.length === 0,
+  (empty) => {
+    if (empty) {
+      followEnd = true
+    }
+  },
+)
+
+onMounted(() => {
+  void revealLatest(true)
+  // The keyboard and the draft bar shrink the feed itself: keep the latest message above them.
+  if (scroller.value !== null && typeof ResizeObserver === 'function') {
+    resizeObserver = new ResizeObserver(() => {
+      if (followEnd) {
+        scrollToEnd()
+      }
+    })
+    resizeObserver.observe(scroller.value)
+  }
+})
+onBeforeUnmount(() => resizeObserver?.disconnect())
 </script>
 
 <template>
@@ -94,7 +162,12 @@ onMounted(scrollToLatest)
       <EmptyChat v-if="isEmpty" @pick="store.sendText($event)" />
 
       <ol v-else class="feed__list" :aria-label="ru.chat.feedLabel">
-        <li v-for="message in store.messages" :key="message.messageId" class="feed__item">
+        <li
+          v-for="message in store.messages"
+          :key="message.messageId"
+          class="feed__item"
+          v-bind="{ [ANCHOR_ATTRIBUTE]: message.messageId }"
+        >
           <UserMessage
             v-if="message.role === 'USER'"
             :text="message.text"
@@ -142,13 +215,17 @@ onMounted(scrollToLatest)
 
 <style scoped>
 /* Positioned so that visually hidden labels inside are clipped by the feed's scroll box;
-   otherwise they stretch the page itself and the whole layout scrolls away from the composer. */
+   otherwise they stretch the page itself and the whole layout scrolls away from the composer.
+   The only scrolling area of the module, and only vertically: long account numbers and
+   identifiers wrap inside their blocks, so nothing may widen the feed. */
 .feed {
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .feed__content {
@@ -169,6 +246,12 @@ onMounted(scrollToLatest)
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Flex children default to their content's width; let cards and bubbles shrink to the column. */
+.feed__item > * {
+  min-width: 0;
 }
 
 .feed__status,

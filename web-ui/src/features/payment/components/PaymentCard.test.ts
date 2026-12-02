@@ -13,6 +13,7 @@ import PaymentCard from './PaymentCard.vue'
 const INTENT_PATH = /^\/payment-intents\/[^/]+$/
 const TEN_MINUTES_MS = 10 * 60 * 1000
 const NBSP = String.fromCharCode(0xa0)
+const GROUP = String.fromCharCode(0x202f)
 
 describe('PaymentCard', () => {
   let server: FakeServer
@@ -44,7 +45,7 @@ describe('PaymentCard', () => {
   it('showsRequisitesFromBankWithTheirSourcesAndTimer', async () => {
     const card = await mountCard(paymentIntent())
 
-    expect(card.get('[data-test="payment-amount"]').text()).toBe(`1${NBSP}250,50${NBSP}BYN`)
+    expect(card.get('[data-test="payment-amount"]').text()).toBe(`1${GROUP}250,50${NBSP}BYN`)
     expect(card.get('[data-test="payment-recipient"]').text()).toBe('ООО АСТРА')
     const text = card.text()
     expect(text).toContain('190000007')
@@ -69,7 +70,7 @@ describe('PaymentCard', () => {
       return { label: label.trim(), value: value.text() }
     }
 
-    expect(card.get('[data-test="payment-amount"]').text()).toBe(`1${NBSP}250,50${NBSP}BYN`)
+    expect(card.get('[data-test="payment-amount"]').text()).toBe(`1${GROUP}250,50${NBSP}BYN`)
     expect(card.get('[data-test="payment-amount"] [data-test="amount-currency"]').text()).toBe('BYN')
     expect(row('payment-recipient')).toEqual({ label: ru.payment.field.RECIPIENT_NAME, value: 'ООО АСТРА' })
     expect(row('payment-unp')).toEqual({ label: ru.payment.field.RECIPIENT_UNP, value: '190000007' })
@@ -107,7 +108,7 @@ describe('PaymentCard', () => {
 
     const warning = card.get('[data-test="payment-warning"]').text()
     expect(warning).toContain('На счёте не хватает денег.')
-    expect(warning).toContain(`1${NBSP}000,00${NBSP}BYN`)
+    expect(warning).toContain(`1${GROUP}000,00${NBSP}BYN`)
     expect(warning).toContain(`250,50${NBSP}BYN`)
   })
 

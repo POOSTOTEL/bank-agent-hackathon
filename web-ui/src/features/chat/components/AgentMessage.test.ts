@@ -66,13 +66,18 @@ describe('AgentMessage', () => {
     expect(wrapper.find('[data-test="steps"]').exists()).toBe(false)
   })
 
-  it('listsStepsWithCallResultDurationAndError', () => {
+  it('collapsesAssistantStepsIntoOneRowThatExpandsInOrder', async () => {
     const wrapper = mount(AgentMessage, {
       props: {
         retryAllowed: true,
         message: message({
           steps: [
-            step({ arguments: { account: 'BY20ALFA30132000000000000001' }, sources: [BALANCE_SOURCE] }),
+            step({ stepId: 'step-0', number: 0, type: 'TEXT_NORMALIZATION', tool: null, summary: 'Разбор' }),
+            step({
+              arguments: { account: 'BY20ALFA30132000000000000001' },
+              summary: 'Получены остатки по счетам (2), итог: 1250.50 BYN',
+              sources: [BALANCE_SOURCE],
+            }),
             step({
               stepId: 'step-2',
               number: 2,
@@ -82,24 +87,66 @@ describe('AgentMessage', () => {
               durationMs: 2350,
               error: { code: 'BANK_UNAVAILABLE', message: 'Банк не ответил.', retryable: true, details: {} },
             }),
+            step({ stepId: 'step-3', number: 3, type: 'FINAL_ANSWER', tool: null, summary: 'Ответ' }),
           ],
         }),
       },
     })
 
-    const steps = wrapper.get('[data-test="steps"]')
-    expect(steps.element.tagName).toBe('DETAILS')
-    expect(steps.text()).toContain(ru.steps.title(2))
-    const [first, second] = steps.findAll('[data-test="step"]')
-    expect(first?.text()).toContain('get_balances')
+    const toggle = wrapper.get('[data-test="steps-toggle"]')
+    expect(toggle.element.tagName).toBe('BUTTON')
+    expect(spaced(toggle.text())).toBe(`${ru.steps.title} · 2`)
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    const list = wrapper.get('[data-test="steps-list"]')
+    expect(toggle.attributes('aria-controls')).toBe(list.attributes('id'))
+    expect((list.element as HTMLElement).style.display).toBe('none')
+
+    await toggle.trigger('click')
+
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect((list.element as HTMLElement).style.display).toBe('')
+    const [first, second] = list.findAll('[data-test="step"]')
+    expect(first?.get('[data-test="step-title"]').text()).toBe(ru.steps.tool.get_balances.done)
+    expect(spaced(first?.get('[data-test="step-result"]').text())).toBe(
+      'Получены остатки по счетам (2), итог: 1 250,50 BYN',
+    )
     expect(first?.text()).toContain('BY20ALFA30132000000000000001')
-    expect(first?.get('[data-test="step-summary"]').text()).toBe('Получены остатки по 2 счетам')
-    expect(spaced(first?.get('[data-test="step-duration"]').text())).toBe(`120 ${ru.units.milliseconds}`)
-    expect(first?.get('[data-test="step-status"]').text()).toBe(ru.steps.status.SUCCEEDED)
-    expect(second?.get('[data-test="step-status"]').text()).toBe(ru.steps.status.FAILED)
-    expect(spaced(second?.get('[data-test="step-duration"]').text())).toBe(`2,4 ${ru.units.seconds}`)
-    expect(second?.get('[data-test="step-error"]').text()).toContain('Банк не ответил.')
-    expect(second?.text()).not.toContain('BANK_UNAVAILABLE')
+    expect(second?.get('[data-test="step-title"]').text()).toBe(ru.steps.tool.find_payments.failed)
+    expect(second?.get('[data-test="step-result"]').text()).toBe('Банк не ответил.')
+    expect(second?.find('[data-test="step-stopped"]').exists()).toBe(true)
+
+    // Internals stay in the admin panel.
+    const shown = wrapper.get('[data-test="steps"]').text()
+    for (const internal of ['get_balances', 'find_payments', 'GET /accounts', 'BANK_UNAVAILABLE', 'account:']) {
+      expect(shown).not.toContain(internal)
+    }
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('hidesStepsWhenTheAnswerRanNoActions', () => {
+    const wrapper = mount(AgentMessage, {
+      props: {
+        retryAllowed: true,
+        message: message({ steps: [step({ type: 'FINAL_ANSWER', tool: null, summary: 'Ответ' })] }),
+      },
+    })
+
+    expect(wrapper.find('[data-test="steps"]').exists()).toBe(false)
+  })
+
+  it('formatsAmountsInTheAnswerTextOnly', () => {
+    const wrapper = mount(AgentMessage, {
+      props: {
+        retryAllowed: true,
+        message: message({ text: 'Платёж 10000.00 BYN получателю с УНП 190000001 от 20.05.2026.' }),
+      },
+    })
+
+    const text = wrapper.get('[data-test="agent-text"]')
+    expect(text.get('[data-test="money"]').text()).toBe('10 000,00 BYN')
+    expect(text.text()).toContain('УНП 190000001 от 20.05.2026.')
   })
 
   it('offersRetryForRetryableFailedTurnOnlyWhenAllowed', async () => {
