@@ -44,6 +44,16 @@ JDK 21, Docker с Compose, Python 3.11+ для сквозных тестов, Go
 
 Интерфейс - http://localhost (вход под демо-клиентом). Код подтверждения платежа в `bank-mock` - `123456`.
 
+## Демо-стенд на VPS (QR-тест жюри)
+
+Публичный стенд для жюри: HTTPS (Let's Encrypt на `<ip>.sslip.io`), вход только по ссылке из QR-кода, наружу открыт один `caddy`, каждый член жюри работает под своим демо-клиентом. Деплой, переменные `.env` и проверка перед защитой - [deploy/vps/README.md](deploy/vps/README.md); QR-код и нагрузочный прогон - [tools/demo-stand/README.md](tools/demo-stand/README.md).
+
+| Задача | Команда (на VPS, из каталога стенда) |
+|---|---|
+| Запустить | `docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice up -d --build` |
+| Сбросить данные перед защитой | `deploy/vps/reset-demo.sh` |
+| Проверить снаружи (с ноутбука) | `deploy/vps/check-stand.sh <DEMO_DOMAIN> <DEMO_ACCESS_KEY>` |
+
 ## Тесты
 
 | Задача | Команда |
