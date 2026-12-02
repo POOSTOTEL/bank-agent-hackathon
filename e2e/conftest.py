@@ -3,7 +3,7 @@ from collections.abc import Callable, Iterator
 import httpx
 import pytest
 
-from support.stand import BankDocuments, BankMock, ChatSession, sign_in
+from support.stand import EDGE_URL, BankDocuments, BankMock, ChatSession, sign_in
 
 
 @pytest.fixture(scope="session")
@@ -31,5 +31,14 @@ def fresh_bank(bank_mock: BankMock) -> Iterator[None]:
 
 
 @pytest.fixture
-def chat(http: httpx.Client) -> Callable[[int], ChatSession]:
-    return lambda client_id: sign_in(http, client_id)
+def chat(http: httpx.Client) -> Iterator[Callable[[int], ChatSession]]:
+    """Signs clients in and signs them out after the test: a client stays busy for other sessions until then."""
+    sessions: list[ChatSession] = []
+
+    def open_session(client_id: int) -> ChatSession:
+        sessions.append(sign_in(http, client_id))
+        return sessions[-1]
+
+    yield open_session
+    for session in sessions:
+        http.delete(f"{EDGE_URL}/api/v1/sessions/current", headers=session.headers)
