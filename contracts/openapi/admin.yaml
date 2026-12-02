@@ -1,0 +1,694 @@
+openapi: 3.1.0
+info:
+  title: admin-facade
+  version: 1.0.0
+  description: |
+    Внешний API административной консоли `/admin`. Читает журнал аудита всех клиентов, собирает трассу хода,
+    проверяет состояние сервисов и запускает сравнение моделей.
+
+    Общие правила:
+    - суммы - decimal-строки (`"1250.00"`), моменты времени - ISO-8601 в UTC;
+    - поле, помеченное в схеме типом `null`, присутствует в ответе всегда и может быть `null`;
+    - ошибка валидации параметров или тела запроса - 422 `VALIDATION_FAILED` с перечнем `violations`;
+    - любая ошибка - `application/problem+json` (схема `Problem`) с текстом на языке из `Accept-Language`
+      (`ru` по умолчанию, `en`).
+servers:
+  - url: /api/admin/v1
+tags:
+  - name: services
+  - name: audit
+  - name: models
+
+paths:
+  /services/health:
+    get:
+      tags: [services]
+      operationId: getServicesHealth
+      summary: Состояние внутренних сервисов
+      description: Сервис, не ответивший за отведённое время, получает состояние `DOWN`; сам метод при этом отвечает 200.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Состояние каждого проверяемого сервиса
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceHealth'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /audit/events:
+    get:
+      tags: [audit]
+      operationId: listAuditEvents
+      summary: Журнал аудита всех клиентов, от новых событий к старым
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: clientId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: chatId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: turnId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: traceId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/AuditEventType'
+        - name: from
+          in: query
+          required: false
+          description: Нижняя граница `occurredAt`, включительно
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          description: Верхняя граница `occurredAt`, не включая
+          schema:
+            type: string
+            format: date-time
+        - name: cursor
+          in: query
+          required: false
+          description: '`nextCursor` предыдущей страницы'
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: Страница событий
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEventPage'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /turns/{turnId}/trace:
+    get:
+      tags: [audit]
+      operationId: getTurnTrace
+      summary: Трасса хода - шаги агента и вызовы модели, инструментов и банка
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: turnId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Трасса хода
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnTrace'
+        '404':
+          description: '`TURN_NOT_FOUND`: хода с таким идентификатором нет'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /models:
+    get:
+      tags: [models]
+      operationId: listModels
+      summary: Профили моделей
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Профили
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelProfileList'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /evals:
+    get:
+      tags: [models]
+      operationId: listEvalRuns
+      summary: Прогоны сравнения моделей, от новых к старым
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Прогоны; у результатов нет разбора по сценариям
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvalRunList'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [models]
+      operationId: startEvalRun
+      summary: Запуск сравнения моделей
+      description: Прогон выполняется асинхронно; состояние читается по `GET /evals/{runId}`.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvalRunRequest'
+      responses:
+        '202':
+          description: Прогон поставлен в очередь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvalRun'
+        '404':
+          description: '`MODEL_PROFILE_NOT_FOUND`: профиль не существует'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /evals/{runId}:
+    get:
+      tags: [models]
+      operationId: getEvalRun
+      summary: Состояние и результат прогона с разбором по сценариям
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: runId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Прогон
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvalRun'
+        '404':
+          description: '`EVAL_RUN_NOT_FOUND`: прогона нет'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+
+components:
+  parameters:
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      description: Язык текстов ошибок
+      schema:
+        type: string
+        enum: [ru, en]
+        default: ru
+
+  responses:
+    Problem:
+      description: |
+        Ошибка. Общие коды: `MALFORMED_REQUEST` (400), `INTERNAL_ERROR` (500), `DEPENDENCY_UNAVAILABLE` (503),
+        `DEPENDENCY_TIMEOUT` (504)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ValidationFailed:
+      description: '`VALIDATION_FAILED`: некорректные поля запроса, перечислены в `violations`'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  schemas:
+    HealthState:
+      type: string
+      enum: [UP, DOWN]
+
+    ServiceHealth:
+      type: object
+      required: [service, state, latencyMs]
+      properties:
+        service:
+          type: string
+          examples: [agent-processor]
+        state:
+          $ref: '#/components/schemas/HealthState'
+        latencyMs:
+          type: integer
+          format: int64
+          description: Время до ответа сервиса или до отказа от проверки
+
+    TurnTrace:
+      type: object
+      required: [turnId, status, steps, calls, auditPending]
+      properties:
+        turnId:
+          type: string
+        chatId:
+          type: [string, 'null']
+          description: Берётся из событий аудита хода; `null`, пока их нет
+        clientId:
+          type: [integer, 'null']
+          format: int64
+          description: Берётся из событий аудита хода; `null`, пока их нет
+        status:
+          type: string
+          description: Состояние хода у `agent-processor` (`TurnStatus`)
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/TurnStep'
+        calls:
+          type: array
+          description: Вызовы модели, инструментов и банка (`LLM_CALL`, `TOOL_CALL`, `BANK_API_CALL`), от старых к новым
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        auditPending:
+          type: boolean
+          description: В журнале ещё нет ни одного вызова хода; события попадают туда асинхронно, повторите запрос позже
+
+    Money:
+      type: string
+      pattern: '^-?\d+(\.\d+)?$'
+      description: Сумма decimal-строкой, не меньше двух знаков после точки
+      examples: ['1250.00']
+
+    Problem:
+      type: object
+      description: RFC 9457 с расширениями. Прочие члены зависят от `code` (`attemptsLeft`, `clarifications`, `violations`).
+      required: [type, title, status, detail, code, retryable]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+          description: Понятный пользователю текст на языке запроса
+        instance:
+          type: string
+        code:
+          type: string
+          description: Стабильный код ошибки
+          examples: [OTP_INVALID]
+        retryable:
+          type: boolean
+          description: Повтор того же запроса позже может пройти
+        traceId:
+          type: [string, 'null']
+        violations:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldViolation'
+        attemptsLeft:
+          type: integer
+          description: Для `OTP_INVALID`
+      additionalProperties: true
+
+    FieldViolation:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    SourceType:
+      type: string
+      enum: [CLIENT_PROFILE, ACCOUNT_BALANCE, COUNTERPARTY_DIRECTORY, PAYMENT_DOCUMENT, USER_REQUEST, SERVICE_DEFAULT]
+
+    SourceRef:
+      type: object
+      required: [type, api, entityId, reference]
+      properties:
+        type:
+          $ref: '#/components/schemas/SourceType'
+        api:
+          type: [string, 'null']
+          description: Метод API банка, вернувший данные
+          examples: ['GET /api/v1/clients/{id}/documents']
+        entityId:
+          type: [string, 'null']
+          description: Счёт, id контрагента, id документа или id клиента - по `type`
+        reference:
+          type: [string, 'null']
+          description: Референс документа в банке
+
+    ToolError:
+      type: object
+      required: [code, message, retryable, details]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        retryable:
+          type: boolean
+        details:
+          type: object
+          additionalProperties: true
+
+    StepType:
+      type: string
+      enum: [TEXT_NORMALIZATION, TOOL_CALL, FINAL_ANSWER, CLARIFICATION, DIALOG_EVENT]
+
+    StepStatus:
+      type: string
+      enum: [SUCCEEDED, FAILED]
+
+    TurnStep:
+      type: object
+      required: [stepId, number, type, tool, arguments, summary, sources, status, error, durationMs]
+      properties:
+        stepId:
+          type: string
+        number:
+          type: integer
+          description: Номер шага в ходе, с 1
+        type:
+          $ref: '#/components/schemas/StepType'
+        tool:
+          type: [string, 'null']
+          description: Имя инструмента для `TOOL_CALL`
+          examples: [find_payments]
+        arguments:
+          type: object
+          additionalProperties: true
+        summary:
+          type: [string, 'null']
+          description: Краткий результат шага
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceRef'
+        status:
+          $ref: '#/components/schemas/StepStatus'
+        error:
+          oneOf:
+            - $ref: '#/components/schemas/ToolError'
+            - type: 'null'
+        durationMs:
+          type: integer
+          format: int64
+
+    AuditEventType:
+      type: string
+      enum:
+        - USER_MESSAGE
+        - AGENT_REPLY
+        - LLM_CALL
+        - TOOL_CALL
+        - BANK_API_CALL
+        - PAYMENT_DRAFT_PREPARED
+        - CONFIRMATION_REQUESTED
+        - PAYMENT_CONFIRMED
+        - PAYMENT_CANCELLED
+        - CONFIRMATION_EXPIRED
+        - ERROR
+
+    AuditEvent:
+      type: object
+      required: [eventId, occurredAt, service, type, clientId, userId, chatId, turnId, traceId, payload]
+      properties:
+        eventId:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        service:
+          type: string
+          examples: [payment-processor]
+        type:
+          $ref: '#/components/schemas/AuditEventType'
+        clientId:
+          type: [integer, 'null']
+          format: int64
+        userId:
+          type: [integer, 'null']
+          format: int64
+        chatId:
+          type: [string, 'null']
+        turnId:
+          type: [string, 'null']
+        traceId:
+          type: [string, 'null']
+        payload:
+          type: object
+          description: |
+            Состав зависит от `type` (records пакета `by.bankagent.contracts.audit`):
+            `USER_MESSAGE` - `messageId`, `text`, `channel`;
+            `AGENT_REPLY` - `messageId`, `status`, `text`, `factCount`, `assumptionCount`, `gapCount`,
+            `stepCount`, `actions`, `modelProfile`, `errorCode`;
+            `LLM_CALL` - `profile`, `model`, `promptVersion`, `promptTokens`, `completionTokens`, `latencyMs`,
+            `outcome`, `requestedTools`, `errorCode`;
+            `TOOL_CALL` - `stepId`, `tool`, `arguments`, `status`, `summary`, `sources`, `errorCode`, `durationMs`;
+            `BANK_API_CALL` - `operation`, `httpMethod`, `uriTemplate`, `httpStatus`, `durationMs`, `attempt`, `errorCode`;
+            события платежа - схема `PaymentEventPayload`;
+            `ERROR` - `code`, `message`, `httpStatus`, `retryable`, `operation`.
+          additionalProperties: true
+
+    AuditEventPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        nextCursor:
+          type: [string, 'null']
+
+    ToolMode:
+      type: string
+      enum: [NATIVE, JSON]
+
+    ModelProfile:
+      type: object
+      required: [id, model, toolMode, inputPricePerMillionTokens, outputPricePerMillionTokens, priceCurrency]
+      properties:
+        id:
+          type: string
+          examples: [default]
+        model:
+          type: string
+        toolMode:
+          $ref: '#/components/schemas/ToolMode'
+        inputPricePerMillionTokens:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        outputPricePerMillionTokens:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        priceCurrency:
+          type: [string, 'null']
+
+    ModelProfileList:
+      type: object
+      required: [items, defaultProfile]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelProfile'
+        defaultProfile:
+          type: string
+
+    EvalRunRequest:
+      type: object
+      required: [profiles]
+      properties:
+        profiles:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            minLength: 1
+
+    EvalRunStatus:
+      type: string
+      enum: [QUEUED, RUNNING, COMPLETED, FAILED]
+
+    FinalKind:
+      type: string
+      enum: [ANSWER, CLARIFICATION]
+
+    EvalScenarioResult:
+      type: object
+      required:
+        - scenarioId
+        - utterance
+        - expectedTool
+        - expectedFinalKind
+        - actualTool
+        - actualFinalKind
+        - toolMatched
+        - argumentsMatched
+        - latencyMs
+        - errorCode
+      properties:
+        scenarioId:
+          type: string
+        utterance:
+          type: string
+        expectedTool:
+          type: [string, 'null']
+        expectedFinalKind:
+          oneOf:
+            - $ref: '#/components/schemas/FinalKind'
+            - type: 'null'
+        actualTool:
+          type: [string, 'null']
+        actualFinalKind:
+          oneOf:
+            - $ref: '#/components/schemas/FinalKind'
+            - type: 'null'
+        toolMatched:
+          type: boolean
+        argumentsMatched:
+          type: boolean
+        latencyMs:
+          type: integer
+          format: int64
+        errorCode:
+          type: [string, 'null']
+
+    EvalModelResult:
+      type: object
+      required:
+        - profile
+        - model
+        - scenarioCount
+        - toolAccuracy
+        - argumentAccuracy
+        - latencyP50Ms
+        - latencyP95Ms
+        - promptTokens
+        - completionTokens
+        - cost
+        - costCurrency
+        - failures
+        - scenarios
+      properties:
+        profile:
+          type: string
+        model:
+          type: string
+        scenarioCount:
+          type: integer
+        toolAccuracy:
+          type: number
+          minimum: 0
+          maximum: 1
+        argumentAccuracy:
+          type: number
+          minimum: 0
+          maximum: 1
+        latencyP50Ms:
+          type: integer
+          format: int64
+        latencyP95Ms:
+          type: integer
+          format: int64
+        promptTokens:
+          type: integer
+          format: int64
+        completionTokens:
+          type: integer
+          format: int64
+        cost:
+          oneOf:
+            - $ref: '#/components/schemas/Money'
+            - type: 'null'
+        costCurrency:
+          type: [string, 'null']
+        failures:
+          type: integer
+        scenarios:
+          type: array
+          description: Разбор по сценариям; пуст в списке прогонов
+          items:
+            $ref: '#/components/schemas/EvalScenarioResult'
+
+    EvalRun:
+      type: object
+      required: [runId, status, profiles, scenarioCount, startedAt, finishedAt, results, failureReason]
+      properties:
+        runId:
+          type: string
+        status:
+          $ref: '#/components/schemas/EvalRunStatus'
+        profiles:
+          type: array
+          items:
+            type: string
+        scenarioCount:
+          type: integer
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: [string, 'null']
+          format: date-time
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvalModelResult'
+        failureReason:
+          type: [string, 'null']
+
+    EvalRunList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvalRun'
+

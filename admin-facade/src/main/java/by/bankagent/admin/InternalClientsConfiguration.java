@@ -1,6 +1,7 @@
 package by.bankagent.admin;
 
 import by.bankagent.admin.journal.AuditServiceClient;
+import by.bankagent.admin.models.AgentModelsClient;
 import by.bankagent.admin.trace.AgentTurnClient;
 import by.bankagent.platform.http.RestClientFactory;
 import org.springframework.context.annotation.Bean;
@@ -18,5 +19,10 @@ class InternalClientsConfiguration {
     @Bean
     AgentTurnClient agentTurnClient(RestClientFactory factory) {
         return factory.internalClient("agent-processor", AgentTurnClient.class);
+    }
+
+    @Bean
+    AgentModelsClient agentModelsClient(RestClientFactory factory) {
+        return factory.internalClient("agent-processor", AgentModelsClient.class);
     }
 }

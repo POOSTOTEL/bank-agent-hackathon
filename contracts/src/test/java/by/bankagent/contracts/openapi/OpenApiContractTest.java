@@ -111,13 +111,24 @@ class OpenApiContractTest {
             PaymentIntentStatus.class, PaymentIntentCloseReason.class, AuditEventType.class, ToolMode.class,
             EvalRunStatus.class, FinalKind.class);
 
+    private static final List<Class<? extends Record>> ADMIN_RECORDS = List.of(
+            FieldViolation.class, SourceRef.class, ToolError.class, TurnStep.class, AuditEvent.class,
+            AuditEventPage.class, ModelProfile.class, ModelProfileList.class, EvalRunRequest.class,
+            EvalScenarioResult.class, EvalModelResult.class, EvalRun.class, EvalRunList.class);
+
+    private static final List<Class<? extends Enum<?>>> ADMIN_ENUMS = List.of(
+            SourceType.class, StepType.class, StepStatus.class, AuditEventType.class, ToolMode.class,
+            EvalRunStatus.class, FinalKind.class);
+
     private static JsonNode llmService;
     private static JsonNode facade;
+    private static JsonNode admin;
 
     @BeforeAll
     static void loadSpecifications() throws IOException {
         llmService = load("/openapi/llm-service.yaml");
         facade = load("/openapi/facade.yaml");
+        admin = load("/openapi/admin.yaml");
     }
 
     @Test
@@ -191,6 +202,38 @@ class OpenApiContractTest {
     }
 
     @Test
+    void adminSchemasHaveThePropertiesOfTheContractRecords() {
+        assertThat(ADMIN_RECORDS).allSatisfy(type -> assertSchemaMatchesRecord(admin, type));
+    }
+
+    @Test
+    void adminEnumsHaveTheValuesOfTheContractEnums() {
+        assertThat(ADMIN_ENUMS).allSatisfy(type -> assertSchemaMatchesEnum(admin, type));
+    }
+
+    @Test
+    void adminContractListsEveryAdminEndpoint() {
+        assertThat(operations(admin)).containsExactlyInAnyOrder(
+                "GET /services/health",
+                "GET /audit/events",
+                "GET /turns/{turnId}/trace",
+                "GET /models",
+                "GET /evals",
+                "POST /evals",
+                "GET /evals/{runId}");
+    }
+
+    @Test
+    void adminTurnTraceAllowsNoChatAndClientBeforeAuditArrives() {
+        JsonNode trace = schemas(admin).get("TurnTrace");
+
+        assertThat(strings(trace.get("required"))).doesNotContain("chatId", "clientId");
+        assertThat(strings(trace.get("properties").get("chatId").get("type"))).contains("null");
+        assertThat(strings(trace.get("properties").get("clientId").get("type"))).contains("null");
+        assertThat(strings(trace.get("required"))).contains("auditPending");
+    }
+
+    @Test
     void facadeAgentMessageSeparatesFactsAssumptionsAndGaps() {
         JsonNode message = schemas(facade).get("ChatMessage");
 
@@ -203,7 +246,7 @@ class OpenApiContractTest {
 
     @Test
     void everyLocalReferenceResolves() {
-        assertThat(List.of(llmService, facade)).allSatisfy(specification -> {
+        assertThat(List.of(llmService, facade, admin)).allSatisfy(specification -> {
             Matcher reference = LOCAL_REFERENCE.matcher(specification.toString());
             while (reference.find()) {
                 assertThat(specification.get("components").get(reference.group(1)).has(reference.group(2)))
@@ -215,7 +258,7 @@ class OpenApiContractTest {
 
     @Test
     void moneyIsADecimalStringInBothSpecifications() {
-        assertThat(List.of(llmService, facade)).allSatisfy(specification -> {
+        assertThat(List.of(llmService, facade, admin)).allSatisfy(specification -> {
             JsonNode money = schemas(specification).get("Money");
             assertThat(money.get("type").asString()).isEqualTo("string");
             assertThat(money.get("pattern").asString()).isEqualTo("^" + Money.PATTERN + "$");
