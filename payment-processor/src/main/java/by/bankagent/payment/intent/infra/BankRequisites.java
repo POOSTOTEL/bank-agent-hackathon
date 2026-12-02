@@ -11,6 +11,7 @@ import by.bankagent.contracts.bankadapter.Counterparty;
 import by.bankagent.contracts.bankadapter.CreatePaymentDraftRequest;
 import by.bankagent.contracts.bankadapter.Payment;
 import by.bankagent.contracts.common.CommonErrorCode;
+import by.bankagent.contracts.common.ErrorCode;
 import by.bankagent.contracts.common.SourceRef;
 import by.bankagent.contracts.payment.PaymentRequisites;
 import by.bankagent.payment.intent.AccountFunds;
@@ -39,12 +40,17 @@ public class BankRequisites {
         return new ClientAccounts(profile.unp(), profile.accounts(), Map.of());
     }
 
-    /** ISO 4217 code of each account whose balance the bank returns now; an unavailable account has none. */
-    public Map<String, String> accountCurrencies(long clientId) {
+    /**
+     * The client's accounts with the ISO 4217 code of each account whose balance the bank returns now, and the
+     * bank's reason for each account whose balance it does not return.
+     */
+    public ClientAccounts withCurrencies(long clientId, ClientAccounts client) {
+        BalancesResponse balances = bankAdapter.balances(clientId);
         Map<String, String> currencies = new LinkedHashMap<>();
-        bankAdapter.balances(clientId).balances()
-                .forEach(balance -> currencies.put(balance.account(), balance.currency()));
-        return currencies;
+        balances.balances().forEach(balance -> currencies.put(balance.account(), balance.currency()));
+        Map<String, ErrorCode> unavailable = new LinkedHashMap<>();
+        balances.unavailable().forEach(account -> unavailable.put(account.account(), account.reason()));
+        return client.withCurrencies(currencies, unavailable);
     }
 
     public List<DirectoryEntry> counterpartyDirectory(long clientId) {
@@ -55,7 +61,8 @@ public class BankRequisites {
         Payment payment = bankAdapter.payment(clientId, documentId);
         SourceRef source = SourceRef.paymentDocument(payment.documentId(), payment.reference());
         return new SourceDocument(
-                payment.documentId(), payment.reference(), payment.amount(), payment.purpose(), payment.payerAccount(),
+                payment.documentId(), payment.reference(), payment.amount(), payment.currency(), payment.purpose(),
+                payment.payerAccount(),
                 new RecipientRecord(payment.recipientName(), payment.recipientUnp(), payment.recipientAccount(),
                         payment.recipientBankName(), payment.recipientBankBic(), source),
                 new TechnicalRequisites(payment.recipientBankCountryCode(), payment.paymentType(),

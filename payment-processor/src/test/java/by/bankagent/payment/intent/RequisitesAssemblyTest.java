@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 import by.bankagent.contracts.bankadapter.PaymentRecipient;
+import by.bankagent.contracts.common.CommonErrorCode;
 import by.bankagent.contracts.common.ErrorCode;
 import by.bankagent.contracts.common.Money;
 import by.bankagent.contracts.common.SourceRef;
@@ -209,7 +210,7 @@ class RequisitesAssemblyTest {
 
     @Test
     void recipientKnownOnlyFromHistoryIsRepeatedWithoutQuestions() {
-        SourceDocument toTheta = new SourceDocument(DOCUMENT_ID, REFERENCE, Money.parse("300.00"), "Оплата услуг",
+        SourceDocument toTheta = new SourceDocument(DOCUMENT_ID, REFERENCE, Money.parse("300.00"), "BYN", "Оплата услуг",
                 MAIN, new RecipientRecord("ООО Тета", "200000108", "BY40BPSB30121000000000000108", BANK, BIC,
                         DOCUMENT_SOURCE), TECHNICAL);
 
@@ -313,7 +314,7 @@ class RequisitesAssemblyTest {
 
     @Test
     void draftWithoutRequisitesCannotBeRepeated() {
-        SourceDocument emptyDraft = new SourceDocument(DOCUMENT_ID, null, null, null, null,
+        SourceDocument emptyDraft = new SourceDocument(DOCUMENT_ID, null, null, null, null, null,
                 new RecipientRecord(null, null, null, null, null, SourceRef.paymentDocument(DOCUMENT_ID, null)),
                 TechnicalRequisites.ADAPTER_DEFAULTS);
 
@@ -359,7 +360,7 @@ class RequisitesAssemblyTest {
 
     @Test
     void invalidAmountOfTheSourceDocumentIsRefused() {
-        SourceDocument zeroAmount = new SourceDocument(DOCUMENT_ID, REFERENCE, Money.parse("0.00"), "Оплата", MAIN,
+        SourceDocument zeroAmount = new SourceDocument(DOCUMENT_ID, REFERENCE, Money.parse("0.00"), "BYN", "Оплата", MAIN,
                 ALFA.toRecipient(), TECHNICAL);
 
         assertRefused(() -> assemble(byDocument(null, null, null, null), List.of(MAIN), Optional.of(zeroAmount)),
@@ -415,6 +416,28 @@ class RequisitesAssemblyTest {
                 byCounterparty("CP-001", null, Money.parse("100"), "Оплата", null, "BYN"),
                 new ClientAccounts(CLIENT_UNP, List.of(MAIN), Map.of()), DIRECTORY, Optional.empty()),
                 PaymentErrorCode.PAYMENT_CURRENCY_UNAVAILABLE);
+    }
+
+    @Test
+    void unavailableBalanceIsReportedInsteadOfAMissingCurrencyWhenNoAccountIsKnownInIt() {
+        ClientAccounts client = new ClientAccounts(CLIENT_UNP, List.of(MAIN, USD_ACCOUNT), Map.of(MAIN, "BYN"),
+                Map.of(USD_ACCOUNT, CommonErrorCode.BANK_TIMEOUT));
+
+        assertRefused(() -> RequisitesAssembly.assemble(CLIENT,
+                byCounterparty("CP-001", null, Money.parse("100"), "Оплата", null, "USD"), client, DIRECTORY,
+                Optional.empty()), CommonErrorCode.BANK_TIMEOUT);
+    }
+
+    @Test
+    void unavailableBalanceDoesNotHideAnAccountKnownInTheStatedCurrency() {
+        ClientAccounts client = new ClientAccounts(CLIENT_UNP, List.of(MAIN, USD_ACCOUNT), Map.of(USD_ACCOUNT, "USD"),
+                Map.of(MAIN, CommonErrorCode.BANK_TIMEOUT));
+
+        AssembledRequisites assembled = RequisitesAssembly.assemble(CLIENT,
+                byCounterparty("CP-001", null, Money.parse("100"), "Оплата", null, "USD"), client, DIRECTORY,
+                Optional.empty());
+
+        assertThat(assembled.payerAccount()).isEqualTo(USD_ACCOUNT);
     }
 
     @Test
@@ -519,13 +542,13 @@ class RequisitesAssemblyTest {
     }
 
     private static SourceDocument documentTo(String recipientAccount, String payerAccount) {
-        return new SourceDocument(DOCUMENT_ID, REFERENCE, Money.parse("1450.00"), "Арендная плата за ноябрь",
+        return new SourceDocument(DOCUMENT_ID, REFERENCE, Money.parse("1450.00"), "BYN", "Арендная плата за ноябрь",
                 payerAccount, new RecipientRecord("ООО Альфа", "200000101", recipientAccount, BANK, BIC,
                         DOCUMENT_SOURCE), TECHNICAL);
     }
 
     private static SourceDocument documentTo(DirectoryEntry recipient, String payerAccount) {
-        return new SourceDocument(DOCUMENT_ID, REFERENCE, Money.parse("1450.00"), "Арендная плата за ноябрь",
+        return new SourceDocument(DOCUMENT_ID, REFERENCE, Money.parse("1450.00"), "BYN", "Арендная плата за ноябрь",
                 payerAccount, new RecipientRecord(recipient.name(), recipient.unp(), recipient.account(),
                         recipient.bankName(), recipient.bankBic(), DOCUMENT_SOURCE), TECHNICAL);
     }
