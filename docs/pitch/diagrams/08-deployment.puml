@@ -4,10 +4,11 @@
 title Развёртывание: одна команда docker compose, профили по задачам
 
 node "Телефоны жюри\n(QR-код)" as phones
+node "Браузер администратора" as adminbrowser
 node "VPS / ноутбук: docker compose up -d --build" as host {
   node "ядро (по умолчанию)" as core {
-    component "edge :80" as edge
-    component "7 Java-сервисов\nhealthcheck, non-root" as java
+    component "edge :80\n/ стартовая, /app модуль,\n/admin панель" as edge
+    component "8 Java-сервисов\n(в том числе admin-facade)\nhealthcheck, non-root" as java
     component "llm-service" as llm
     component "bank-mock" as mock
     database "PostgreSQL + pgvector" as pg
@@ -26,7 +27,9 @@ node "VPS / ноутбук: docker compose up -d --build" as host {
 }
 cloud "OpenRouter\n(разрешено автором ТЗ)" as openrouter
 
-phones --> edge : HTTPS
+phones --> edge : HTTPS, стартовая страница
+adminbrowser --> edge : /admin
+edge ..> lgtm : /grafana (только чтение)
 edge --> java
 java --> llm
 java --> mock

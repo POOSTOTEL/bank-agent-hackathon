@@ -135,7 +135,7 @@ docker network rm edge-check
 |---|---|
 | Java-сервисы | Слушают порт из раздела 3 архитектуры; в образе есть `wget` (как в `eclipse-temurin:21-jre-alpine`); `/actuator/health` отвечает 200 |
 | `llm-service` | Слушает 8000; `python` доступен в `PATH`; `GET /health` отвечает 200 |
-| `edge` (`web-ui/Dockerfile`) | Образ nginx на Alpine (нужен `wget`); `edge/nginx.conf` скопирован в `/etc/nginx/nginx.conf`, статика - в `/usr/share/nginx/html`; файлы с хэшем в имени лежат в `/assets/` (поведение Vite по умолчанию); nginx слушает 80 |
+| `edge` (`edge/Dockerfile`) | Образ nginx на Alpine (нужен `wget`); `edge/nginx.conf` скопирован в `/etc/nginx/nginx.conf`, статика - в `/usr/share/nginx/html`; файлы с хэшем в имени лежат в `/assets/` (поведение Vite по умолчанию); nginx слушает 80 |
 
 ## Допущения
 

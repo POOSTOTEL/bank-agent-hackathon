@@ -4,7 +4,9 @@
 title Сервисы: у каждого одна ответственность, своя схема БД, свой healthcheck
 
 actor "ИП" as user
-component "edge\nnginx + Vue 3 SPA" as edge
+actor "Администратор" as admin
+component "edge\nnginx: стартовая страница,\nмодуль /app, панель /admin" as edge
+component "admin-facade\nслужебное API:\nсостояние, журнал, трасса, модели" as adminfacade
 component "chat-facade\nсессии, чаты, голос,\nподтверждение" as facade
 component "agent-processor\nцикл агента, инструменты,\nтрасса, сравнение моделей" as agent
 component "payment-processor\nпоиск, черновик,\nавтомат подтверждения" as payment
@@ -14,16 +16,22 @@ component "bank-adapter\nантикоррупционный слой:\nтипи�
 component "llm-service (Python)\nпромпты, модели, починка JSON,\nраспознавание речи" as llm
 component "audit-service\nжурнал аудита" as auditsvc
 component "Банк / bank-mock" as bank
+component "Grafana\n(otel-lgtm)" as grafana
 cloud "LLM-провайдер\nOpenRouter | llama.cpp" as provider
 database "PostgreSQL 17 + pgvector\nсхема и роль на сервис" as pg
 database "Redis\nгорячий контекст" as redis
 queue "Kafka\naudit.events.v1 + DLT" as kafka
 
-user --> edge
+user --> edge : модуль /app
+admin --> edge : /admin
 edge --> facade : /api
+edge --> adminfacade : /api/admin
+edge ..> grafana : /grafana (чтение)
+adminfacade --> auditsvc : журнал, трасса
+adminfacade --> agent : сравнение моделей
+adminfacade ..> facade : health всех сервисов\n(показан один из них)
 facade --> agent
 facade --> payment : confirm / cancel
-facade --> auditsvc : журнал
 facade --> llm : речь
 agent --> llm : шаг агента
 agent --> payment
