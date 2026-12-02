@@ -1,0 +1,38 @@
+@startuml 07-extensibility
+!include _style.iuml
+!pragma layout smetana
+title Расширяемость: что меняется, чтобы добавить новое
+
+left to right direction
+
+rectangle "Новый инструмент агента\n(например, выписка)" as e1
+rectangle "record параметров в contracts\n-> JSON Schema для модели" as e1a
+rectangle "исполнитель + описание\nв agent-processor" as e1b
+rectangle "эталонная реплика\nв scenarios.yaml" as e1c
+e1 --> e1a
+e1 --> e1b
+e1 --> e1c
+
+rectangle "Новая модель" as e2
+rectangle "профиль в models.yaml:\nURL, имя, ключ, цена" as e2a
+rectangle "экран «Модели»: сравнение\nна эталонных сценариях" as e2b
+e2 --> e2a
+e2a --> e2b
+
+rectangle "Закрытый контур банка" as e3
+rectangle "пустые адреса моделей ->\nllama.cpp: Qwen3-4B + bge-m3\n(профиль local-llm)" as e3a
+e3 --> e3a
+
+rectangle "Настоящий банк вместо mock" as e4
+rectangle "только bank-adapter:\nURL, токен, коды статусов" as e4a
+e4 --> e4a
+
+rectangle "Нагрузка x100" as e5
+rectangle "сервисы без состояния ->\nреплики; Kafka по chatId;\nкурсорная пагинация, индексы" as e5a
+e5 --> e5a
+
+legend bottom
+  Код не знает имён моделей и адресов: всё в конфигурации.
+  Контракты между сервисами - общий модуль, расхождение ловит компилятор.
+endlegend
+@enduml

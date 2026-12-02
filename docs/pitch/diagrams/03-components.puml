@@ -1,0 +1,56 @@
+@startuml 03-components
+!include _style.iuml
+!pragma layout smetana
+title Сервисы: у каждого одна ответственность, своя схема БД, свой healthcheck
+
+actor "ИП" as user
+component "edge\nnginx + Vue 3 SPA" as edge
+component "chat-facade\nсессии, чаты, голос,\nподтверждение" as facade
+component "agent-processor\nцикл агента, инструменты,\nтрасса, сравнение моделей" as agent
+component "payment-processor\nпоиск, черновик,\nавтомат подтверждения" as payment
+component "forecast-processor\nпрогноз на BigDecimal" as forecast
+component "retrieval-processor\nжаргон, поиск контрагента:\nтриграммы + вектор + реранк" as retrieval
+component "bank-adapter\nантикоррупционный слой:\nтипизация, повторы, ошибки" as adapter
+component "llm-service (Python)\nпромпты, модели, починка JSON,\nраспознавание речи" as llm
+component "audit-service\nжурнал аудита" as auditsvc
+component "Банк / bank-mock" as bank
+cloud "LLM-провайдер\nOpenRouter | llama.cpp" as provider
+database "PostgreSQL 17 + pgvector\nсхема и роль на сервис" as pg
+database "Redis\nгорячий контекст" as redis
+queue "Kafka\naudit.events.v1 + DLT" as kafka
+
+user --> edge
+edge --> facade : /api
+facade --> agent
+facade --> payment : confirm / cancel
+facade --> auditsvc : журнал
+facade --> llm : речь
+agent --> llm : шаг агента
+agent --> payment
+agent --> forecast
+agent --> retrieval
+agent --> adapter
+payment --> adapter
+payment --> retrieval
+forecast --> adapter
+retrieval --> llm : эмбеддинги, реранк
+adapter --> bank
+llm --> provider
+facade ..> redis
+agent ..> redis
+facade ..> pg
+agent ..> pg
+payment ..> pg
+retrieval ..> pg
+auditsvc ..> pg
+agent ..> kafka : аудит
+payment ..> kafka
+adapter ..> kafka
+kafka ..> auditsvc
+
+legend bottom
+  Общие модули: contracts (record-DTO и схемы инструментов),
+  platform-commons (ошибки RFC 9457, трассировка, REST-клиенты, аудит).
+  Синхронно - REST, асинхронно - только аудит.
+endlegend
+@enduml

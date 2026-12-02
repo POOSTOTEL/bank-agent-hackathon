@@ -1,0 +1,37 @@
+@startuml 08-deployment
+!include _style.iuml
+!pragma layout smetana
+title Развёртывание: одна команда docker compose, профили по задачам
+
+node "Телефоны жюри\n(QR-код)" as phones
+node "VPS / ноутбук: docker compose up -d --build" as host {
+  node "ядро (по умолчанию)" as core {
+    component "edge :80" as edge
+    component "7 Java-сервисов\nhealthcheck, non-root" as java
+    component "llm-service" as llm
+    component "bank-mock" as mock
+    database "PostgreSQL + pgvector" as pg
+    database "Redis" as redis
+    queue "Kafka KRaft" as kafka
+  }
+  node "профиль observability" as obs {
+    component "otel-lgtm:\nGrafana, Prometheus,\nLoki, Tempo" as lgtm
+  }
+  node "профиль local-llm" as local {
+    component "llama.cpp:\nQwen3-4B (GPU), bge-m3" as llama
+  }
+  node "профиль voice" as voice {
+    component "faster-whisper" as whisper
+  }
+}
+cloud "OpenRouter\n(разрешено автором ТЗ)" as openrouter
+
+phones --> edge : HTTPS
+edge --> java
+java --> llm
+java --> mock
+llm --> openrouter
+llm ..> llama : закрытый контур
+llm ..> whisper
+java ..> lgtm
+@enduml

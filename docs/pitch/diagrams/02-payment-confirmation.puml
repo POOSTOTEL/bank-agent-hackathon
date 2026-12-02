@@ -1,0 +1,59 @@
+@startuml 02-payment-confirmation
+!include _style.iuml
+title Платёж: модель готовит черновик, подписывает только человек
+
+autonumber
+actor "ИП" as user
+participant "web-ui" as ui
+participant "chat-facade" as facade
+participant "agent-processor" as agent
+participant "llm-service" as llm
+participant "payment-processor" as payment
+participant "bank-adapter" as adapter
+participant "Банк" as bank
+queue "Kafka\naudit.events.v1" as audit
+
+user -> ui : «Повтори последний платёж Альфе»
+ui -> facade : POST /chats/{id}/messages
+facade -> agent : ход диалога
+agent -> llm : шаг агента (инструменты)
+llm --> agent : find_payments(контрагент)
+agent -> payment : find_payments
+payment -> adapter : документы клиента
+adapter -> bank : GET документы
+bank --> adapter : документы
+adapter --> payment : типизированные документы
+payment --> agent : платёж + источник (метод, id документа)
+agent -> llm : результат инструмента
+llm --> agent : prepare_payment(basedOnDocumentId, сумма, назначение)
+note right of llm
+  Модель передаёт только ссылку.
+  Счёт, УНП, БИК, получателя
+  она не называет.
+end note
+agent -> payment : prepare_payment
+payment -> adapter : реквизиты по ссылке, балансы
+payment -> payment : проверки: сумма > 0, счёт клиента,\nостаток, один счёт получателя
+payment -> adapter : создать и заполнить черновик
+adapter -> bank : черновик (READY_TO_SIGN)
+payment --> agent : PaymentIntent AWAITING_CONFIRMATION\nснимок реквизитов, hash, TTL 5 мин
+agent --> facade : «Черновик платежа подготовлен.\nПодтвердите отправку» + карточка
+facade --> ui : карточка: сумма, получатель, счёт, назначение
+agent -> audit : TOOL_CALL, BANK_API_CALL, LLM_CALL
+
+== Только действие человека ==
+user -> ui : «Подтвердить» -> окно OTP -> код
+ui -> facade : POST /payment-intents/{id}/confirm\n{otp, requisitesHash}
+facade -> payment : confirm
+payment -> payment : статус, срок, hash = снимок
+payment -> adapter : подпись OTP, ключ идемпотентности = id намерения
+adapter -> bank : sign (OTP_SMS)
+bank --> adapter : ACCEPTED
+payment -> audit : PAYMENT_CONFIRMED
+facade -> agent : системное событие «подтверждено»
+
+note over user, bank
+  «Нет», кнопка «Отменить» или молчание 5 минут - CANCELLED / EXPIRED, банк ничего не подписывает.
+  «Да» в чате только открывает то же окно OTP.
+end note
+@enduml

@@ -1,0 +1,36 @@
+@startuml 01-context
+!include _style.iuml
+!pragma layout smetana
+title Что делает агент: одна фраза ИП - цепочка вызовов банка - проверяемый ответ
+
+left to right direction
+
+actor "ИП\n(телефон, планшет, ноутбук;\nтекст или голос)" as user
+rectangle "AI-агент бизнес-банка" as agent #EAF2FB {
+  usecase "Понять намерение,\nуточнить недостающее" as uc1
+  usecase "Найти платежи\nпо контрагенту" as uc3
+  usecase "Подготовить черновик\nплатежа по найденному" as uc4
+  usecase "Прогноз: хватит ли денег" as uc5
+  usecase "Объяснить: почему так решил,\nчто не получилось, зачем данные" as uc7
+}
+actor "Банк\n(API: клиенты, счета, балансы,\nдокументы, подпись OTP)" as bank
+actor "LLM\n(OpenAI-совместимый API:\nOpenRouter или локально)" as llm
+actor "Аудитор / оператор\n(журнал, Grafana)" as auditor
+
+user --> uc1
+uc1 --> uc3
+uc3 --> uc4
+uc1 --> uc5
+uc1 --> uc7
+uc3 --> bank
+uc4 --> bank
+uc5 --> bank
+uc1 --> llm
+agent --> auditor
+
+note bottom of uc4
+  Деньги уходят только после
+  кнопки и OTP в окне подтверждения.
+  У модели нет инструмента «подписать».
+end note
+@enduml

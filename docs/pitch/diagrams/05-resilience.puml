@@ -1,0 +1,48 @@
+@startuml 05-resilience
+!include _style.iuml
+!pragma layout smetana
+title Отказоустойчивость: каждый сбой превращается в понятный ответ, а не в молчание
+
+left to right direction
+
+rectangle "Таймауты вложены по цепочке" as timeouts {
+  rectangle "nginx\n90 с" as t1
+  rectangle "chat-facade -> агент\n75 с" as t2
+  rectangle "ход агента\n60 с, до 8 шагов" as t3
+  rectangle "запрос к банку\n3 попытки x 5 с" as t4
+  t1 -> t2
+  t2 -> t3
+  t3 -> t4
+}
+
+rectangle "Сбой -> поведение" as failures {
+  rectangle "Банк 5xx / молчит" as f1
+  rectangle "Пустой результат" as f2
+  rectangle "LLM недоступна\nили вернула мусор" as f3
+  rectangle "Векторный поиск\nнедоступен" as f4
+  rectangle "Kafka недоступна" as f5
+  rectangle "Redis потерял контекст" as f6
+  rectangle "Двойное нажатие\n«Подтвердить»" as f7
+}
+
+rectangle "Повтор с экспоненциальной паузой и ключом\nидемпотентности -> BANK_UNAVAILABLE ->\nагент говорит, что не получилось, и предлагает путь" as r1
+rectangle "suggestions[]: расширить период,\nпохожие контрагенты" as r2
+rectangle "Повтор + починка JSON ->\nчастичный ответ / понятная ошибка, ход FAILED" as r3
+rectangle "Деградация до триграмм,\nответ помечен degraded" as r4
+rectangle "Публикация аудита не роняет операцию,\nбитые события - в DLT" as r5
+rectangle "Восстановление из PostgreSQL" as r6
+rectangle "Подпись идемпотентна:\nключ = id намерения" as r7
+
+f1 --> r1
+f2 --> r2
+f3 --> r3
+f4 --> r4
+f5 --> r5
+f6 --> r6
+f7 --> r7
+
+legend bottom
+  Ошибки всех сервисов - RFC 9457 ProblemDetail со стабильным кодом и retryable;
+  тексты для пользователя на русском и английском, стектрейсы наружу не уходят.
+endlegend
+@enduml
