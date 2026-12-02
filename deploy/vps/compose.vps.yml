@@ -1,0 +1,67 @@
+# Public demo stand on a VPS: docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml up -d
+# Only caddy is reachable from outside: it terminates HTTPS with a Let's Encrypt certificate and lets
+# through only browsers that opened the link with the access key (the QR code). Every other port of
+# docker-compose.yml is unpublished: /mock/*, the services, the databases and Grafana stay inside.
+
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN:?set it in .env, see deploy/vps/README.md}
+      DEMO_ACCESS_KEY: ${DEMO_ACCESS_KEY:?set it in .env, see deploy/vps/README.md}
+    volumes:
+      - ./deploy/vps/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/vps/access-denied.html:/srv/access-denied.html:ro
+      - caddy-data:/data
+    depends_on:
+      edge:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  edge:
+    ports: !reset []
+  chat-facade:
+    ports: !reset []
+    environment:
+      MAX_ACTIVE_SESSIONS: ${MAX_ACTIVE_SESSIONS:-15}
+      SESSION_IDLE_TIMEOUT: ${SESSION_IDLE_TIMEOUT:-10m}
+  agent-processor:
+    ports: !reset []
+  payment-processor:
+    ports: !reset []
+  forecast-processor:
+    ports: !reset []
+  retrieval-processor:
+    ports: !reset []
+  bank-adapter:
+    ports: !reset []
+  audit-service:
+    ports: !reset []
+  llm-service:
+    ports: !reset []
+  bank-mock:
+    ports: !reset []
+  postgres:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  kafka:
+    ports: !reset []
+  # Grafana only for an SSH tunnel: ssh -L 3000:127.0.0.1:3000 <vps>
+  otel-lgtm:
+    ports: !override
+      - "127.0.0.1:3000:3000"
+  whisper:
+    ports: !reset []
+
+volumes:
+  caddy-data:

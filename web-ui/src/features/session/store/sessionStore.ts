@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { describeError, setSessionToken, setUnauthorizedHandler } from '@/shared/api/http'
+import { ApiError, describeError, setSessionToken, setUnauthorizedHandler } from '@/shared/api/http'
 import type { DemoClient, Session } from '@/shared/api/types'
 
-import { createSession, fetchDemoClients } from '../api/sessionApi'
+import { closeSession, createSession, fetchDemoClients } from '../api/sessionApi'
 
 const STORAGE_KEY = 'bank-agent.session'
+const CLIENT_BUSY = 'CLIENT_BUSY'
 
 function isSession(value: unknown): value is Session {
   if (typeof value !== 'object' || value === null) {
@@ -92,13 +93,20 @@ export const useSessionStore = defineStore('session', () => {
       expired.value = false
     } catch (error) {
       signInError.value = describeError(error)
+      if (error instanceof ApiError && error.code === CLIENT_BUSY) {
+        void loadClients()
+      }
     } finally {
       signingInClientId.value = null
     }
   }
 
-  function signOut(): void {
+  /** Frees the client for the next person; the session ends here even if the facade cannot be reached. */
+  async function signOut(): Promise<void> {
+    const closing = closeSession()
     setSession(null)
+    // Without the facade the client is freed anyway once the session stays idle past its timeout.
+    await closing.catch(() => undefined)
   }
 
   return {

@@ -21,3 +21,6 @@ coverage/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# QR code of the demo stand: the link holds the access key
+/qr/

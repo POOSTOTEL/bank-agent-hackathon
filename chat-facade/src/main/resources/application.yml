@@ -67,3 +67,8 @@ chat-facade:
     recent-payments-period: 90d
   # Часовой пояс банка: по нему считается «сегодня» для периода последних платежей.
   bank-zone: Europe/Minsk
+  # Демо для нескольких человек: клиента, с которым работает одна сессия, другой выбрать нельзя.
+  # Сессия без запросов дольше idle-timeout перестаёт занимать клиента.
+  occupancy:
+    idle-timeout: ${SESSION_IDLE_TIMEOUT:10m}
+    max-sessions: ${MAX_ACTIVE_SESSIONS:15}

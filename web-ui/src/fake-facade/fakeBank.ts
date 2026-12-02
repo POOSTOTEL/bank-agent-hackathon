@@ -20,6 +20,7 @@ export const DEMO_CLIENTS: DemoClient[] = [
     unp: '791006979',
     type: 'SOLE_PROPRIETOR',
     accountCount: 2,
+    busy: false,
   },
   {
     clientId: LOW_BALANCE_CLIENT_ID,
@@ -27,6 +28,7 @@ export const DEMO_CLIENTS: DemoClient[] = [
     unp: '915081561',
     type: 'SOLE_PROPRIETOR',
     accountCount: 1,
+    busy: false,
   },
   {
     clientId: 2000000024,
@@ -34,6 +36,7 @@ export const DEMO_CLIENTS: DemoClient[] = [
     unp: '922117914',
     type: null,
     accountCount: 0,
+    busy: false,
   },
 ]
 

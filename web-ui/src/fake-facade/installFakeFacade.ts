@@ -4,6 +4,7 @@ const API_PREFIX = '/api/v1'
 const TOKEN_PREFIX = 'Bearer fake-'
 const AGENT_DELAY_MS = 900
 const DEFAULT_DELAY_MS = 150
+const HTTP_NO_CONTENT = 204
 const VOICE_TRANSCRIPT = 'Какие у меня счета и сколько на них денег?'
 
 interface FakeRequest {
@@ -36,6 +37,7 @@ function routes(facade: FakeFacade): [string, RegExp, Handler][] {
   return [
     ['GET', /^\/demo\/clients$/, () => ok(facade.listClients())],
     ['POST', /^\/sessions$/, (request) => ok(facade.createSession(Number(request.body.clientId)), 201)],
+    ['DELETE', /^\/sessions\/current$/, () => ({ status: HTTP_NO_CONTENT, body: null })],
     ['GET', /^\/chats$/, (request) => ok(facade.listChats(requireClient(request)))],
     ['POST', /^\/chats$/, (request) => ok(facade.createChat(requireClient(request), null), 201)],
     [
@@ -139,7 +141,9 @@ function respond(facade: FakeFacade, request: FakeRequest): Response {
       const match = request.method === method ? pattern.exec(request.path) : null
       if (match !== null) {
         const result = handler(request, match.slice(1).map(decodeURIComponent))
-        return json(result.status, result.body)
+        return result.status === HTTP_NO_CONTENT
+          ? new Response(null, { status: HTTP_NO_CONTENT })
+          : json(result.status, result.body)
       }
     }
     throw new FakeProblem(404, 'NOT_FOUND', 'Такого метода нет.')

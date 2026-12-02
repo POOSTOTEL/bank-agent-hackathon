@@ -1,0 +1,23 @@
+# The link in the QR code is https://{$DEMO_DOMAIN}/?k=<DEMO_ACCESS_KEY>. Opening it stores the key in a
+# cookie for a day and goes to the app; without the cookie every page and API call gets a 403 page.
+
+{$DEMO_DOMAIN} {
+	@withKey query k={$DEMO_ACCESS_KEY}
+	handle @withKey {
+		header Set-Cookie "demo_access={$DEMO_ACCESS_KEY}; Path=/; Max-Age=86400; Secure; HttpOnly; SameSite=Lax"
+		redir * / 303
+	}
+
+	@admitted header Cookie *demo_access={$DEMO_ACCESS_KEY}*
+	handle @admitted {
+		reverse_proxy edge:80
+	}
+
+	handle {
+		root * /srv
+		rewrite * /access-denied.html
+		file_server {
+			status 403
+		}
+	}
+}

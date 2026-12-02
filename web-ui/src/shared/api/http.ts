@@ -62,18 +62,28 @@ export async function apiRequest<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   const response = await send(method, path, options)
-  if (!response.ok) {
-    const problem = await readProblem(response)
-    if (response.status === HTTP_UNAUTHORIZED && sessionToken !== null) {
-      unauthorizedHandler?.()
-    }
-    throw new ApiError(problem)
-  }
+  await rejectFailure(response)
   try {
     return (await response.json()) as T
   } catch {
     throw new ApiError(clientProblem(CLIENT_ERROR_CODE.unexpectedResponse, response.status, false))
   }
+}
+
+/** A request whose success has no body, such as `204 No Content`. */
+export async function apiCommand(method: 'DELETE', path: string): Promise<void> {
+  await rejectFailure(await send(method, path, {}))
+}
+
+async function rejectFailure(response: Response): Promise<void> {
+  if (response.ok) {
+    return
+  }
+  const problem = await readProblem(response)
+  if (response.status === HTTP_UNAUTHORIZED && sessionToken !== null) {
+    unauthorizedHandler?.()
+  }
+  throw new ApiError(problem)
 }
 
 async function send(method: string, path: string, options: RequestOptions): Promise<Response> {

@@ -23,6 +23,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -65,6 +66,9 @@ public abstract class FacadeIntegrationTest {
     @Autowired
     protected MutableClock clock;
 
+    @Autowired
+    protected JdbcClient jdbc;
+
     @DynamicPropertySource
     static void environment(DynamicPropertyRegistry registry) {
         TestEnvironment.register(registry);
@@ -75,6 +79,7 @@ public abstract class FacadeIntegrationTest {
         TestEnvironment.resetStandIns();
         audit.clear();
         clock.reset();
+        jdbc.sql("delete from client_occupancy").update();
         BANK_ADAPTER.stubFor(WireMock.get(urlEqualTo("/internal/v1/clients/" + Fixtures.CLIENT_ID))
                 .willReturn(okJson(json.writeValueAsString(Fixtures.profile(Fixtures.CLIENT_ID, "ИП Васин")))));
         BANK_ADAPTER.stubFor(WireMock.get(urlEqualTo("/internal/v1/clients/" + Fixtures.OTHER_CLIENT_ID))

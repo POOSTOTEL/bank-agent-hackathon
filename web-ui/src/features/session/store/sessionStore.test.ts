@@ -1,10 +1,10 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { apiRequest, setSessionToken, setUnauthorizedHandler } from '@/shared/api/http'
 import type { Session } from '@/shared/api/types'
 import { ru } from '@/shared/i18n/ru'
-import { FakeServer, gatewayPage, ok, problem } from '@/test/fakeServer'
+import { FakeServer, gatewayPage, noContent, ok, problem } from '@/test/fakeServer'
 
 import { useSessionStore } from './sessionStore'
 
@@ -83,5 +83,44 @@ describe('sessionStore', () => {
     expect(store.isAuthenticated).toBe(false)
     expect(store.expired).toBe(true)
     expect(window.sessionStorage.getItem(STORAGE_KEY)).toBeNull()
+  })
+
+  it('freesClientOnSignOutWithTheSessionToken', async () => {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session()))
+    server.on('DELETE', /^\/sessions\/current$/, noContent())
+    const store = useSessionStore()
+    store.restore()
+
+    await store.signOut()
+
+    const sent = server.sent('DELETE', /^\/sessions\/current$/)
+    expect(sent).toHaveLength(1)
+    expect(sent[0]?.headers.get('Authorization')).toBe('Bearer token-20')
+    expect(store.isAuthenticated).toBe(false)
+    expect(window.sessionStorage.getItem(STORAGE_KEY)).toBeNull()
+  })
+
+  it('signsOutEvenWhenFacadeIsUnreachable', async () => {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session()))
+    server.on('DELETE', /^\/sessions\/current$/, gatewayPage(502))
+    const store = useSessionStore()
+    store.restore()
+
+    await store.signOut()
+
+    expect(store.isAuthenticated).toBe(false)
+  })
+
+  it('reloadsClientsWhenChosenClientIsBusy', async () => {
+    const busyText = 'С этим клиентом сейчас работает другой участник. Выберите другого клиента из списка.'
+    server.on('POST', /^\/sessions$/, problem(409, 'CLIENT_BUSY', busyText))
+    server.on('GET', /^\/demo\/clients$/, ok({ items: [] }))
+    const store = useSessionStore()
+
+    await store.signIn(2000000020)
+    await vi.waitFor(() => expect(server.sent('GET', /^\/demo\/clients$/)).toHaveLength(1))
+
+    expect(store.signInError).toBe(busyText)
+    expect(store.isAuthenticated).toBe(false)
   })
 })

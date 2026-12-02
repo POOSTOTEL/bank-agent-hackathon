@@ -4,6 +4,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -17,17 +18,20 @@ import java.util.List;
 
 import by.bankagent.facade.support.FacadeIntegrationTest;
 import by.bankagent.facade.support.Fixtures;
+import by.bankagent.facade.support.TestEnvironment;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
 
 class SessionApiTest extends FacadeIntegrationTest {
 
     private static final String REQUEST_ID = "5f0c1d2e-8a4b-4c6d-9e7f-0a1b2c3d4e5f";
+    private static final Duration IDLE_TIMEOUT = Duration.ofMinutes(10);
 
     @Test
     void listsConfiguredDemoClientsThatTheBankKnows() throws Exception {
@@ -192,5 +196,116 @@ class SessionApiTest extends FacadeIntegrationTest {
         BANK_ADAPTER.verify(getRequestedFor(urlEqualTo("/internal/v1/clients/" + Fixtures.CLIENT_ID + "/balances"))
                 .withHeader("X-Client-Id", equalTo(Long.toString(Fixtures.CLIENT_ID)))
                 .withoutHeader("X-Chat-Id"));
+    }
+
+    @Test
+    void marksClientOfAnActiveSessionAsBusy() throws Exception {
+        signIn(Fixtures.CLIENT_ID);
+
+        JsonNode clients = body(mvc.perform(get("/api/v1/demo/clients")).andExpect(status().isOk()).andReturn());
+
+        assertConformsTo("DemoClientList", clients);
+        assertThat(clients.get("items").get(0).get("busy").asBoolean()).isTrue();
+        assertThat(clients.get("items").get(1).get("busy").asBoolean()).isFalse();
+    }
+
+    @Test
+    void refusesSignInAsClientAnotherSessionWorksWith() throws Exception {
+        signIn(Fixtures.CLIENT_ID);
+        clock.advance(IDLE_TIMEOUT.minusSeconds(1));
+
+        JsonNode problem = body(openSession(Fixtures.CLIENT_ID).andExpect(status().isConflict()).andReturn());
+
+        assertConformsTo("Problem", problem);
+        assertThat(problem.get("code").asString()).isEqualTo("CLIENT_BUSY");
+        assertThat(problem.get("detail").asString())
+                .isEqualTo("С этим клиентом сейчас работает другой участник. Выберите другого клиента из списка.");
+        assertThat(problem.get("retryable").asBoolean()).isFalse();
+    }
+
+    @Test
+    void everyRequestOfTheSessionKeepsItsClientBusy() throws Exception {
+        String authorization = signIn(Fixtures.CLIENT_ID);
+        clock.advance(IDLE_TIMEOUT.minusSeconds(1));
+        mvc.perform(get("/api/v1/chats").header(HttpHeaders.AUTHORIZATION, authorization)).andExpect(status().isOk());
+        clock.advance(IDLE_TIMEOUT.minusSeconds(1));
+
+        openSession(Fixtures.CLIENT_ID).andExpect(status().isConflict());
+    }
+
+    @Test
+    void givesClientOfIdleSessionToNextSignInAndEndsTheIdleSession() throws Exception {
+        String idle = signIn(Fixtures.CLIENT_ID);
+        clock.advance(IDLE_TIMEOUT);
+
+        String next = signIn(Fixtures.CLIENT_ID);
+
+        mvc.perform(get("/api/v1/chats").header(HttpHeaders.AUTHORIZATION, idle))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+        mvc.perform(get("/api/v1/chats").header(HttpHeaders.AUTHORIZATION, next)).andExpect(status().isOk());
+    }
+
+    @Test
+    void idleSessionContinuesWhileNobodyTookItsClient() throws Exception {
+        String authorization = signIn(Fixtures.CLIENT_ID);
+        clock.advance(IDLE_TIMEOUT.plusMinutes(5));
+
+        mvc.perform(get("/api/v1/chats").header(HttpHeaders.AUTHORIZATION, authorization)).andExpect(status().isOk());
+
+        openSession(Fixtures.CLIENT_ID).andExpect(status().isConflict());
+    }
+
+    @Test
+    void refusesSignInBeyondTheLimitOfActiveSessions() throws Exception {
+        BANK_ADAPTER.stubFor(WireMock.get(urlEqualTo("/internal/v1/clients/" + Fixtures.UNKNOWN_TO_BANK_CLIENT_ID))
+                .willReturn(WireMock.okJson(json.writeValueAsString(
+                        Fixtures.profile(Fixtures.UNKNOWN_TO_BANK_CLIENT_ID, "ИП Третий")))));
+        signIn(Fixtures.CLIENT_ID);
+        signIn(Fixtures.OTHER_CLIENT_ID);
+
+        JsonNode problem = body(openSession(Fixtures.UNKNOWN_TO_BANK_CLIENT_ID)
+                .andExpect(status().isServiceUnavailable()).andReturn());
+
+        assertConformsTo("Problem", problem);
+        assertThat(problem.get("code").asString()).isEqualTo("SESSION_LIMIT_REACHED");
+        assertThat(problem.get("detail").asString()).isEqualTo("Со стендом сейчас работают "
+                + TestEnvironment.MAX_SESSIONS + " человек - это предел демо. Попробуйте войти через пару минут.");
+        assertThat(problem.get("retryable").asBoolean()).isTrue();
+    }
+
+    @Test
+    void idleSessionsDoNotCountTowardsTheLimit() throws Exception {
+        BANK_ADAPTER.stubFor(WireMock.get(urlEqualTo("/internal/v1/clients/" + Fixtures.UNKNOWN_TO_BANK_CLIENT_ID))
+                .willReturn(WireMock.okJson(json.writeValueAsString(
+                        Fixtures.profile(Fixtures.UNKNOWN_TO_BANK_CLIENT_ID, "ИП Третий")))));
+        signIn(Fixtures.CLIENT_ID);
+        clock.advance(IDLE_TIMEOUT);
+        signIn(Fixtures.OTHER_CLIENT_ID);
+
+        openSession(Fixtures.UNKNOWN_TO_BANK_CLIENT_ID).andExpect(status().isCreated());
+    }
+
+    @Test
+    void signOutFreesTheClientAndEndsTheSession() throws Exception {
+        String authorization = signIn(Fixtures.CLIENT_ID);
+
+        mvc.perform(delete("/api/v1/sessions/current").header(HttpHeaders.AUTHORIZATION, authorization))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/v1/chats").header(HttpHeaders.AUTHORIZATION, authorization))
+                .andExpect(status().isUnauthorized());
+        openSession(Fixtures.CLIENT_ID).andExpect(status().isCreated());
+    }
+
+    @Test
+    void refusesSignOutWithoutToken() throws Exception {
+        mvc.perform(delete("/api/v1/sessions/current")).andExpect(status().isUnauthorized());
+    }
+
+    private ResultActions openSession(long clientId) throws Exception {
+        return mvc.perform(post("/api/v1/sessions")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"clientId\": " + clientId + "}"));
     }
 }
