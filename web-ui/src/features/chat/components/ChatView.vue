@@ -3,6 +3,8 @@ import { onMounted, ref, watch } from 'vue'
 
 import AccountsSheet from '@/features/overview/components/AccountsSheet.vue'
 import OtpDialog from '@/features/payment/components/OtpDialog.vue'
+import PaymentDraftBar from '@/features/payment/components/PaymentDraftBar.vue'
+import PaymentDraftSheet from '@/features/payment/components/PaymentDraftSheet.vue'
 import { exitModule } from '@/features/embed/embedMode'
 import { useSessionStore } from '@/features/session/store/sessionStore'
 import { ru } from '@/shared/i18n/ru'
@@ -52,6 +54,7 @@ function closeModule(): void {
     <section class="chat-page__main" :aria-label="ru.chat.title">
       <MessageFeed />
       <div class="chat-page__composer">
+        <PaymentDraftBar />
         <ChatComposer />
       </div>
     </section>
@@ -65,6 +68,7 @@ function closeModule(): void {
     </BottomSheet>
     <AccountsSheet :open="openSheet === 'accounts'" @close="openSheet = null" />
 
+    <PaymentDraftSheet />
     <OtpDialog />
 
     <p class="visually-hidden" aria-live="polite" data-test="announcer">{{ chat.announcement }}</p>

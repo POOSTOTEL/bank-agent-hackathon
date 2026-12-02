@@ -5,15 +5,19 @@ import { ru } from '@/shared/i18n/ru'
 
 import IconClose from './icons/IconClose.vue'
 import { useFocusTrap } from './useFocusTrap'
+import { verticalSwipe } from './verticalSwipe'
 
 /**
  * A sheet that slides up from the bottom of the module, with a handle on top. Escape, the close
- * button and a tap on the backdrop close it, except a `persistent` sheet, which only its own
- * controls close (for example while a payment code is being checked).
+ * button, a swipe down on the handle and a tap on the backdrop close it, except a `persistent`
+ * sheet, which only its own controls close (for example while a payment code is being checked).
+ * A `tall` sheet takes nearly the whole visible height; the `footer` slot stays pinned under the
+ * scrolled body.
  */
-const props = withDefaults(defineProps<{ open: boolean; title: string; persistent?: boolean }>(), {
-  persistent: false,
-})
+const props = withDefaults(
+  defineProps<{ open: boolean; title: string; persistent?: boolean; tall?: boolean }>(),
+  { persistent: false, tall: false },
+)
 const emit = defineEmits<{ close: [] }>()
 
 const sheet = ref<HTMLElement | null>(null)
@@ -24,6 +28,12 @@ function requestClose(): void {
     emit('close')
   }
 }
+
+const grip = verticalSwipe((direction) => {
+  if (direction === 'down') {
+    requestClose()
+  }
+})
 
 useFocusTrap(
   sheet,
@@ -44,29 +54,40 @@ useFocusTrap(
         <section
           ref="sheet"
           class="sheet"
+          :class="{ 'sheet--tall': tall }"
           role="dialog"
           aria-modal="true"
           :aria-labelledby="titleId"
           tabindex="-1"
           data-test="sheet"
         >
-          <span class="sheet__handle" aria-hidden="true" data-test="sheet-handle" />
-          <header class="sheet__header">
-            <h2 :id="titleId" class="sheet__title">{{ title }}</h2>
-            <button
-              type="button"
-              class="sheet__close"
-              :aria-label="ru.common.close"
-              :disabled="persistent"
-              data-test="sheet-close"
-              @click="emit('close')"
-            >
-              <IconClose />
-            </button>
-          </header>
-          <div class="sheet__body">
+          <div
+            class="sheet__grip"
+            data-test="sheet-grip"
+            @touchstart.passive="grip.onTouchstart"
+            @touchend="grip.onTouchend"
+          >
+            <span class="sheet__handle" aria-hidden="true" data-test="sheet-handle" />
+            <header class="sheet__header">
+              <h2 :id="titleId" class="sheet__title">{{ title }}</h2>
+              <button
+                type="button"
+                class="sheet__close"
+                :aria-label="ru.common.close"
+                :disabled="persistent"
+                data-test="sheet-close"
+                @click="emit('close')"
+              >
+                <IconClose />
+              </button>
+            </header>
+          </div>
+          <div class="sheet__body" data-test="sheet-body">
             <slot />
           </div>
+          <footer v-if="$slots.footer" class="sheet__footer" data-test="sheet-footer">
+            <slot name="footer" />
+          </footer>
         </section>
       </div>
     </Transition>
@@ -98,8 +119,19 @@ useFocusTrap(
   padding-bottom: var(--safe-area-bottom);
 }
 
+.sheet--tall {
+  height: var(--size-sheet-max-height);
+}
+
 .sheet:focus {
   outline: none;
+}
+
+.sheet__grip {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  touch-action: none;
 }
 
 .sheet__handle {
@@ -154,6 +186,13 @@ useFocusTrap(
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-3) var(--space-5) var(--space-5);
+}
+
+.sheet__footer {
+  flex: none;
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .sheet-enter-active,

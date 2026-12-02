@@ -89,4 +89,44 @@ describe('BottomSheet', () => {
     expect(sheet.emitted('close')).toBeUndefined()
     expect(element('[data-test="sheet"]').contains(document.activeElement)).toBe(true)
   })
+
+  it('footerStaysOutsideTheScrolledBodyAndTallSheetIsMarked', async () => {
+    wrapper = mount(BottomSheet, {
+      attachTo: document.body,
+      props: { title: 'Черновик', open: true, tall: true },
+      slots: {
+        default: () => [h('p', 'Реквизиты')],
+        footer: () => [h('button', { 'data-test': 'footer-action' }, 'Подтвердить')],
+      },
+    })
+    await flushPromises()
+
+    const footer = element('[data-test="sheet-footer"]')
+    expect(footer.contains(element('[data-test="footer-action"]'))).toBe(true)
+    expect(element('[data-test="sheet-body"]').contains(footer)).toBe(false)
+    expect(element('[data-test="sheet"]').classList.contains('sheet--tall')).toBe(true)
+  })
+
+  it('swipeDownOnTheHandleAreaClosesTheSheet', async () => {
+    const sheet = await mountSheet({ open: true })
+    const grip = element('[data-test="sheet-grip"]')
+
+    swipe(grip, 200, 230)
+    expect(sheet.emitted('close')).toBeUndefined()
+
+    swipe(grip, 200, 320)
+    expect(sheet.emitted('close')).toHaveLength(1)
+  })
 })
+
+function swipe(target: HTMLElement, fromY: number, toY: number): void {
+  target.dispatchEvent(touch('touchstart', fromY))
+  target.dispatchEvent(touch('touchend', toY))
+}
+
+function touch(type: string, clientY: number): Event {
+  const event = new Event(type, { bubbles: true, cancelable: true })
+  const point = { clientX: 0, clientY }
+  Object.assign(event, { touches: type === 'touchend' ? [] : [point], changedTouches: [point] })
+  return event
+}

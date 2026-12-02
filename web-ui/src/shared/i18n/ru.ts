@@ -177,6 +177,14 @@ export const ru = {
     cancel: 'Отменить',
     documentStatusLabel: 'Статус документа в банке:',
     bankReference: 'референс',
+    draft: {
+      title: 'Черновик платежа',
+      open: 'Открыть',
+      openLabel: 'Открыть черновик платежа',
+      cancel: 'Отменить платёж',
+      recipientRequisites: 'Реквизиты получателя',
+      deadline: 'Подтвердить до',
+    },
     field: {
       AMOUNT: 'Сумма',
       PURPOSE: 'Назначение',
