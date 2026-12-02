@@ -1,0 +1,31 @@
+@startuml 03b-components-simple
+!include _style.iuml
+!pragma layout smetana
+skinparam defaultFontSize 26
+skinparam ComponentFontSize 26
+skinparam DatabaseFontSize 24
+skinparam QueueFontSize 24
+
+actor "ИП" as user
+actor "Сопровождение" as ops
+component "Клиентский чат\nмодуль в приложении банка" as chat
+component "Интерфейс сопровождения\nмониторинг и аудит" as admin
+component "Микросервисы на Java\nцикл агента, платежи,\nпрогноз, поиск" as java
+component "AI-модуль на Python\nпромпты и модели" as ai
+component "Адаптер банка" as adapter
+cloud "LLM\nDeepSeek | Qwen 3" as llm
+cloud "API банка" as bank
+database "PostgreSQL\nRedis" as db
+queue "Kafka\nаудит" as kafka
+
+user --> chat
+ops --> admin
+chat --> java
+admin --> java
+java --> ai
+ai --> llm
+java --> adapter
+adapter --> bank
+java ..> db
+java ..> kafka
+@enduml
