@@ -11,11 +11,12 @@ from seedgen import documents as doc
 from seedgen import iban, regularity, schedule
 from seedgen.dataset import Dataset
 
-ACTIVE_CLIENTS = 6
+ACTIVE_CLIENTS = 26
 MIN_REGULAR_RECIPIENTS = 3
 MIN_TEMPLATES = 2
 MAX_TEMPLATES = 3
-COUNTERPARTIES_WITH_TWO_ACCOUNTS = 2
+COUNTERPARTIES_WITH_TWO_ACCOUNTS = 3
+MIN_BANKS_IN_DIRECTORY = 3
 ACCOUNTS_OF_SUCH_COUNTERPARTY = 2
 HISTORY_ONLY_RECIPIENTS = 1
 # A client with monthly payments has one both in the first and in the last month of the history.
@@ -56,23 +57,31 @@ def consistency_checks(dataset: Dataset, history_only_unps: frozenset[str]) -> l
               _recipients_differing_from_directory(dataset)),
         Check("Счёт списания и УНП плательщика принадлежат клиенту", _foreign_payer_requisites(dataset)),
         Check("Все IBAN проходят маску и контрольную сумму", _invalid_ibans(dataset)),
+        Check("Код банка в счёте получателя совпадает с БИК его банка", _accounts_outside_their_bank(dataset)),
+        Check("Клиент банка в справочнике указан со своими названием и счетами",
+              _clients_listed_with_other_requisites(dataset)),
         Check("Обязательные поля профилей заполнены", _incomplete_profiles(dataset)),
     ]
 
 
-def coverage_checks(dataset: Dataset, today: date, organizers: Dataset) -> list[Check]:
-    """What the synthetic data set must contain; history must end on the given day."""
+def coverage_checks(dataset: Dataset, today: date, organizers: Dataset,
+                    added_client_ids: frozenset[int]) -> list[Check]:
+    """What the synthetic data set must contain; history must end on the given day.
+
+    Clients with the given identifiers are added to the organizers' ones.
+    """
     return [
         Check("Клиенты, названия и УНП контрагентов организаторов сохранены",
-              _lost_organizers_identities(dataset, organizers)),
+              _lost_organizers_identities(dataset, organizers, added_client_ids)),
         Check("Документы оформлены по правилам банка", _malformed_documents(dataset)),
         Check(f"История шести месяцев есть у {ACTIVE_CLIENTS} клиентов", _history_gaps(dataset, today)),
         Check("Есть документы во всех четырёх статусах", _missing_statuses(dataset)),
         Check("У активных клиентов есть регулярные и разовые платежи", _payment_pattern_gaps(dataset)),
         Check(f"У активных клиентов {MIN_TEMPLATES}-{MAX_TEMPLATES} избранных шаблона", _template_gaps(dataset)),
-        Check("У двух контрагентов по два счёта под разными идентификаторами", _two_account_gaps(dataset)),
+        Check("У трёх контрагентов по два счёта под разными идентификаторами", _two_account_gaps(dataset)),
         Check("Один контрагент известен только из истории платежей", _history_only_gaps(dataset)),
         Check("Есть клиенты для граничных сценариев", _edge_client_gaps(dataset)),
+        Check("Счета в нескольких банках, клиент банка - контрагент других клиентов", _single_bank_gaps(dataset)),
     ]
 
 
@@ -136,16 +145,19 @@ def _balances_outside_profiles(dataset: Dataset) -> list[str]:
 
 
 def _shared_accounts(dataset: Dataset) -> list[str]:
-    owners: dict[str, set[str]] = defaultdict(set)
+    """A client of the bank may be a counterparty of other clients: the same tax number is the same owner."""
+    unps = {client["id"]: client["unp"] for client in dataset.clients}
+    owners: dict[str, dict[str, str | None]] = defaultdict(dict)
     for client in dataset.clients:
         for account in client["accounts"]:
-            owners[account].add(f"клиент {client['id']}")
+            owners[account][f"клиент {client['id']}"] = client["unp"]
     for row in dataset.balances:
-        owners[row["accountNumber"]].add(f"клиент {row['clientId']}")
+        owners[row["accountNumber"]][f"клиент {row['clientId']}"] = unps.get(row["clientId"])
     for record in dataset.counterparties:
-        owners[record["account"]].add(f"контрагент УНП {record['unp']}")
+        owners[record["account"]][f"контрагент УНП {record['unp']}"] = record["unp"]
     issues = [f"счёт {account} числится сразу у нескольких владельцев: {', '.join(sorted(holders))}"
-              for account, holders in owners.items() if len(holders) > 1]
+              for account, holders in owners.items()
+              if len(set(holders.values())) > 1 or sum(label.startswith("клиент") for label in holders) > 1]
     rows_per_account = Counter(row["accountNumber"] for row in dataset.balances)
     issues += [f"счёт {account} встречается в таблице балансов {times} раза"
                for account, times in rows_per_account.items() if times > 1]
@@ -255,6 +267,40 @@ def _invalid_ibans(dataset: Dataset) -> list[str]:
     return issues
 
 
+def _accounts_outside_their_bank(dataset: Dataset) -> list[str]:
+    issues = [f"запись {record['counterparty_id']}: счёт {record['account']} не из банка с БИК {record['bic']}"
+              for record in dataset.counterparties
+              if record.get("bic") and not _is_account_of_bank(record["account"], record["bic"])]
+    found: dict[str, list[int]] = defaultdict(list)
+    for _, document in _documents(dataset):
+        values = requisites(document)
+        account, bic = values.get(doc.RECIPIENT_ACCOUNT), values.get(doc.RECIPIENT_BANK_BIC)
+        if account and bic and not _is_account_of_bank(account, bic):
+            found[f"счёт получателя {account} не из банка с БИК {bic}"].append(document["id"])
+    return issues + _grouped(found)
+
+
+def _is_account_of_bank(account: str, bic: str) -> bool:
+    """The bank code of a Belarusian account repeats the first four letters of the BIC."""
+    return account[4:8] == bic[:4]
+
+
+def _clients_listed_with_other_requisites(dataset: Dataset) -> list[str]:
+    clients_by_unp = {client["unp"]: client for client in dataset.clients}
+    issues = []
+    for record in dataset.counterparties:
+        client = clients_by_unp.get(record["unp"])
+        if client is None:
+            continue
+        if record["name"] != client["name"]:
+            issues.append(f"запись {record['counterparty_id']}: название '{record['name']}' не совпадает "
+                          f"с профилем клиента {client['id']} ('{client['name']}')")
+        if record["account"] not in client["accounts"]:
+            issues.append(f"запись {record['counterparty_id']}: счёт {record['account']} "
+                          f"не числится у клиента {client['id']}")
+    return issues
+
+
 def _incomplete_profiles(dataset: Dataset) -> list[str]:
     issues = []
     for client in dataset.clients:
@@ -267,7 +313,7 @@ def _incomplete_profiles(dataset: Dataset) -> list[str]:
     return issues
 
 
-def _lost_organizers_identities(dataset: Dataset, organizers: Dataset) -> list[str]:
+def _lost_organizers_identities(dataset: Dataset, organizers: Dataset, added_client_ids: frozenset[int]) -> list[str]:
     profiles = _profiles(dataset)
     issues = []
     for original in organizers.clients:
@@ -276,8 +322,9 @@ def _lost_organizers_identities(dataset: Dataset, organizers: Dataset) -> list[s
             issues.append(f"клиента {original['id']} нет в наборе")
         elif (client["name"], client["unp"]) != (original["name"], original["unp"]):
             issues.append(f"у клиента {original['id']} изменены название или УНП")
-    issues += [f"в наборе появился клиент {client_id}, которого нет у организаторов"
-               for client_id in sorted(profiles.keys() - {original["id"] for original in organizers.clients})]
+    issues += [f"в наборе появился клиент {client_id}, которого нет у организаторов и среди добавленных"
+               for client_id in sorted(profiles.keys() - {original["id"] for original in organizers.clients}
+                                       - added_client_ids)]
     kept = {(record["name"], record["unp"]) for record in dataset.counterparties}
     kept |= _document_recipients(dataset)
     wanted = {(record["name"], record["unp"]) for record in organizers.counterparties}
@@ -460,6 +507,20 @@ def _edge_client_gaps(dataset: Dataset) -> list[str]:
             not _directory_of(dataset, client["id"]) for client in with_accounts),
     }
     return [f"не найден {scenario}" for scenario, present in found.items() if not present]
+
+
+def _single_bank_gaps(dataset: Dataset) -> list[str]:
+    issues = []
+    banks = {record["bic"] for record in dataset.counterparties}
+    if len(banks) < MIN_BANKS_IN_DIRECTORY:
+        issues.append(f"контрагенты обслуживаются в {len(banks)} банках, нужно не меньше {MIN_BANKS_IN_DIRECTORY}")
+    if not any(len({account[4:8] for account in client["accounts"]}) > 1 for client in dataset.clients):
+        issues.append("нет клиента со счетами в двух банках")
+    client_unps = {client["unp"] for client in dataset.clients}
+    listed_clients = {record["counterparty_id"] for record in dataset.counterparties if record["unp"] in client_unps}
+    if not any(link["counterpartyId"] in listed_clients for link in dataset.client_counterparties):
+        issues.append("ни один клиент банка не указан в справочнике другого клиента")
+    return issues
 
 
 def _total_balance(dataset: Dataset, client_id: int) -> Decimal:

@@ -1,0 +1,4515 @@
+[
+  {
+    "id": 20095209,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Арендная плата за июнь 2026 г. по договору аренды № 41 от 24.03.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "05.06.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026001"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЧУП Арендная компания Сож"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "491023567"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY44ALBE30124910235670001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "3200.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "05.06.2026 13:12:03"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "05.06.2026 13:13:37"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095209"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095227,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Перечисление заработной платы за май 2026 г. по договору зарплатного проекта № 17 от 17.04.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "08.06.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026002"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЗАО Банк Альфа и Бета, зарплатный проект"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "807000112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY13ALBE30128070001120001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "7303.80"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "08.06.2026 11:19:53"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "08.06.2026 11:23:07"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095227"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095261,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата услуг связи за май 2026 г. по договору № 5521 от 03.05.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "13.06.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026003"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Связь Онлайн"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "192456781"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY97ALBE30121924567810001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "115.32"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "13.06.2026 17:49:09"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "13.06.2026 17:51:51"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095261"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095270,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Обязательные страховые взносы в ФСЗН за май 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "15.06.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026004"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Управление ФСЗН Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000302"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY54GAOM30121910003020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2361.75"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "15.06.2026 10:26:47"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "15.06.2026 10:29:42"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095270"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095302,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'ДВИНА-БАНК' Г.ВИТЕБСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по счету № 273 от 14.06.2026 за текстильные вспомогательные вещества"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "20.06.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026005"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ХимКолор"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "391445563"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY61DVIN30123914455630001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "DVINBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2451.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "20.06.2026 15:28:57"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "20.06.2026 15:30:43"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095302"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095313,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Налог на добавленную стоимость за май 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "21.06.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026006"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Налоговая инспекция Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000202"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY17ALBE30121910002020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "4050.80"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "21.06.2026 17:56:50"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "21.06.2026 17:59:25"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095313"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095318,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'ДВИНА-БАНК' Г.ВИТЕБСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по акту № 62 от 17.06.2026 за текстильные вспомогательные вещества"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "22.06.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026007"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ХимКолор"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "391445563"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY61DVIN30123914455630001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "DVINBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "4731.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "22.06.2026 10:56:49"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "22.06.2026 10:58:45"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095318"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095336,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по акту № 294 от 17.06.2026 за пряжу льняную"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "23.06.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026008"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Пряжа Полесья"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "291334452"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY34GAOM30122913344520001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "10788.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "23.06.2026 17:27:23"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "23.06.2026 17:30:35"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095336"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095375,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Арендная плата за июль 2026 г. по договору аренды № 41 от 24.03.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "05.07.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026009"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЧУП Арендная компания Сож"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "491023567"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY44ALBE30124910235670001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "3200.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "05.07.2026 13:20:54"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "05.07.2026 13:22:49"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095375"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095393,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Перечисление заработной платы за июнь 2026 г. по договору зарплатного проекта № 17 от 17.04.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "08.07.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026010"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЗАО Банк Альфа и Бета, зарплатный проект"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "807000112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY13ALBE30128070001120001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "7348.20"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "08.07.2026 14:37:02"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "08.07.2026 14:40:07"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095393"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095411,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата услуг связи за июнь 2026 г. по договору № 5521 от 03.05.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "11.07.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026011"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Связь Онлайн"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "192456781"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY97ALBE30121924567810001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "120.89"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "11.07.2026 15:43:04"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "11.07.2026 15:45:22"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095411"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095427,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по счету № 99 от 12.07.2026 за перевозку груза"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "13.07.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026012"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ТрансЛогистик Запад"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "591667785"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY57ALBE30125916677850001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "1498.50"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "13.07.2026 17:07:22"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "13.07.2026 17:09:53"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095427"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095442,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Обязательные страховые взносы в ФСЗН за июнь 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "16.07.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026013"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Управление ФСЗН Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000302"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY54GAOM30121910003020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2331.20"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "16.07.2026 09:42:24"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "16.07.2026 09:44:50"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095442"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095464,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Налог на добавленную стоимость за июнь 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "21.07.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026014"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Налоговая инспекция Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000202"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY17ALBE30121910002020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "3981.10"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "21.07.2026 10:07:45"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "21.07.2026 10:10:38"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095464"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095502,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'СБЕР БАНК' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по акту № 99 от 28.07.2026 за запасные части к швейным машинам"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "29.07.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026015"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ШвейТехника"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "192556674"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY15BPSB30121925566740001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "BPSBBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "16544.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "29.07.2026 12:49:36"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "29.07.2026 12:51:09"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095502"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095535,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Арендная плата за август 2026 г. по договору аренды № 41 от 24.03.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "04.08.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026016"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЧУП Арендная компания Сож"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "491023567"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY44ALBE30124910235670001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "3200.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "04.08.2026 13:55:55"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "04.08.2026 13:57:57"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095535"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095560,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Перечисление заработной платы за июль 2026 г. по договору зарплатного проекта № 17 от 17.04.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "08.08.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026017"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЗАО Банк Альфа и Бета, зарплатный проект"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "807000112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY13ALBE30128070001120001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "7429.60"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "08.08.2026 16:54:17"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "08.08.2026 16:57:14"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095560"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095564,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по акту № 272 от 07.08.2026 за перевозку груза"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "09.08.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026018"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ТрансЛогистик Запад"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "591667785"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY57ALBE30125916677850001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "1255.50"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "09.08.2026 15:08:16"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "09.08.2026 15:11:10"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095564"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095583,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата услуг связи за июль 2026 г. по договору № 5521 от 03.05.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "11.08.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026019"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Связь Онлайн"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "192456781"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY97ALBE30121924567810001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "123.14"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "11.08.2026 14:08:29"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "11.08.2026 14:11:17"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095583"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095608,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Обязательные страховые взносы в ФСЗН за июль 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "15.08.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026020"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Управление ФСЗН Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000302"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY54GAOM30121910003020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2364.10"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "15.08.2026 15:12:28"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "15.08.2026 15:14:37"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095608"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095642,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Налог на добавленную стоимость за июль 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "21.08.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026021"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Налоговая инспекция Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000202"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY17ALBE30121910002020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "4157.40"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "21.08.2026 14:26:46"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "21.08.2026 14:28:47"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095642"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095678,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по счету № 240 от 28.08.2026 за пряжу хлопковую"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "31.08.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026022"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Пряжа Полесья"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "291334452"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY34GAOM30122913344520001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "10664.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "31.08.2026 10:07:51"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "31.08.2026 10:10:15"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095678"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095683,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по договору № 74 от 20.04.2026 за экспедирование"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "02.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026023"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ТрансЛогистик Запад"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "591667785"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY57ALBE30125916677850001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "1917.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "02.09.2026 10:04:14"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "02.09.2026 10:06:05"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095683"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095691,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Арендная плата за сентябрь 2026 г. по договору аренды № 41 от 24.03.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "03.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026024"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЧУП Арендная компания Сож"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "491023567"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY44ALBE30124910235670001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "3200.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "03.09.2026 15:08:30"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "03.09.2026 15:11:11"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095691"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095702,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по счету № 396 от 02.09.2026 за пряжу хлопковую"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "05.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026025"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Пряжа Полесья"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "291334452"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY34GAOM30122913344520001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "9548.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "05.09.2026 10:31:00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "05.09.2026 10:33:42"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095702"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095713,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по счету № 260 от 06.09.2026 за перевозку груза"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "07.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ТрансЛогистик Запад"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "591667785"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY57ALBE30125916677850001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "1809.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "07.09.2026 09:46:51"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "07.09.2026 09:50:00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095713"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095720,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Перечисление заработной платы за август 2026 г. по договору зарплатного проекта № 17 от 17.04.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "08.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026027"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЗАО Банк Альфа и Бета, зарплатный проект"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "807000112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY13ALBE30128070001120001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "7437.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "08.09.2026 09:55:57"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "08.09.2026 09:58:45"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095720"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095752,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата услуг связи за август 2026 г. по договору № 5521 от 03.05.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "11.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026028"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Связь Онлайн"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "192456781"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY97ALBE30121924567810001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "115.20"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "11.09.2026 17:37:24"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "11.09.2026 17:40:12"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095752"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095754,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по договору № 74 от 20.04.2026 за экспедирование"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "12.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026029"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ТрансЛогистик Запад"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "591667785"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY57ALBE30125916677850001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "877.50"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "12.09.2026 11:00:18"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "12.09.2026 11:01:55"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095754"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095768,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Обязательные страховые взносы в ФСЗН за август 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "14.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026030"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Управление ФСЗН Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000302"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY54GAOM30121910003020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2319.45"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "14.09.2026 15:36:55"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "14.09.2026 15:38:30"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095768"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095811,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Налог на добавленную стоимость за август 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "21.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026031"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Налоговая инспекция Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000202"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY17ALBE30121910002020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "3997.50"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "21.09.2026 14:30:31"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "21.09.2026 14:32:20"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095811"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095835,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по акту № 261 от 27.09.2026 за пряжу льняную"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "30.09.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026032"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Пряжа Полесья"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "291334452"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY34GAOM30122913344520001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "8370.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "30.09.2026 11:56:02"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "30.09.2026 11:57:32"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095835"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095845,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Арендная плата за октябрь 2026 г. по договору аренды № 41 от 24.03.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "04.10.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026033"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЧУП Арендная компания Сож"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "491023567"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY44ALBE30124910235670001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "3200.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "04.10.2026 09:24:28"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "04.10.2026 09:27:34"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095845"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095878,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'СБЕР БАНК' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по счету № 286 от 07.10.2026 за швейное оборудование"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "09.10.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026034"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ШвейТехника"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "192556674"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY15BPSB30121925566740001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "BPSBBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "6016.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "09.10.2026 09:33:10"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "09.10.2026 09:34:50"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095878"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095886,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Перечисление заработной платы за сентябрь 2026 г. по договору зарплатного проекта № 17 от 17.04.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "09.10.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026035"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЗАО Банк Альфа и Бета, зарплатный проект"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "807000112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY13ALBE30128070001120001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "7370.40"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "09.10.2026 15:47:43"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "09.10.2026 15:49:29"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095886"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095900,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по акту № 107 от 05.10.2026 за пряжу хлопковую"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "11.10.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026036"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Пряжа Полесья"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "291334452"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY34GAOM30122913344520001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "5642.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "11.10.2026 14:39:54"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "11.10.2026 14:42:26"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095900"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": true
+  },
+  {
+    "id": 20095903,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата услуг связи за сентябрь 2026 г. по договору № 5521 от 03.05.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "12.10.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026037"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Связь Онлайн"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "192456781"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY97ALBE30121924567810001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "116.62"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "12.10.2026 14:23:13"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "12.10.2026 14:26:23"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095903"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095921,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Обязательные страховые взносы в ФСЗН за сентябрь 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "14.10.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026038"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Управление ФСЗН Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000302"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY54GAOM30121910003020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2382.90"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "14.10.2026 15:40:42"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "14.10.2026 15:43:53"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095921"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095936,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'ДВИНА-БАНК' Г.ВИТЕБСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по договору № 52 от 13.03.2026 за красители"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "17.10.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026039"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ХимКолор"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "391445563"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY61DVIN30123914455630001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "DVINBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2052.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "17.10.2026 11:48:18"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "17.10.2026 11:51:34"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095936"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095957,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Налог на добавленную стоимость за сентябрь 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "21.10.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026040"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Налоговая инспекция Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000202"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY17ALBE30121910002020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "4132.80"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "21.10.2026 13:38:18"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "21.10.2026 13:40:27"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095957"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20096015,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Арендная плата за ноябрь 2026 г. по договору аренды № 41 от 24.03.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "04.11.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026041"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЧУП Арендная компания Сож"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "491023567"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY44ALBE30124910235670001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "3200.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "04.11.2026 10:17:34"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "04.11.2026 10:19:55"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020096015"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": true
+  },
+  {
+    "id": 20096059,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Перечисление заработной платы за октябрь 2026 г. по договору зарплатного проекта № 17 от 17.04.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "09.11.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026042"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ЗАО Банк Альфа и Бета, зарплатный проект"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "807000112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY13ALBE30128070001120001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "7281.60"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "09.11.2026 17:42:04"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "09.11.2026 17:45:14"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020096059"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": true
+  },
+  {
+    "id": 20096069,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата услуг связи за октябрь 2026 г. по договору № 5521 от 03.05.2026"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "11.11.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026043"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Связь Онлайн"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "192456781"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY97ALBE30121924567810001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "122.19"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "11.11.2026 09:47:57"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "11.11.2026 09:49:51"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020096069"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20096088,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Обязательные страховые взносы в ФСЗН за октябрь 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "14.11.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026044"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Управление ФСЗН Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000302"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY54GAOM30121910003020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2324.15"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "14.11.2026 13:46:03"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "14.11.2026 13:48:00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020096088"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20096094,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'СБЕР БАНК' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по счету № 480 от 10.11.2026 за запасные части к швейным машинам"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "15.11.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026045"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ШвейТехника"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "192556674"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY15BPSB30121925566740001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "BPSBBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "9964.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "15.11.2026 13:17:30"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "15.11.2026 13:20:01"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020096094"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20096139,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Налог на добавленную стоимость за октябрь 2026 г."
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "21.11.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026046"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "Налоговая инспекция Ленинского района"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "191000202"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY17ALBE30121910002020001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "4182.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "21.11.2026 17:03:30"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "21.11.2026 17:05:11"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020096139"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20096169,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'ДВИНА-БАНК' Г.ВИТЕБСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по акту № 413 от 26.11.2026 за текстильные вспомогательные вещества"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "01.12.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026047"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ХимКолор"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "391445563"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY61DVIN30123914455630001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "DVINBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2422.50"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "01.12.2026 14:49:13"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "01.12.2026 14:52:31"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020096169"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20096173,
+    "attributes": [
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "02.12.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY06ALBE30121936127480010933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО ТрансЛогистик Запад"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "591667785"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY57ALBE30125916677850001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "ALBEBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17001,
+      "name": "Черновик",
+      "businessDescription": "Не заполнены обязательные реквизиты: PAYMENT_TYPE, PAYMENT_PURPOSE, PAYMENT_URGENCY, CHARGES_TYPE, COMMON_COLUMNS_DOC_NUMBER, COMMON_COLUMNS_AMOUNT",
+      "iconName": "Warning",
+      "statusColor": "#8A8F98"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20096194,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "193612748"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Предоплата по договору № 36 за пряжу хлопковую"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "03.12.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026048"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY54GAOM30121936127480011933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Пряжа Полесья"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "291334452"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY34GAOM30122913344520001933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "GAOMBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "3900.00"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "03.12.2026 17:44:19"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17020,
+      "name": "Принят банком",
+      "businessDescription": null,
+      "iconName": "InProgress",
+      "statusColor": "#2B7DE9"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000040,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  }
+]

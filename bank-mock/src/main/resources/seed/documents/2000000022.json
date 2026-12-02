@@ -1,6 +1,6 @@
 [
   {
-    "id": 20095194,
+    "id": 20095192,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -16,7 +16,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Арендная плата за июнь 2026 г. по договору аренды № 23 от 09.04.2026"
+        "value": "Арендная плата за июнь 2026 г. по договору аренды № 23 от 11.04.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -76,7 +76,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095194"
+        "value": "IFT0000020095192"
       }
     ],
     "docType": "PAYDOCBY",
@@ -93,7 +93,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095213,
+    "id": 20095278,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -109,7 +109,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата услуг связи за май 2026 г. по договору № 1618 от 05.03.2026"
+        "value": "Оплата услуг связи за май 2026 г. по договору № 1618 от 07.03.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -169,7 +169,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095213"
+        "value": "IFT0000020095278"
       }
     ],
     "docType": "PAYDOCBY",
@@ -186,7 +186,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095217,
+    "id": 20095315,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -262,7 +262,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095217"
+        "value": "IFT0000020095315"
       }
     ],
     "docType": "PAYDOCBY",
@@ -279,7 +279,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095228,
+    "id": 20095356,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -295,7 +295,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Арендная плата за июль 2026 г. по договору аренды № 23 от 09.04.2026"
+        "value": "Арендная плата за июль 2026 г. по договору аренды № 23 от 11.04.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -355,7 +355,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095228"
+        "value": "IFT0000020095356"
       }
     ],
     "docType": "PAYDOCBY",
@@ -372,7 +372,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095244,
+    "id": 20095435,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -388,7 +388,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата услуг связи за июнь 2026 г. по договору № 1618 от 05.03.2026"
+        "value": "Оплата услуг связи за июнь 2026 г. по договору № 1618 от 07.03.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -448,7 +448,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095244"
+        "value": "IFT0000020095435"
       }
     ],
     "docType": "PAYDOCBY",
@@ -465,7 +465,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095251,
+    "id": 20095486,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -541,7 +541,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095251"
+        "value": "IFT0000020095486"
       }
     ],
     "docType": "PAYDOCBY",
@@ -558,7 +558,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095254,
+    "id": 20095506,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -574,7 +574,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата по акту № 221 от 25.07.2026 за товар"
+        "value": "Оплата по акту № 221 от 27.07.2026 за товар"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -586,7 +586,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_DATE",
-        "value": "28.07.2026"
+        "value": "30.07.2026"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_NUMBER",
@@ -626,15 +626,15 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
-        "value": "28.07.2026 14:35:11"
+        "value": "30.07.2026 14:35:11"
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
-        "value": "28.07.2026 14:37:21"
+        "value": "30.07.2026 14:37:21"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095254"
+        "value": "IFT0000020095506"
       }
     ],
     "docType": "PAYDOCBY",
@@ -651,7 +651,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095259,
+    "id": 20095516,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -667,7 +667,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Арендная плата за август 2026 г. по договору аренды № 23 от 09.04.2026"
+        "value": "Арендная плата за август 2026 г. по договору аренды № 23 от 11.04.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -727,7 +727,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095259"
+        "value": "IFT0000020095516"
       }
     ],
     "docType": "PAYDOCBY",
@@ -744,7 +744,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095270,
+    "id": 20095588,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -760,7 +760,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата по акту № 243 от 09.08.2026 за услуги логистики"
+        "value": "Оплата по акту № 243 от 11.08.2026 за услуги логистики"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -772,7 +772,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_DATE",
-        "value": "10.08.2026"
+        "value": "12.08.2026"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_NUMBER",
@@ -812,15 +812,15 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
-        "value": "10.08.2026 11:56:40"
+        "value": "12.08.2026 11:56:40"
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
-        "value": "10.08.2026 11:58:17"
+        "value": "12.08.2026 11:58:17"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095270"
+        "value": "IFT0000020095588"
       }
     ],
     "docType": "PAYDOCBY",
@@ -837,7 +837,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095277,
+    "id": 20095602,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -853,7 +853,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата по договору № 34 от 29.03.2026 за услуги логистики"
+        "value": "Оплата услуг связи за июль 2026 г. по договору № 1618 от 07.03.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -870,99 +870,6 @@
       {
         "enumName": "COMMON_COLUMNS_DOC_NUMBER",
         "value": "2026010"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
-        "value": "BY66BPSB30121962750139330012"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
-        "value": "933"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_CONTRAGENT",
-        "value": "ООО Дзета"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
-        "value": "200000106"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
-        "value": "BY48BPSB30121962750139380000"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
-        "value": "BPSBBY2X"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
-        "value": "112"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_AMOUNT",
-        "value": "2153.80"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
-        "value": "14.08.2026 15:50:30"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
-        "value": "14.08.2026 15:53:21"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095277"
-      }
-    ],
-    "docType": "PAYDOCBY",
-    "status": {
-      "id": 17041,
-      "name": "Исполнен",
-      "businessDescription": null,
-      "iconName": "Success",
-      "statusColor": "#21A19A"
-    },
-    "customerCreatorId": 30700047,
-    "postClientCreatorId": 2000000022,
-    "serviceType": "MOBILE_CLIENT",
-    "isFavorite": false
-  },
-  {
-    "id": 20095278,
-    "attributes": [
-      {
-        "enumName": "PAYMENT_TYPE",
-        "value": "1"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
-        "value": "915081561"
-      },
-      {
-        "enumName": "CONTRAGENT_BANK_NAME",
-        "value": "ОАО 'СБЕР БАНК' Г.МИНСК"
-      },
-      {
-        "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата услуг связи за июль 2026 г. по договору № 1618 от 05.03.2026"
-      },
-      {
-        "enumName": "PAYMENT_URGENCY",
-        "value": "21"
-      },
-      {
-        "enumName": "CHARGES_TYPE",
-        "value": "1"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_DOC_DATE",
-        "value": "14.08.2026"
-      },
-      {
-        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
-        "value": "2026011"
       },
       {
         "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
@@ -1006,7 +913,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095278"
+        "value": "IFT0000020095602"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1023,7 +930,100 @@
     "isFavorite": false
   },
   {
-    "id": 20095286,
+    "id": 20095614,
+    "attributes": [
+      {
+        "enumName": "PAYMENT_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_UNP",
+        "value": "915081561"
+      },
+      {
+        "enumName": "CONTRAGENT_BANK_NAME",
+        "value": "ОАО 'СБЕР БАНК' Г.МИНСК"
+      },
+      {
+        "enumName": "PAYMENT_PURPOSE",
+        "value": "Оплата по договору № 34 от 31.03.2026 за услуги логистики"
+      },
+      {
+        "enumName": "PAYMENT_URGENCY",
+        "value": "21"
+      },
+      {
+        "enumName": "CHARGES_TYPE",
+        "value": "1"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_DATE",
+        "value": "16.08.2026"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_NUMBER",
+        "value": "2026011"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_ACCOUNT",
+        "value": "BY66BPSB30121962750139330012"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CUSTOMER_CURRENCY_CODE",
+        "value": "933"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT",
+        "value": "ООО Дзета"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_IDENTIFICATION_NUMBER",
+        "value": "200000106"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_ACCOUNT",
+        "value": "BY48BPSB30121962750139380000"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_BIC",
+        "value": "BPSBBY2X"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_CONTRAGENT_BANK_COUNTRY_CODE",
+        "value": "112"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_AMOUNT",
+        "value": "2153.80"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
+        "value": "16.08.2026 15:50:30"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
+        "value": "16.08.2026 15:53:21"
+      },
+      {
+        "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
+        "value": "IFT0000020095614"
+      }
+    ],
+    "docType": "PAYDOCBY",
+    "status": {
+      "id": 17041,
+      "name": "Исполнен",
+      "businessDescription": null,
+      "iconName": "Success",
+      "statusColor": "#21A19A"
+    },
+    "customerCreatorId": 30700047,
+    "postClientCreatorId": 2000000022,
+    "serviceType": "MOBILE_CLIENT",
+    "isFavorite": false
+  },
+  {
+    "id": 20095656,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1099,7 +1099,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095286"
+        "value": "IFT0000020095656"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1116,7 +1116,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095288,
+    "id": 20095679,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1132,7 +1132,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата по договору № 34 от 29.03.2026 за товар"
+        "value": "Оплата по договору № 34 от 31.03.2026 за товар"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -1144,7 +1144,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_DATE",
-        "value": "29.08.2026"
+        "value": "31.08.2026"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_NUMBER",
@@ -1184,15 +1184,15 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
-        "value": "29.08.2026 12:23:34"
+        "value": "31.08.2026 12:23:34"
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
-        "value": "29.08.2026 12:26:41"
+        "value": "31.08.2026 12:26:41"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095288"
+        "value": "IFT0000020095679"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1209,7 +1209,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095290,
+    "id": 20095685,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1225,7 +1225,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Арендная плата за сентябрь 2026 г. по договору аренды № 23 от 09.04.2026"
+        "value": "Арендная плата за сентябрь 2026 г. по договору аренды № 23 от 11.04.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -1285,7 +1285,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095290"
+        "value": "IFT0000020095685"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1302,7 +1302,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095307,
+    "id": 20095766,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1318,7 +1318,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата услуг связи за август 2026 г. по договору № 1618 от 05.03.2026"
+        "value": "Оплата услуг связи за август 2026 г. по договору № 1618 от 07.03.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -1378,7 +1378,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095307"
+        "value": "IFT0000020095766"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1395,7 +1395,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095320,
+    "id": 20095825,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1471,7 +1471,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095320"
+        "value": "IFT0000020095825"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1488,7 +1488,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095326,
+    "id": 20095842,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1504,7 +1504,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Арендная плата за октябрь 2026 г. по договору аренды № 23 от 09.04.2026"
+        "value": "Арендная плата за октябрь 2026 г. по договору аренды № 23 от 11.04.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -1564,7 +1564,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095326"
+        "value": "IFT0000020095842"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1581,7 +1581,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095343,
+    "id": 20095928,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1597,7 +1597,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата услуг связи за сентябрь 2026 г. по договору № 1618 от 05.03.2026"
+        "value": "Оплата услуг связи за сентябрь 2026 г. по договору № 1618 от 07.03.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -1657,7 +1657,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095343"
+        "value": "IFT0000020095928"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1674,7 +1674,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095349,
+    "id": 20095961,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1750,7 +1750,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095349"
+        "value": "IFT0000020095961"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1767,7 +1767,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095358,
+    "id": 20096008,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1783,7 +1783,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Арендная плата за ноябрь 2026 г. по договору аренды № 23 от 09.04.2026"
+        "value": "Арендная плата за ноябрь 2026 г. по договору аренды № 23 от 11.04.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -1843,7 +1843,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095358"
+        "value": "IFT0000020096008"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1860,7 +1860,7 @@
     "isFavorite": true
   },
   {
-    "id": 20095374,
+    "id": 20096097,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -1876,7 +1876,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата услуг связи за октябрь 2026 г. по договору № 1618 от 05.03.2026"
+        "value": "Оплата услуг связи за октябрь 2026 г. по договору № 1618 от 07.03.2026"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -1936,7 +1936,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095374"
+        "value": "IFT0000020096097"
       }
     ],
     "docType": "PAYDOCBY",
@@ -1953,7 +1953,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095377,
+    "id": 20096128,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -2029,7 +2029,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095377"
+        "value": "IFT0000020096128"
       }
     ],
     "docType": "PAYDOCBY",
@@ -2046,7 +2046,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095384,
+    "id": 20096158,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -2062,7 +2062,7 @@
       },
       {
         "enumName": "PAYMENT_PURPOSE",
-        "value": "Оплата по счету № 247 от 23.11.2026 за услуги логистики"
+        "value": "Оплата по счету № 247 от 25.11.2026 за услуги логистики"
       },
       {
         "enumName": "PAYMENT_URGENCY",
@@ -2074,7 +2074,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_DATE",
-        "value": "26.11.2026"
+        "value": "28.11.2026"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_NUMBER",
@@ -2114,15 +2114,15 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
-        "value": "26.11.2026 15:20:58"
+        "value": "28.11.2026 15:20:58"
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_EXECUTION",
-        "value": "26.11.2026 15:23:38"
+        "value": "28.11.2026 15:23:38"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_REFERENCE",
-        "value": "IFT0000020095384"
+        "value": "IFT0000020096158"
       }
     ],
     "docType": "PAYDOCBY",
@@ -2139,7 +2139,7 @@
     "isFavorite": true
   },
   {
-    "id": 20095387,
+    "id": 20096167,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -2167,7 +2167,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_DATE",
-        "value": "29.11.2026"
+        "value": "01.12.2026"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_NUMBER",
@@ -2207,7 +2207,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
-        "value": "29.11.2026 13:03:59"
+        "value": "01.12.2026 13:03:59"
       }
     ],
     "docType": "PAYDOCBY",
@@ -2224,7 +2224,7 @@
     "isFavorite": false
   },
   {
-    "id": 20095390,
+    "id": 20096178,
     "attributes": [
       {
         "enumName": "PAYMENT_TYPE",
@@ -2252,7 +2252,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_DATE",
-        "value": "01.12.2026"
+        "value": "03.12.2026"
       },
       {
         "enumName": "COMMON_COLUMNS_DOC_NUMBER",
@@ -2292,7 +2292,7 @@
       },
       {
         "enumName": "COMMON_COLUMNS_DATE_RECEIVED",
-        "value": "01.12.2026 09:25:00"
+        "value": "03.12.2026 09:25:00"
       }
     ],
     "docType": "PAYDOCBY",

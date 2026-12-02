@@ -5,6 +5,7 @@ from pathlib import Path
 
 from seedgen import generator, integrity
 from seedgen.catalog import THETA
+from seedgen.cli import ADDED_CLIENT_IDS  # noqa: F401 - shared with the tests
 from seedgen.dataset import Dataset
 
 ORGANIZERS_DIR = Path(__file__).resolve().parents[3] / "docs" / "source" / "data"
@@ -19,6 +20,13 @@ NEFTEKHIM = 2000000030
 MOTODETAL = 2000000031
 MINSKENERGO = 2000000032
 POZHSNAB = 2000000033
+TRICOLOR = 2000000040
+FLORIST = 2000000044
+SEWING_WORKSHOP = 2000000050
+# Clients for edge scenarios: without documents.
+WITHOUT_HISTORY = (KHMURY, 2000000024, POZHSNAB, 2000000034)
+# Clients whose balance is below a month of regular payments.
+SHORT_OF_MONEY = (BELY, MINSKENERGO, FLORIST)
 
 
 def generated(today: date = TODAY) -> Dataset:

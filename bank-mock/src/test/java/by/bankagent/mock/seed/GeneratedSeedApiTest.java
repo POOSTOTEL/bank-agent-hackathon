@@ -15,6 +15,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
+
 import by.bankagent.mock.MockState;
 import by.bankagent.mock.client.ClientProfile;
 import by.bankagent.mock.support.PaymentFlow;
@@ -45,6 +47,8 @@ class GeneratedSeedApiTest {
     private static final long KHMURY = 2000000023L;
     private static final long NEFTEKHIM = 2000000030L;
     private static final long POZHSNAB = 2000000033L;
+    private static final long TRICOLOR = 2000000040L;
+    private static final long SEWING_WORKSHOP = 2000000050L;
     private static final String DOCUMENTS = "/api/v1/clients/{id}/documents";
     private static final String COUNTERPARTIES = "/api/v1/clients/{id}/counterparties";
 
@@ -90,6 +94,25 @@ class GeneratedSeedApiTest {
                         contains("BY96BPSB30121962750139390000", "BY47BPSB30121962750139400000")));
         mvc.perform(asService(get(COUNTERPARTIES, NEFTEKHIM).param("name", "омикрон")))
                 .andExpect(jsonPath("$[*].counterparty_id", contains("CP-010", "CP-017")));
+    }
+
+    @Test
+    void clientWithAccountsInTwoBanksIsFabricSupplierInDirectoriesOfOtherClients() throws Exception {
+        String profile = mvc.perform(asService(get("/api/v1/clients/{id}", TRICOLOR)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("ООО Триколор"))
+                .andExpect(jsonPath("$.branch.bic").value("ALBEBY2X"))
+                .andReturn().getResponse().getContentAsString();
+        List<String> accounts = JsonPath.read(profile, "$.accounts");
+        String tricolorUnp = JsonPath.read(profile, "$.unp");
+
+        mvc.perform(asService(get(COUNTERPARTIES, SEWING_WORKSHOP).param("unp", tricolorUnp)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", everyItem(is("ООО Триколор"))))
+                .andExpect(jsonPath("$[*].bic", contains("ALBEBY2X", "GAOMBY2X")))
+                .andExpect(jsonPath("$[*].account", contains(accounts.toArray())));
+        mvc.perform(asClient(TRICOLOR, get("/api/v1/accounts/{account}/balance", accounts.get(1))))
+                .andExpect(status().isOk());
     }
 
     @Test

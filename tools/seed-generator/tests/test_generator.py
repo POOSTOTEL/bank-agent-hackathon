@@ -7,13 +7,14 @@ from pathlib import Path
 from seedgen import dataset as datasets
 from seedgen import integrity
 from tests import support
-from tests.support import (BELY, KHMURY, MINSKENERGO, MOTODETAL, NEFTEKHIM, PETROV, POZHSNAB, TODAY, VASIN,
-                           paid_to, value, with_status)
+from tests.support import (BELY, KHMURY, MINSKENERGO, MOTODETAL, NEFTEKHIM, PETROV, POZHSNAB, SEWING_WORKSHOP,
+                           TODAY, TRICOLOR, VASIN, WITHOUT_HISTORY, paid_to, value, with_status)
 
 
 def issues_of(dataset: datasets.Dataset, today: date) -> list[str]:
     checks = integrity.consistency_checks(dataset, support.HISTORY_ONLY)
-    checks += integrity.coverage_checks(dataset, today, datasets.read(support.ORGANIZERS_DIR))
+    checks += integrity.coverage_checks(dataset, today, datasets.read(support.ORGANIZERS_DIR),
+                                      support.ADDED_CLIENT_IDS)
     return [issue for check in checks for issue in check.issues]
 
 
@@ -36,11 +37,12 @@ class ReproducibilityTest(unittest.TestCase):
             datasets.write(support.generated(), Path(second))
 
             names = sorted(path.relative_to(first).as_posix() for path in Path(first).rglob("*.json"))
+            with_history = [client["id"] for client in support.generated().clients
+                            if client["id"] not in WITHOUT_HISTORY]
             self.assertEqual(names, ["balances.json", "client_counterparties.json", "clients.json",
-                                     "counterparties.json", "documents/2000000020.json",
-                                     "documents/2000000021.json", "documents/2000000022.json",
-                                     "documents/2000000030.json", "documents/2000000031.json",
-                                     "documents/2000000032.json"])
+                                     "counterparties.json",
+                                     *(f"documents/{client_id}.json" for client_id in with_history)])
+            self.assertEqual(len(names), 4 + 26)
             for name in names:
                 self.assertEqual((Path(first) / name).read_bytes(), (Path(second) / name).read_bytes(), name)
 
@@ -95,7 +97,8 @@ class ClientsTest(unittest.TestCase):
         self.organizers = datasets.read(support.ORGANIZERS_DIR)
 
     def test_keeps_organizers_clients_except_for_corrected_fields(self) -> None:
-        for client, original in zip(self.dataset.clients, self.organizers.clients, strict=True):
+        organizers_count = len(self.organizers.clients)
+        for client, original in zip(self.dataset.clients[:organizers_count], self.organizers.clients, strict=True):
             for field in ("id", "name", "unp", "lawAddress", "contacts"):
                 self.assertEqual(client[field], original[field])
             self.assertEqual([account[4:] for account in client["accounts"]],
@@ -117,10 +120,27 @@ class ClientsTest(unittest.TestCase):
             {"clientId": PETROV, "accountNumber": "BY93BPSB30121962750139330011", "balance": "36750.00"},
             {"clientId": BELY, "accountNumber": "BY66BPSB30121962750139330012", "balance": "18.00"},
         ])
-        self.assertEqual(len(self.dataset.balances), 15)
+        self.assertEqual(len(self.dataset.balances), 42)
 
     def test_leaves_clients_for_edge_scenarios_without_documents(self) -> None:
-        self.assertEqual(sorted(self.dataset.documents), [VASIN, PETROV, BELY, NEFTEKHIM, MOTODETAL, MINSKENERGO])
+        self.assertEqual(sorted(self.dataset.documents),
+                         [client["id"] for client in self.dataset.clients if client["id"] not in WITHOUT_HISTORY])
+        self.assertTrue({VASIN, PETROV, BELY, NEFTEKHIM, MOTODETAL, MINSKENERGO} <= self.dataset.documents.keys())
+
+    def test_adds_twenty_clients_after_the_organizers_ones(self) -> None:
+        ids = [client["id"] for client in self.dataset.clients]
+
+        self.assertEqual(ids[10:], list(range(2000000040, 2000000060)))
+        self.assertEqual(len({client["name"] for client in self.dataset.clients}), 30)
+        self.assertEqual(len({client["unp"] for client in self.dataset.clients}), 30)
+
+    def test_tricolor_has_accounts_in_two_banks_and_its_branch_is_one_of_them(self) -> None:
+        tricolor = next(client for client in self.dataset.clients if client["id"] == TRICOLOR)
+
+        self.assertEqual(tricolor["name"], "ООО Триколор")
+        self.assertEqual(tricolor["branch"],
+                         {"id": 112, "bic": "ALBEBY2X", "nameBic": "ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК"})
+        self.assertEqual([account[4:8] for account in tricolor["accounts"]], ["ALBE", "GAOM"])
 
 
 class DirectoryTest(unittest.TestCase):
@@ -146,7 +166,7 @@ class DirectoryTest(unittest.TestCase):
         ids = [record["counterparty_id"] for record in self.dataset.counterparties]
 
         self.assertEqual(ids, sorted(ids))
-        self.assertEqual(len(ids), 23)
+        self.assertEqual(len(ids), 75)
         self.assertNotIn("CP-008", ids)
         self.assertIn({"counterparty_id": "CP-011", "name": "ООО Сигма", "unp": "200000111",
                        "account": "BY91BPSB30121962750139490000", "bank": "ОАО 'СБЕР БАНК' Г.МИНСК",
@@ -158,6 +178,37 @@ class DirectoryTest(unittest.TestCase):
                                                      "CP-020", "CP-021", "CP-022"])
         self.assertEqual(self.linked_to(KHMURY), ["CP-023", "CP-024"])
         self.assertEqual(self.linked_to(POZHSNAB), [])
+
+    def test_counterparties_are_served_by_several_banks_and_accounts_carry_the_bank_code(self) -> None:
+        banks = {(record["bank"], record["bic"]) for record in self.dataset.counterparties}
+
+        self.assertEqual(banks, {("ОАО 'СБЕР БАНК' Г.МИНСК", "BPSBBY2X"),
+                                 ("ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК", "ALBEBY2X"),
+                                 ("ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК", "GAOMBY2X"),
+                                 ("ЗАО 'ДВИНА-БАНК' Г.ВИТЕБСК", "DVINBY2X")})
+        for record in self.dataset.counterparties:
+            self.assertEqual(record["account"][4:8], record["bic"][:4], record["counterparty_id"])
+
+    def test_tricolor_is_a_fabric_supplier_with_its_own_accounts_in_both_banks(self) -> None:
+        tricolor = next(client for client in self.dataset.clients if client["id"] == TRICOLOR)
+        records = [record for record in self.dataset.counterparties if record["name"] == "ООО Триколор"]
+
+        self.assertEqual([(record["counterparty_id"], record["unp"], record["bic"]) for record in records], [
+            ("CP-040", tricolor["unp"], "ALBEBY2X"), ("CP-041", tricolor["unp"], "GAOMBY2X")])
+        self.assertEqual([record["account"] for record in records], tricolor["accounts"])
+        customers = sorted({link["clientId"] for link in self.dataset.client_counterparties
+                            if link["counterpartyId"] in ("CP-040", "CP-041")})
+        self.assertEqual(customers, [2000000050, 2000000051, 2000000052, 2000000053])
+        self.assertNotIn("CP-040", self.linked_to(TRICOLOR))
+
+    def test_customers_of_tricolor_pay_to_both_its_accounts(self) -> None:
+        tricolor = next(client for client in self.dataset.clients if client["id"] == TRICOLOR)
+        payments = paid_to(self.dataset, SEWING_WORKSHOP, "ООО Триколор")
+
+        self.assertEqual({value(document, "COMMON_COLUMNS_CONTRAGENT_ACCOUNT") for document in payments},
+                         set(tricolor["accounts"]))
+        self.assertEqual({value(document, "CONTRAGENT_BANK_NAME") for document in payments},
+                         {"ЗАО 'БАНК АЛЬФА И БЕТА' Г.МИНСК", "ОАО 'БАНК ГАММА И ОМЕГА' Г.МИНСК"})
 
     def test_theta_is_paid_but_never_listed(self) -> None:
         theta_payments = paid_to(self.dataset, NEFTEKHIM, "ООО Тета")

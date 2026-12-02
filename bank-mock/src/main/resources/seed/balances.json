@@ -73,5 +73,140 @@
     "clientId": 2000000033,
     "accountNumber": "BY31BPSB30121962763239336521",
     "balance": "16750.00"
+  },
+  {
+    "clientId": 2000000040,
+    "accountNumber": "BY06ALBE30121936127480010933",
+    "balance": "48300.00"
+  },
+  {
+    "clientId": 2000000040,
+    "accountNumber": "BY54GAOM30121936127480011933",
+    "balance": "21760.00"
+  },
+  {
+    "clientId": 2000000041,
+    "accountNumber": "BY47BPSB30121928453170010933",
+    "balance": "7480.00"
+  },
+  {
+    "clientId": 2000000042,
+    "accountNumber": "BY47BPSB30121935182060010933",
+    "balance": "152400.00"
+  },
+  {
+    "clientId": 2000000042,
+    "accountNumber": "BY13BPSB30121935182060011933",
+    "balance": "38900.00"
+  },
+  {
+    "clientId": 2000000043,
+    "accountNumber": "BY44GAOM30126917340250010933",
+    "balance": "64300.00"
+  },
+  {
+    "clientId": 2000000043,
+    "accountNumber": "BY76BPSB30126917340250011933",
+    "balance": "12850.00"
+  },
+  {
+    "clientId": 2000000044,
+    "accountNumber": "BY86BPSB30121930274610010933",
+    "balance": "95.00"
+  },
+  {
+    "clientId": 2000000045,
+    "accountNumber": "BY98DVIN30123912568040010933",
+    "balance": "27640.00"
+  },
+  {
+    "clientId": 2000000046,
+    "accountNumber": "BY05BPSB30121927360590010933",
+    "balance": "41230.00"
+  },
+  {
+    "clientId": 2000000047,
+    "accountNumber": "BY94ALBE30121932846170010933",
+    "balance": "58700.00"
+  },
+  {
+    "clientId": 2000000048,
+    "accountNumber": "BY64BPSB30121934651200010933",
+    "balance": "9350.00"
+  },
+  {
+    "clientId": 2000000048,
+    "accountNumber": "BY30BPSB30121934651200011933",
+    "balance": "2140.00"
+  },
+  {
+    "clientId": 2000000049,
+    "accountNumber": "BY70GAOM30124916382070010933",
+    "balance": "97300.00"
+  },
+  {
+    "clientId": 2000000049,
+    "accountNumber": "BY05BPSB30124916382070011933",
+    "balance": "45600.00"
+  },
+  {
+    "clientId": 2000000050,
+    "accountNumber": "BY78BPSB30121937415820010933",
+    "balance": "23480.00"
+  },
+  {
+    "clientId": 2000000051,
+    "accountNumber": "BY89BPSB30125914027360010933",
+    "balance": "31900.00"
+  },
+  {
+    "clientId": 2000000052,
+    "accountNumber": "BY51GAOM30127912850340010933",
+    "balance": "74800.00"
+  },
+  {
+    "clientId": 2000000053,
+    "accountNumber": "BY04BPSB30121938590410010933",
+    "balance": "6420.00"
+  },
+  {
+    "clientId": 2000000054,
+    "accountNumber": "BY50BPSB30126919273500010933",
+    "balance": "88200.00"
+  },
+  {
+    "clientId": 2000000054,
+    "accountNumber": "BY39DVIN30126919273500011933",
+    "balance": "16400.00"
+  },
+  {
+    "clientId": 2000000055,
+    "accountNumber": "BY89BPSB30121931705940010933",
+    "balance": "3870.00"
+  },
+  {
+    "clientId": 2000000056,
+    "accountNumber": "BY67BPSB30121933928160010933",
+    "balance": "19650.00"
+  },
+  {
+    "clientId": 2000000057,
+    "accountNumber": "BY27ALBE30122915736480010933",
+    "balance": "34500.00"
+  },
+  {
+    "clientId": 2000000057,
+    "accountNumber": "BY44BPSB30122915736480011933",
+    "balance": "8700.00"
+  },
+  {
+    "clientId": 2000000058,
+    "accountNumber": "BY06BPSB30121936049720010933",
+    "balance": "26300.00"
+  },
+  {
+    "clientId": 2000000059,
+    "accountNumber": "BY88DVIN30123920481630010933",
+    "balance": "12480.00"
   }
 ]

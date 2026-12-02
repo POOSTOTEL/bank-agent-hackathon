@@ -1,6 +1,6 @@
 import unittest
 
-from seedgen import iban
+from seedgen import banks, iban
 
 
 class IbanTest(unittest.TestCase):
@@ -27,6 +27,24 @@ class IbanTest(unittest.TestCase):
         self.assertFalse(iban.has_belarusian_format("BY66BPSB3012196275013933001"))
         self.assertFalse(iban.has_belarusian_format("RU66BPSB30121962750139330012"))
         self.assertFalse(iban.has_belarusian_format("BY66BPSB3O121962750139330012"))
+
+
+class BankAccountTest(unittest.TestCase):
+
+    def test_account_of_a_bank_carries_its_code_and_valid_check_digits(self) -> None:
+        for bank in banks.ALL:
+            with self.subTest(bank=bank.bic):
+                account = bank.account("1936127480010933")
+
+                self.assertEqual(account[4:12], bank.bic[:4] + "3012")
+                self.assertTrue(iban.has_belarusian_format(account))
+                self.assertTrue(iban.has_valid_checksum(account))
+
+    def test_sber_accounts_are_built_as_the_organizers_ones(self) -> None:
+        self.assertEqual(banks.SBER.account("1962750139330010"), "BY23BPSB30121962750139330010")
+
+    def test_bic_codes_of_the_banks_differ(self) -> None:
+        self.assertEqual(len({bank.code for bank in banks.ALL}), len(banks.ALL))
 
 
 if __name__ == "__main__":

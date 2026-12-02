@@ -1,12 +1,14 @@
 """Clients and counterparties of the data set: the organizers' ones with corrections, plus the added ones."""
 import json
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from seedgen import iban
+from seedgen.banks import SBER
 
-BANK_NAME = "ОАО 'СБЕР БАНК' Г.МИНСК"
-BANK_BIC = "BPSBBY2X"
+BANK_NAME = SBER.name
+BANK_BIC = SBER.bic
 
 OFFICE_LANDLORD = "CP-018"
 WAREHOUSE_LANDLORD = "CP-019"
@@ -66,6 +68,11 @@ class Catalog:
     clients: tuple[dict, ...]
     directory: tuple[Counterparty, ...]
     history_only: tuple[Counterparty, ...]
+
+    def with_added(self, clients: Iterable[dict], directory: Iterable[Counterparty]) -> "Catalog":
+        """The catalog extended with clients and directory records that the organizers do not have."""
+        merged = sorted((*self.directory, *directory), key=lambda counterparty: counterparty.id)
+        return replace(self, clients=(*self.clients, *clients), directory=tuple(merged))
 
     def recipient(self, key: str) -> Counterparty:
         """Finds a recipient by directory identifier or, for a history-only one, by name."""
