@@ -27,39 +27,39 @@ function openChat(chatId: string): void {
 <template>
   <div class="chats">
     <nav class="chats__nav" :aria-label="ru.chat.listLabel">
-    <AppButton
-      variant="primary"
-      :disabled="store.awaitingAgent"
-      data-test="history-new-chat"
-      @click="startNewChat"
-    >
-      <IconNewChat />
-      {{ ru.chat.newChat }}
-    </AppButton>
+      <AppButton
+        variant="primary"
+        :disabled="store.awaitingAgent"
+        data-test="history-new-chat"
+        @click="startNewChat"
+      >
+        <IconNewChat />
+        {{ ru.chat.newChat }}
+      </AppButton>
 
-    <InlineNotice v-if="store.chatsError !== null" retryable @retry="store.loadChats()">
-      {{ store.chatsError }}
-    </InlineNotice>
-    <p v-else-if="store.chats.length === 0" class="chats__empty">{{ ru.chat.noChats }}</p>
+      <InlineNotice v-if="store.chatsError !== null" retryable @retry="store.loadChats()">
+        {{ store.chatsError }}
+      </InlineNotice>
+      <p v-else-if="store.chats.length === 0" class="chats__empty">{{ ru.chat.noChats }}</p>
 
-    <ul v-if="store.chats.length > 0" class="chats__list">
-      <li v-for="chat in store.chats" :key="chat.chatId" class="chats__entry">
-        <button
-          type="button"
-          class="chats__item"
-          :class="{ 'chats__item--active': chat.chatId === store.activeChatId }"
-          :aria-current="chat.chatId === store.activeChatId ? 'true' : undefined"
-          :disabled="store.awaitingAgent"
-          data-test="chat-item"
-          @click="openChat(chat.chatId)"
-        >
-          <span class="chats__title">{{ chat.title === '' ? ru.chat.untitled : chat.title }}</span>
-          <time class="chats__time" :datetime="chat.updatedAt">
-            {{ formatDateTime(chat.updatedAt) }}
-          </time>
-        </button>
-      </li>
-    </ul>
+      <ul v-if="store.chats.length > 0" class="chats__list">
+        <li v-for="chat in store.chats" :key="chat.chatId" class="chats__entry">
+          <button
+            type="button"
+            class="chats__item"
+            :class="{ 'chats__item--active': chat.chatId === store.activeChatId }"
+            :aria-current="chat.chatId === store.activeChatId ? 'true' : undefined"
+            :disabled="store.awaitingAgent"
+            data-test="chat-item"
+            @click="openChat(chat.chatId)"
+          >
+            <span class="chats__title">{{ chat.title === '' ? ru.chat.untitled : chat.title }}</span>
+            <time class="chats__time" :datetime="chat.updatedAt">
+              {{ formatDateTime(chat.updatedAt) }}
+            </time>
+          </button>
+        </li>
+      </ul>
     </nav>
 
     <button

@@ -163,7 +163,7 @@ function paymentTone(status: PaymentStatus): StatusTone {
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--gradient-accent);
-  color: var(--color-on-accent);
+  color: var(--color-text-on-accent);
 }
 
 .overview__totals :deep(.amount__currency) {

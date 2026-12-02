@@ -36,7 +36,6 @@
   --color-info-soft: #e9f1f6;
   --color-user-bubble: var(--gradient-accent);
   --color-user-bubble-text: #ffffff;
-  --color-on-accent: #ffffff;
   --color-segment-track: #eceff1;
   --color-segment-thumb: #ffffff;
   --color-chip: #ffffff;
@@ -135,7 +134,6 @@
   --color-danger-soft: #45201d;
   --color-info-soft: #1a2c33;
   --color-user-bubble-text: #ffffff;
-  --color-on-accent: #ffffff;
   --color-segment-track: #0f191b;
   --color-segment-thumb: #2a3a3e;
   --color-chip: #172124;

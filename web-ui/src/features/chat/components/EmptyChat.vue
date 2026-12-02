@@ -46,7 +46,7 @@ const emit = defineEmits<{ pick: [text: string] }>()
   margin-bottom: var(--space-1);
   border-radius: var(--radius-md);
   background: var(--gradient-accent);
-  color: var(--color-on-accent);
+  color: var(--color-text-on-accent);
 }
 
 .empty__title {
