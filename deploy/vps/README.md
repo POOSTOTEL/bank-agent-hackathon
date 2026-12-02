@@ -8,7 +8,7 @@
 | [Caddyfile](Caddyfile) | HTTPS и проверка ключа: `/?k=<ключ>` кладёт ключ в cookie на сутки, без cookie - страница [access-denied.html](access-denied.html) с кодом 403 |
 | [prepare-env.sh](prepare-env.sh) | Готовит `.env` стенда: домен, случайные пароли БД, ключ сессий, ключ ссылки |
 | [check-stand.sh](check-stand.sh) | Проверка снаружи: сертификат, доступ только с ключом, закрытые порты |
-| [reset-demo.sh](reset-demo.sh) | Сброс перед защитой: данные банка из сидов, без чатов, платежей и журнала репетиций, все клиенты свободны |
+| [reset-demo.sh](reset-demo.sh) | Сброс перед защитой: данные банка из сидов, без чатов и платежей репетиций, все клиенты свободны. Журнал аудита только дополняется и события репетиций сохраняет |
 | [../../tools/demo-stand](../../tools/demo-stand/README.md) | QR-код ссылки и нагрузочный прогон |
 
 ## Сколько человек одновременно
@@ -97,6 +97,14 @@ $SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compos
    $SSH 'cd bank-agent && python3 tools/seed-generator/generate.py &&
      docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice up -d --build bank-mock &&
      deploy/vps/reset-demo.sh'
+   ```
+
+   Журнал аудита после этого сброса хранит события репетиций. Чтобы в журнале жюри были только свои действия, начните с пустой базы (пароли из `.env` применятся к новому тому заново, стенд стартует 2-3 минуты):
+
+   ```bash
+   $SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice down &&
+     docker volume rm bank-agent_postgres-data &&
+     docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice up -d'
    ```
 
 2. Ключ ссылки (в консоль, не в чат и не в репозиторий) и проверка снаружи:
