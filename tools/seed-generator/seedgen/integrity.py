@@ -61,7 +61,7 @@ def consistency_checks(dataset: Dataset, history_only_unps: frozenset[str]) -> l
 
 
 def coverage_checks(dataset: Dataset, today: date, organizers: Dataset) -> list[Check]:
-    """What docs/tasks/T02-synthetic-data.md requires the set to contain; history must end on the given day."""
+    """What the synthetic data set must contain; history must end on the given day."""
     return [
         Check("Клиенты, названия и УНП контрагентов организаторов сохранены",
               _lost_organizers_identities(dataset, organizers)),

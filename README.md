@@ -385,7 +385,6 @@ admin-ui ─┘  │        │                 ├─► retrieval-processor �
 | [docs/pitch/svg](docs/pitch/svg) | Схемы: контекст, платёж, сервисы, цикл агента, отказоустойчивость, аудит, расширяемость, развёртывание |
 | [web-ui/EMBEDDING.md](web-ui/EMBEDDING.md) | Контракт встраивания в WebView |
 | [contracts/openapi](contracts/openapi) | OpenAPI фасада, панели и `llm-service` |
-| [CLAUDE.md](CLAUDE.md) | Правила кода и стиль проекта |
 
 ## Ограничения
 

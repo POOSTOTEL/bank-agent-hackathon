@@ -7,7 +7,7 @@ from seedgen.dice import Dice
 HISTORY_MONTHS = 6
 MAX_DAY_SHIFT = 1
 # A monthly payment keeps this distance from the previous one, otherwise it stops looking regular
-# to the forecast (docs/tasks/T13-forecast-processor.md: step of 28-31 days).
+# to the forecast (forecast-processor: step of 28-31 days).
 MIN_MONTHLY_STEP_DAYS = 28
 MAX_MONTHLY_STEP_DAYS = 31
 # A shifted payment must stay inside its own month, February included.

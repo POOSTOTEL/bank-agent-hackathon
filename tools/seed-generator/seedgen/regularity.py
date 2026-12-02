@@ -1,6 +1,6 @@
 """What the data set calls a regular monthly payment.
 
-Mirrors the default thresholds of the forecast (docs/tasks/T13-forecast-processor.md): at least three executed
+Mirrors the default thresholds of forecast-processor: at least three executed
 payments to one recipient, about a month apart, with amounts within 15%.
 """
 from collections.abc import Sequence

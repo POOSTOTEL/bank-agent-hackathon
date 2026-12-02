@@ -99,4 +99,4 @@ auditPublisher.publish(AuditEventType.PAYMENT_CONFIRMED, PaymentEventPayload.of(
 - `Clock` - UTC; часовой пояс банка сервис задаёт своей настройкой.
 - При недоступной Kafka события аудита теряются после `send-timeout`: на диск они не сохраняются.
 - Пока коллектор OTLP недоступен, SDK пишет в лог `ERROR` о неудачном экспорте (с собственным ограничением частоты). В compose адрес коллектора задан всегда, а сам он запускается только с профилем `observability`.
-- Экспорт логов, метрик и трасс проверен на `otel-lgtm` (задание T21, `docs/observability.md`).
+- Экспорт логов, метрик и трасс проверен на `otel-lgtm` (`docs/observability.md`).

@@ -8,7 +8,7 @@
 | `kafka/start-with-topics.sh` | Запуск брокера и создание топиков аудита |
 | `grafana/provisioning/datasources/audit-postgres.yaml` | Источник данных Grafana для журнала аудита |
 | `grafana/provisioning/dashboards/bank-agent.yaml` | Подключение дашбордов из `grafana/dashboards` |
-| `grafana/dashboards/` | JSON-файлы дашбордов (задание T21) |
+| `grafana/dashboards/` | JSON-файлы дашбордов |
 | `../edge/nginx.conf` | Конфигурация nginx сервиса `edge` |
 
 ## Запуск

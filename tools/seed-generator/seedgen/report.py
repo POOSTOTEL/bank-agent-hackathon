@@ -17,7 +17,7 @@ def render(seed_dir: Path, today: date, consistency: list[Check], coverage: list
     issues = sum(len(check.issues) for check in consistency + coverage)
     lines = [f"Набор: {seed_dir}", f"История до: {documents.bank_date(today)}", ""]
     lines += _section("Согласованность данных (виды расхождений из docs/source/data.md)", consistency)
-    lines += _section("Состав набора по заданию T02", coverage)
+    lines += _section("Состав набора", coverage)
     lines += ["Клиенты", *_client_table(dataset), "", f"Найдено расхождений: {issues}"]
     return "\n".join(lines)
 
