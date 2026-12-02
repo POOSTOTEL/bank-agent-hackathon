@@ -20,7 +20,7 @@ tools/demo-stand/.venv/Scripts/python tools/demo-stand/make_qr.py --domain <DEMO
 ## Нагрузочный прогон
 
 ```
-tools/demo-stand/.venv/Scripts/python tools/demo-stand/load_test.py --url https://<DEMO_DOMAIN> --key <DEMO_ACCESS_KEY> --users 15 --report load-report.md
+tools/demo-stand/.venv/Scripts/python tools/demo-stand/load_test.py --url https://<DEMO_DOMAIN> --key <DEMO_ACCESS_KEY> --users 30 --report load-report.md
 ```
 
 Каждый виртуальный пользователь входит под своим свободным демо-клиентом, и все одновременно проходят сценарий:
