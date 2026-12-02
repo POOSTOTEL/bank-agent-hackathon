@@ -7,7 +7,8 @@
 | Каталог | Что это | Порт на хосте |
 |---|---|---|
 | [web-ui](web-ui/README.md) | Интерфейс (Vue 3); статика входит в образ `edge` | - |
-| `edge` | nginx: раздаёт интерфейс, проксирует `/api` в `chat-facade`; конфигурация - [edge/nginx.conf](edge/nginx.conf) | 80 |
+| [admin-ui](admin-ui/README.md) | Панель администратора (Vue 3); статика входит в образ `edge`, адрес `/admin/` | - |
+| `edge` | nginx: раздаёт интерфейс и панель администратора, проксирует `/api` в `chat-facade`; конфигурация - [edge/nginx.conf](edge/nginx.conf) | 80 |
 | [chat-facade](chat-facade/README.md) | Единственная точка входа для UI: сессии, чаты, подтверждение платежа | 8081 |
 | [agent-processor](agent-processor/README.md) | Цикл агента, инструменты, трасса, сравнение моделей | 8082 |
 | [payment-processor](payment-processor/README.md) | Поиск платежей, черновик, подтверждение с OTP | 8083 |

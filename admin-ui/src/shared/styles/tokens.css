@@ -1,0 +1,103 @@
+/*
+ * Design tokens. Components use only these variables, so the designer changes the look here.
+ * Breakpoints cannot be variables in media queries; the three formats are fixed as
+ * phone up to 767px, tablet 768-1279px, laptop from 1280px.
+ */
+:root {
+  color-scheme: light;
+
+  --color-bg: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef1f5;
+  --color-surface-raised: #ffffff;
+  --color-border: #d5dbe3;
+  --color-border-strong: #aab3c0;
+  --color-text: #17202b;
+  --color-text-muted: #556171;
+  --color-text-on-accent: #ffffff;
+  --color-accent: #1257c4;
+  --color-accent-hover: #0d459e;
+  --color-accent-soft: #e3edfc;
+  --color-success: #17713c;
+  --color-success-soft: #e1f4e8;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fdf1d6;
+  --color-danger: #b3261e;
+  --color-danger-hover: #8f1d17;
+  --color-danger-soft: #fce8e6;
+  --color-info-soft: #e8eefc;
+  --color-overlay: rgb(15 23 34 / 55%);
+  --color-focus: #f59f00;
+
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-xxl: 1.75rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 650;
+  --line-height-tight: 1.25;
+  --line-height-base: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-raised: 0 1px 2px rgb(15 23 34 / 8%), 0 4px 12px rgb(15 23 34 / 6%);
+  --shadow-overlay: 0 12px 40px rgb(15 23 34 / 28%);
+
+  --size-touch: 44px;
+  --size-header: 56px;
+  --size-sidebar-admin: 220px;
+  --size-content-max: 860px;
+  --size-focus-ring: 3px;
+
+  --duration-fast: 150ms;
+
+  --layer-header: 10;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  
+    --color-bg: #10151c;
+    --color-surface: #18202a;
+    --color-surface-muted: #212b38;
+    --color-surface-raised: #1e2733;
+    --color-border: #303c4c;
+    --color-border-strong: #51607a;
+    --color-text: #e8edf3;
+    --color-text-muted: #a3b0c2;
+    --color-text-on-accent: #0b1220;
+    --color-accent: #7fb0ff;
+    --color-accent-hover: #a5c8ff;
+    --color-accent-soft: #1d3050;
+    --color-success: #6fd69a;
+    --color-success-soft: #173624;
+    --color-warning: #f2c35f;
+    --color-warning-soft: #3d3013;
+    --color-danger: #ff9a92;
+    --color-danger-hover: #ffb9b3;
+    --color-danger-soft: #45201d;
+    --color-info-soft: #1c2a47;
+    --color-overlay: rgb(0 0 0 / 65%);
+    --color-focus: #ffc94d;
+  
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 12px rgb(0 0 0 / 30%);
+    --shadow-overlay: 0 12px 40px rgb(0 0 0 / 60%);
+  }
+}
