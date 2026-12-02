@@ -29,6 +29,7 @@
         <module>agent-processor</module>
         <module>audit-service</module>
         <module>chat-facade</module>
+        <module>admin-facade</module>
     </modules>
 
     <properties>

@@ -39,6 +39,7 @@ AI-агент в чате интернет-банка: понимает запр
 | `edge` | nginx | 80 | Раздаёт SPA, проксирует `/api` в `chat-facade`. Образ собирается из `web-ui/Dockerfile`: собранная статика плюс `edge/nginx.conf` | - |
 | `web-ui` | Vue 3, TypeScript, Vite, Pinia | - | Чат, подтверждение с OTP, журнал аудита, сравнение моделей. Отдельного контейнера нет: статика входит в образ `edge` | - |
 | `chat-facade` | Java | 8081 | Единственная точка входа для UI: сессии, чаты, история, голос, подтверждение | PostgreSQL `facade`, Redis |
+| `admin-facade` | Java | 8088 | Служебное API администратора (`/api/admin/v1`): состояние сервисов; журнал аудита, трасса хода и сравнение моделей добавляются следующими задачами. Доступен через `edge` по `/api/admin/` | - |
 | `agent-processor` | Java | 8082 | Цикл агента: шаги, инструменты, трасса, объяснение, прогон сравнения моделей | PostgreSQL `agent`, Redis |
 | `payment-processor` | Java | 8083 | Поиск платежей, подготовка черновика, автомат подтверждения, подпись | PostgreSQL `payment` |
 | `forecast-processor` | Java | 8084 | Баланс, регулярные и ожидаемые списания, прогноз достаточности средств | - |
@@ -64,6 +65,7 @@ web-ui -> edge -> chat-facade -> agent-processor -> llm-service
                        |-> bank-adapter (профили клиентов, обзор)
                        |-> audit-service (чтение журнала)
                        '-> llm-service (распознавание речи)
+web-ui -> edge -> admin-facade -> проверка состояния всех сервисов (GET health)
 все Java-сервисы -> Kafka audit.events.v1 -> audit-service
 ```
 
@@ -158,6 +160,12 @@ Kafka используется только для аудита. Синхрон�
 | GET | `/evals`, `/evals/{id}` | Список прогонов; состояние и результат прогона |
 
 Сессия - подписанный токен с `clientId` и `userId` (демо-вход без пароля, авторизация вне MVP). `userId` - это пользователь банка: он задаётся настройкой фасада `DEMO_USER_ID` (в данных это 30700047) и уходит в банк как `customerCreatorId` и `signerId`. Фасад проверяет, что чат и намерение принадлежат клиенту из токена.
+
+### 6.1.1. Админское API `admin-facade` (`/api/admin/v1`)
+
+| Метод | URI | Назначение |
+|---|---|---|
+| GET | `/services/health` | Состояние сервисов: список `{service, state: UP или DOWN, latencyMs}` в порядке настройки. Недоступный или медленный (дольше 2 с) сервис отмечается `DOWN`, ответ остаётся 200 |
 
 ### 6.2. Внутренние API (`/internal/v1`)
 
@@ -304,7 +312,7 @@ Java-сервисы слушают внутри контейнера тот же
 | `KAFKA_BOOTSTRAP_SERVERS` | все Java-сервисы | `kafka:9092` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | все сервисы | из `.env`: `http://otel-lgtm:4318` с профилем `observability`, иначе пусто (экспорт выключен) |
 | `BANK_BASE_URL` | `bank-adapter` | `http://bank-mock:8080` |
-| `BANK_ADAPTER_URL`, `PAYMENT_PROCESSOR_URL`, `FORECAST_PROCESSOR_URL`, `RETRIEVAL_PROCESSOR_URL`, `AGENT_PROCESSOR_URL`, `AUDIT_SERVICE_URL`, `LLM_SERVICE_URL` | вызывающие сервисы | `http://<сервис>:<порт>` |
+| `BANK_ADAPTER_URL`, `PAYMENT_PROCESSOR_URL`, `FORECAST_PROCESSOR_URL`, `RETRIEVAL_PROCESSOR_URL`, `AGENT_PROCESSOR_URL`, `AUDIT_SERVICE_URL`, `LLM_SERVICE_URL`, `CHAT_FACADE_URL` | вызывающие сервисы (`CHAT_FACADE_URL` - только `admin-facade`) | `http://<сервис>:<порт>` |
 | `SESSION_TOKEN_SECRET`, `DEMO_CLIENT_IDS`, `DEMO_USER_ID` | `chat-facade` | из `.env`; `DEMO_USER_ID=30700047` |
 | `LLM_DEFAULT_PROFILE`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | `llm-service` | из `.env`; пустые - `http://llm-local:8080/v1`, `qwen3-4b` |
 | `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | `llm-service` | из `.env`; пустые - `http://embedding-local:8080/v1`, `bge-m3`; размерность `1024` |

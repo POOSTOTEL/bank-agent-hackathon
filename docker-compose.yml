@@ -119,6 +119,35 @@ services:
       test: ["CMD", "wget", "-qO-", "http://localhost:8082/actuator/health"]
     restart: unless-stopped
 
+  admin-facade:
+    build:
+      context: .
+      dockerfile: admin-facade/Dockerfile
+    image: bank-agent/admin-facade:dev
+    ports:
+      - "8088:8088"
+    environment:
+      <<: *java-environment
+      CHAT_FACADE_URL: http://chat-facade:8081
+      AGENT_PROCESSOR_URL: http://agent-processor:8082
+      PAYMENT_PROCESSOR_URL: http://payment-processor:8083
+      FORECAST_PROCESSOR_URL: http://forecast-processor:8084
+      RETRIEVAL_PROCESSOR_URL: http://retrieval-processor:8085
+      BANK_ADAPTER_URL: http://bank-adapter:8086
+      AUDIT_SERVICE_URL: http://audit-service:8087
+      LLM_SERVICE_URL: http://llm-service:8000
+    depends_on:
+      kafka:
+        condition: service_healthy
+      audit-service:
+        condition: service_healthy
+      agent-processor:
+        condition: service_healthy
+    healthcheck:
+      <<: *service-healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8088/actuator/health"]
+    restart: unless-stopped
+
   payment-processor:
     build:
       context: .

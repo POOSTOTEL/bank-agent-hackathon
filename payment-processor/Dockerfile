@@ -15,6 +15,7 @@ COPY forecast-processor/pom.xml forecast-processor/
 COPY agent-processor/pom.xml agent-processor/
 COPY audit-service/pom.xml audit-service/
 COPY chat-facade/pom.xml chat-facade/
+COPY admin-facade/pom.xml admin-facade/
 COPY contracts/openapi contracts/openapi
 COPY contracts/reference contracts/reference
 COPY contracts/src/main contracts/src/main

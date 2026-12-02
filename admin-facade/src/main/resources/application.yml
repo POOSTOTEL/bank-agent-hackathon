@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: admin-facade
+
+server:
+  port: 8088
+
+# Адрес приёмника трасс, метрик и логов задаётся переменной OTEL_EXPORTER_OTLP_ENDPOINT: Spring Boot читает
+# её сам, без переменной экспорт выключен. Остальные общие настройки - platform-defaults.properties.
+platform:
+  audit:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  http:
+    clients:
+      # Клиент проверок состояния: адреса сервисов абсолютные (admin-facade.services), base-url для них не используется.
+      service-health:
+        base-url: http://localhost
+        connect-timeout: ${admin-facade.health-timeout}
+        read-timeout: ${admin-facade.health-timeout}
+
+admin-facade:
+  # Полные адреса проверки состояния; порядок записей - порядок в ответе.
+  services:
+    chat-facade: ${CHAT_FACADE_URL:http://localhost:8081}/actuator/health
+    agent-processor: ${AGENT_PROCESSOR_URL:http://localhost:8082}/actuator/health
+    payment-processor: ${PAYMENT_PROCESSOR_URL:http://localhost:8083}/actuator/health
+    forecast-processor: ${FORECAST_PROCESSOR_URL:http://localhost:8084}/actuator/health
+    retrieval-processor: ${RETRIEVAL_PROCESSOR_URL:http://localhost:8085}/actuator/health
+    bank-adapter: ${BANK_ADAPTER_URL:http://localhost:8086}/actuator/health
+    audit-service: ${AUDIT_SERVICE_URL:http://localhost:8087}/actuator/health
+    llm-service: ${LLM_SERVICE_URL:http://localhost:8000}/health
+  health-timeout: 2s
