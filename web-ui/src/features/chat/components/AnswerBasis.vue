@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AnswerFact, Assumption, DataGap } from '@/shared/api/types'
 import { ru } from '@/shared/i18n/ru'
+import MoneyText from '@/shared/ui/MoneyText.vue'
 import StatusDot from '@/shared/ui/StatusDot.vue'
 
 import SourceList from './SourceList.vue'
@@ -14,7 +15,7 @@ defineProps<{ facts: AnswerFact[]; assumptions: Assumption[]; gaps: DataGap[] }>
       <h4 class="basis__title"><StatusDot tone="success" />{{ ru.answer.facts }}</h4>
       <ul class="basis__list">
         <li v-for="(fact, index) in facts" :key="index" data-test="fact">
-          <p>{{ fact.text }}</p>
+          <p><MoneyText :text="fact.text" /></p>
           <SourceList :sources="fact.sources" />
           <p v-if="fact.sources.length === 0" class="basis__note">{{ ru.answer.noSource }}</p>
         </li>
@@ -29,7 +30,7 @@ defineProps<{ facts: AnswerFact[]; assumptions: Assumption[]; gaps: DataGap[] }>
       <h4 class="basis__title"><StatusDot tone="warning" />{{ ru.answer.assumptions }}</h4>
       <ul class="basis__list">
         <li v-for="(assumption, index) in assumptions" :key="index" data-test="assumption">
-          <p>{{ assumption.text }}</p>
+          <p><MoneyText :text="assumption.text" /></p>
           <p v-if="assumption.basis !== null" class="basis__note">
             {{ ru.answer.basis }} {{ assumption.basis }}
           </p>
@@ -44,7 +45,7 @@ defineProps<{ facts: AnswerFact[]; assumptions: Assumption[]; gaps: DataGap[] }>
       <h4 class="basis__title"><StatusDot tone="muted" />{{ ru.answer.gaps }}</h4>
       <ul class="basis__list">
         <li v-for="(gap, index) in gaps" :key="index" data-test="gap">
-          <p>{{ gap.text }}</p>
+          <p><MoneyText :text="gap.text" /></p>
           <p v-if="gap.impact !== null" class="basis__note">
             {{ ru.answer.impact }} {{ gap.impact }}
           </p>

@@ -6,6 +6,7 @@ import type { ChatMessage } from '@/shared/api/types'
 import { formatTime } from '@/shared/format/datetime'
 import { ru } from '@/shared/i18n/ru'
 import InlineNotice from '@/shared/ui/InlineNotice.vue'
+import MoneyText from '@/shared/ui/MoneyText.vue'
 
 import AnswerBasis from './AnswerBasis.vue'
 import TurnSteps from './TurnSteps.vue'
@@ -46,7 +47,7 @@ const author = computed(() =>
       </span>
     </header>
 
-    <p v-if="message.text !== ''" class="agent__text" data-test="agent-text">{{ message.text }}</p>
+    <p v-if="message.text !== ''" class="agent__text" data-test="agent-text"><MoneyText :text="message.text" /></p>
 
     <InlineNotice
       v-if="failureText !== null"
@@ -71,7 +72,7 @@ const author = computed(() =>
         <li v-for="item in message.missing" :key="item">{{ item }}</li>
       </ul>
       <p v-if="message.clarificationReason !== null" class="agent__reason">
-        {{ ru.chat.clarificationReason }} {{ message.clarificationReason }}
+        {{ ru.chat.clarificationReason }} <MoneyText :text="message.clarificationReason" />
       </p>
     </section>
 

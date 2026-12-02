@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import Amount from './Amount.vue'
 
 const NBSP = String.fromCharCode(0xa0)
+const GROUP = String.fromCharCode(0x202f)
 
 describe('Amount', () => {
   it('amountFormatsDecimalStringWithoutFloat', () => {
@@ -11,12 +12,12 @@ describe('Amount', () => {
     const negative = mount(Amount, { props: { value: '-1535.5', currency: 'BYN' } })
     const beyondFloat = mount(Amount, { props: { value: '12345678901234567.89', currency: 'USD' } })
 
-    expect(large.get('[data-test="amount-value"]').text()).toBe(`500${NBSP}000,00`)
+    expect(large.get('[data-test="amount-value"]').text()).toBe(`500${GROUP}000,00`)
     expect(large.get('[data-test="amount-currency"]').text()).toBe('BYN')
-    expect(large.text()).toBe(`500${NBSP}000,00${NBSP}BYN`)
-    expect(negative.get('[data-test="amount-value"]').text()).toBe(`−1${NBSP}535,50`)
+    expect(large.text()).toBe(`500${GROUP}000,00${NBSP}BYN`)
+    expect(negative.get('[data-test="amount-value"]').text()).toBe(`−1${GROUP}535,50`)
     expect(beyondFloat.get('[data-test="amount-value"]').text()).toBe(
-      `12${NBSP}345${NBSP}678${NBSP}901${NBSP}234${NBSP}567,89`,
+      `12${GROUP}345${GROUP}678${GROUP}901${GROUP}234${GROUP}567,89`,
     )
   })
 
