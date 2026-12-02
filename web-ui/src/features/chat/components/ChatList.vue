@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { formatDateTime } from '@/shared/format/datetime'
+import { computed } from 'vue'
+
+import { formatTime } from '@/shared/format/datetime'
 import { ru } from '@/shared/i18n/ru'
 import { useTheme } from '@/shared/theme/theme'
 import AppButton from '@/shared/ui/AppButton.vue'
@@ -7,11 +9,13 @@ import IconNewChat from '@/shared/ui/icons/IconNewChat.vue'
 import IconTheme from '@/shared/ui/icons/IconTheme.vue'
 import InlineNotice from '@/shared/ui/InlineNotice.vue'
 
+import { groupChatsByDay } from '../chatGroups'
 import { useChatStore } from '../store/chatStore'
 
 const emit = defineEmits<{ navigate: [] }>()
 const store = useChatStore()
 const { theme, toggleTheme } = useTheme()
+const groups = computed(() => groupChatsByDay(store.chats, new Date()))
 
 function startNewChat(): void {
   store.startNewChat()
@@ -42,24 +46,25 @@ function openChat(chatId: string): void {
       </InlineNotice>
       <p v-else-if="store.chats.length === 0" class="chats__empty">{{ ru.chat.noChats }}</p>
 
-      <ul v-if="store.chats.length > 0" class="chats__list">
-        <li v-for="chat in store.chats" :key="chat.chatId" class="chats__entry">
-          <button
-            type="button"
-            class="chats__item"
-            :class="{ 'chats__item--active': chat.chatId === store.activeChatId }"
-            :aria-current="chat.chatId === store.activeChatId ? 'true' : undefined"
-            :disabled="store.awaitingAgent"
-            data-test="chat-item"
-            @click="openChat(chat.chatId)"
-          >
-            <span class="chats__title">{{ chat.title === '' ? ru.chat.untitled : chat.title }}</span>
-            <time class="chats__time" :datetime="chat.updatedAt">
-              {{ formatDateTime(chat.updatedAt) }}
-            </time>
-          </button>
-        </li>
-      </ul>
+      <section v-for="group in groups" :key="group.label" class="chats__group">
+        <h3 class="chats__group-title" data-test="chat-group">{{ group.label }}</h3>
+        <ul class="chats__list">
+          <li v-for="chat in group.chats" :key="chat.chatId" class="chats__entry">
+            <button
+              type="button"
+              class="chats__item"
+              :class="{ 'chats__item--active': chat.chatId === store.activeChatId }"
+              :aria-current="chat.chatId === store.activeChatId ? 'true' : undefined"
+              :disabled="store.awaitingAgent"
+              data-test="chat-item"
+              @click="openChat(chat.chatId)"
+            >
+              <span class="chats__title">{{ chat.title === '' ? ru.chat.untitled : chat.title }}</span>
+              <time class="chats__time" :datetime="chat.updatedAt">{{ formatTime(chat.updatedAt) }}</time>
+            </button>
+          </li>
+        </ul>
+      </section>
     </nav>
 
     <button
@@ -85,6 +90,19 @@ function openChat(chatId: string): void {
 
 .chats__empty {
   font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.chats__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chats__group-title {
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
 }
 

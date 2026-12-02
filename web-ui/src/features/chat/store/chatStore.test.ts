@@ -1,5 +1,5 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { usePaymentStore } from '@/features/payment/store/paymentStore'
 import { ru } from '@/shared/i18n/ru'
@@ -37,6 +37,29 @@ describe('chatStore', () => {
     expect(store.messages.map((item) => item.text)).toEqual(['Какие у меня счета?', 'У вас 2 счёта.'])
     expect(store.announcement).toBe('У вас 2 счёта.')
     expect(store.pending).toBeNull()
+  })
+
+  describe('title reload', () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    it('reloadsChatListTwoSecondsAfterFirstAnswerOnly', async () => {
+      server.on('POST', MESSAGES_PATH, ok(exchange('Привет', { text: 'Здравствуйте.' })))
+      const store = useChatStore()
+      const listRequests = () => server.sent('GET', /^\/chats$/).length
+
+      await store.sendText('Привет')
+      await vi.advanceTimersByTimeAsync(0)
+      const afterAnswer = listRequests()
+      await vi.advanceTimersByTimeAsync(1999)
+      expect(listRequests()).toBe(afterAnswer)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(listRequests()).toBe(afterAnswer + 1)
+
+      await store.sendText('Ещё')
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(listRequests()).toBe(afterAnswer + 2)
+    })
   })
 
   it('ignoresBlankText', async () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
 import AccountsSheet from '@/features/overview/components/AccountsSheet.vue'
 import OtpDialog from '@/features/payment/components/OtpDialog.vue'
@@ -23,6 +23,12 @@ onMounted(async () => {
   const latest = chat.chats[0]
   if (chat.activeChatId === null && chat.messages.length === 0 && latest !== undefined) {
     await chat.openChat(latest.chatId)
+  }
+})
+
+watch(openSheet, (sheet) => {
+  if (sheet === 'history') {
+    void chat.loadChats()
   }
 })
 

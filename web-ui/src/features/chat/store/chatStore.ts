@@ -7,6 +7,9 @@ import type { Chat, ChatMessage, MessageExchange } from '@/shared/api/types'
 
 import { createChat, listChats, listMessages, sendMessage, sendVoice } from '../api/chatApi'
 
+/** The facade names a chat asynchronously after its first answer, so the list is reloaded once more later. */
+const TITLE_RELOAD_DELAY_MS = 2000
+
 export type OutgoingRequest = { kind: 'text'; text: string } | { kind: 'voice'; audio: Blob }
 
 export interface SendFailure {
@@ -128,12 +131,16 @@ export const useChatStore = defineStore('chat', () => {
     pending.value = { request, failure: null }
     try {
       const chatId = await ensureActiveChat()
+      const isFirstMessage = messages.value.length === 0
       const exchange = await exchangeWithAgent(chatId, request)
       pending.value = null
       if (activeChatId.value === chatId) {
         appendExchange(exchange)
       }
       void loadChats()
+      if (isFirstMessage) {
+        setTimeout(() => void loadChats(), TITLE_RELOAD_DELAY_MS)
+      }
     } catch (error) {
       pending.value = {
         request,
