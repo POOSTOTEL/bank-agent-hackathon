@@ -302,7 +302,9 @@ paths:
           description: |
             `INTENT_EXPIRED` - срок подтверждения истёк; `INTENT_ALREADY_FINAL` - намерение отменено или
             завершилось сбоем; `REQUISITES_MISMATCH` - хэш реквизитов не совпал со снимком;
-            `DOCUMENT_STATE_CONFLICT` - банк не принял подпись из-за статуса документа
+            `DOCUMENT_STATE_CONFLICT` - банк не принял подпись из-за статуса документа;
+            `CONFIRMATION_IN_PROGRESS` - подпись этого намерения уже выполняется (повторное нажатие),
+            намерение остаётся ожидающим до её результата
           content:
             application/problem+json:
               schema:

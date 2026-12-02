@@ -895,7 +895,7 @@ scenarios:
           limit: 5
       - final:
           kind: ANSWER
-          text: "Не удалось получить список платежей: ${steps[0].error.message} Попробуйте повторить запрос через минуту; пока могу показать остатки по счетам."
+          text: "Не удалось получить список платежей: ${steps[0].error.message} Пока могу показать остатки по счетам."
           gaps:
             - text: "Банк не вернул список платежей."
               impact: "Показать последние платежи сейчас нельзя."
@@ -912,6 +912,18 @@ scenarios:
     expected:
       tool: get_balances
       arguments: {}
+    chain:
+      - tool: get_balances
+        arguments: {}
+      - final:
+          kind: ANSWER
+          text: "Банк не вернул остаток по счёту ${steps[0].data.unavailable[0].account}: ${steps[0].data.unavailable[0].message}"
+          facts:
+            - text: "Счёт ${steps[0].data.unavailable[0].account} недоступен, причина ${steps[0].data.unavailable[0].reason}"
+              step: 0
+          gaps:
+            - text: "Нет остатков по счетам, на которые банк не ответил."
+              impact: "Итог по счетам посчитать нельзя, пока банк не ответит."
 
   # --- Операция 7. Объяснимость ----------------------------------------------------------------------------
 
@@ -935,7 +947,7 @@ scenarios:
         arguments: {}
       - final:
           kind: ANSWER
-          text: "На вопрос «${steps[0].data.userText}» я ответил по данным банка. Шаг ${steps[0].data.reply.steps[0].number}: ${steps[0].data.reply.steps[0].summary}. Вывод: ${steps[0].data.reply.text}"
+          text: "На вопрос «${steps[0].data.userText}» я ответил по данным банка. Шаг ${steps[0].data.reply.steps[1].number}: ${steps[0].data.reply.steps[1].summary}. Вывод: ${steps[0].data.reply.text}"
           facts:
             - text: "${steps[0].data.reply.facts[0].text}"
               step: 0
@@ -957,6 +969,12 @@ scenarios:
     expected:
       tool: get_reasoning_trace
       arguments: {}
+    chain:
+      - tool: get_reasoning_trace
+        arguments: {}
+      - final:
+          kind: ANSWER
+          text: "В запросе «${steps[0].data.userText}» не хватало данных, поэтому я задал уточняющий вопрос. ${steps[0].data.reply.clarificationReason}"
 
   - id: why-after-bank-error
     operation: 7
@@ -973,6 +991,16 @@ scenarios:
     expected:
       tool: get_reasoning_trace
       arguments: {}
+    chain:
+      - tool: get_reasoning_trace
+        arguments: {}
+      - final:
+          kind: ANSWER
+          text: "На вопрос «${steps[0].data.userText}» я запросил у банка список платежей (шаг ${steps[0].data.reply.steps[1].number}, ${steps[0].data.reply.steps[1].tool}), и банк ответил ошибкой: ${steps[0].data.reply.steps[1].error.message}"
+          facts:
+            - text: "Шаг ${steps[0].data.reply.steps[1].number} завершился ошибкой ${steps[0].data.reply.steps[1].error.code}"
+              step: 0
+          gapsFrom: "steps[0].data.reply.gaps"
 
   - id: why-data-source
     operation: 7

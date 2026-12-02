@@ -8,6 +8,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import io.opentelemetry.context.Context;
+import io.opentelemetry.context.ContextKey;
+import io.opentelemetry.context.Scope;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +20,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 class CallContextTaskDecoratorTest {
 
     private static final long TIMEOUT_SECONDS = 5;
+    private static final ContextKey<String> TRACE_MARK = ContextKey.named("trace-mark");
 
     private final CallContextTaskDecorator decorator = new CallContextTaskDecorator();
     private ExecutorService worker;
@@ -44,6 +48,32 @@ class CallContextTaskDecoratorTest {
 
         assertThat(seen.clientId).contains(2000000020L);
         assertThat(seen.chatId).contains("chat-17");
+        assertThat(seen.locale).isEqualTo(Locale.ENGLISH);
+    }
+
+    @Test
+    void carriesTheTraceContextToTheWorkerThread() throws Exception {
+        Seen seen = new Seen();
+        Runnable decorated;
+        try (Scope ignored = Context.current().with(TRACE_MARK, "turn-trace").makeCurrent()) {
+            decorated = decorator.decorate(seen::capture);
+        }
+
+        worker.submit(decorated).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+
+        assertThat(seen.traceMark).isEqualTo("turn-trace");
+    }
+
+    @Test
+    void fixesTheLanguageAtTheMomentOfDecoration() throws Exception {
+        Locale[] requestLocale = {Locale.ENGLISH};
+        LocaleContextHolder.setLocaleContext(() -> requestLocale[0]);
+        Seen seen = new Seen();
+        Runnable decorated = decorator.decorate(seen::capture);
+        requestLocale[0] = null;
+
+        worker.submit(decorated).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+
         assertThat(seen.locale).isEqualTo(Locale.ENGLISH);
     }
 
@@ -110,6 +140,7 @@ class CallContextTaskDecoratorTest {
         private Locale locale;
         private boolean localeContextPresent;
         private String failureSeen;
+        private String traceMark;
 
         private void capture() {
             clientId = CallContext.clientId();
@@ -117,6 +148,7 @@ class CallContextTaskDecoratorTest {
             locale = LocaleContextHolder.getLocale();
             localeContextPresent = LocaleContextHolder.getLocaleContext() != null;
             failureSeen = MDC.get("failureSeen");
+            traceMark = Context.current().get(TRACE_MARK);
         }
     }
 }
