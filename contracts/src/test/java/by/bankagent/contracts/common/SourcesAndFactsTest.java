@@ -19,6 +19,12 @@ class SourcesAndFactsTest {
     }
 
     @Test
+    void documentListSourceNamesTheBankMethodButNoSingleDocument() {
+        assertThat(SourceRef.paymentDocumentList()).isEqualTo(new SourceRef(
+                SourceType.PAYMENT_DOCUMENT, "GET /api/v1/clients/{id}/documents", null, null));
+    }
+
+    @Test
     void bankSourcesNameTheirMethodAndEntity() {
         assertThat(SourceRef.accountBalance("BY02BPSB30121962750139330010")).isEqualTo(new SourceRef(
                 SourceType.ACCOUNT_BALANCE, "GET /api/v1/accounts/{accountNumber}/balance",

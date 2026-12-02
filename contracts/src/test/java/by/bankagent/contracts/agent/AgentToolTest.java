@@ -8,12 +8,15 @@ import java.util.List;
 import by.bankagent.contracts.agent.tool.AgentTool;
 import by.bankagent.contracts.agent.tool.FindPaymentsParams;
 import by.bankagent.contracts.agent.tool.ForecastCashFlowParams;
+import by.bankagent.contracts.agent.tool.SummarizePaymentsParams;
 import by.bankagent.contracts.agent.tool.ToolError;
 import by.bankagent.contracts.agent.tool.ToolResult;
 import by.bankagent.contracts.common.SourceRef;
 import by.bankagent.contracts.forecast.ForecastRequest;
 import by.bankagent.contracts.payment.PaymentIntent;
 import by.bankagent.contracts.payment.PaymentSearchRequest;
+import by.bankagent.contracts.payment.PaymentSummaryRequest;
+import by.bankagent.contracts.payment.PaymentSummaryResponse;
 import by.bankagent.contracts.support.Components;
 import org.junit.jupiter.api.Test;
 
@@ -27,6 +30,7 @@ class AgentToolTest {
                 "get_balances",
                 "find_counterparties",
                 "find_payments",
+                "summarize_payments",
                 "prepare_payment",
                 "get_pending_payment",
                 "cancel_payment",
@@ -59,6 +63,13 @@ class AgentToolTest {
     void findPaymentsParametersMirrorTheSearchRequest() {
         assertThat(Components.jsonNames(FindPaymentsParams.class))
                 .isEqualTo(Components.jsonNames(PaymentSearchRequest.class));
+    }
+
+    @Test
+    void summarizePaymentsParametersMirrorTheSummaryRequest() {
+        assertThat(Components.jsonNames(SummarizePaymentsParams.class))
+                .isEqualTo(Components.jsonNames(PaymentSummaryRequest.class));
+        assertThat(AgentTool.SUMMARIZE_PAYMENTS.dataType()).isEqualTo(PaymentSummaryResponse.class);
     }
 
     @Test

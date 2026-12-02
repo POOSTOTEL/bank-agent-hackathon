@@ -11,6 +11,7 @@ import by.bankagent.contracts.payment.ConfirmPaymentRequest;
 import by.bankagent.contracts.payment.PaymentIntent;
 import by.bankagent.contracts.payment.PaymentProcessorApi;
 import by.bankagent.contracts.payment.PaymentSearchRequest;
+import by.bankagent.contracts.payment.PaymentSummaryRequest;
 import by.bankagent.contracts.payment.PreparePaymentRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,6 +34,12 @@ public final class PaymentApi {
 
     public ResultActions search(long clientId, PaymentSearchRequest request) throws Exception {
         return mockMvc.perform(asUser(clientId, post(PaymentProcessorApi.PAYMENT_SEARCH, clientId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(request)));
+    }
+
+    public ResultActions summarize(long clientId, PaymentSummaryRequest request) throws Exception {
+        return mockMvc.perform(asUser(clientId, post(PaymentProcessorApi.PAYMENT_SUMMARY, clientId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(request)));
     }

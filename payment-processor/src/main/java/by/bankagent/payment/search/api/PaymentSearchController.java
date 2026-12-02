@@ -3,6 +3,8 @@ package by.bankagent.payment.search.api;
 import by.bankagent.contracts.payment.PaymentProcessorApi;
 import by.bankagent.contracts.payment.PaymentSearchRequest;
 import by.bankagent.contracts.payment.PaymentSearchResponse;
+import by.bankagent.contracts.payment.PaymentSummaryRequest;
+import by.bankagent.contracts.payment.PaymentSummaryResponse;
 import by.bankagent.payment.search.PaymentSearch;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,5 +24,10 @@ class PaymentSearchController {
     @PostMapping(PaymentProcessorApi.PAYMENT_SEARCH)
     PaymentSearchResponse search(@PathVariable long clientId, @Valid @RequestBody PaymentSearchRequest request) {
         return search.search(clientId, request);
+    }
+
+    @PostMapping(PaymentProcessorApi.PAYMENT_SUMMARY)
+    PaymentSummaryResponse summarize(@PathVariable long clientId, @Valid @RequestBody PaymentSummaryRequest request) {
+        return search.summarize(clientId, request);
     }
 }

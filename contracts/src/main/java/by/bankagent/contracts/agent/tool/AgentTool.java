@@ -9,6 +9,7 @@ import by.bankagent.contracts.bankadapter.ClientProfile;
 import by.bankagent.contracts.forecast.ForecastResponse;
 import by.bankagent.contracts.payment.PaymentIntent;
 import by.bankagent.contracts.payment.PaymentSearchResponse;
+import by.bankagent.contracts.payment.PaymentSummaryResponse;
 import by.bankagent.contracts.retrieval.ResolveCounterpartyResponse;
 
 /**
@@ -21,6 +22,7 @@ public enum AgentTool {
     GET_BALANCES("get_balances", GetBalancesParams.class, BalancesResponse.class),
     FIND_COUNTERPARTIES("find_counterparties", FindCounterpartiesParams.class, ResolveCounterpartyResponse.class),
     FIND_PAYMENTS("find_payments", FindPaymentsParams.class, PaymentSearchResponse.class),
+    SUMMARIZE_PAYMENTS("summarize_payments", SummarizePaymentsParams.class, PaymentSummaryResponse.class),
     PREPARE_PAYMENT("prepare_payment", PreparePaymentParams.class, PaymentIntent.class),
     GET_PENDING_PAYMENT("get_pending_payment", GetPendingPaymentParams.class, PaymentIntent.class),
     CANCEL_PAYMENT("cancel_payment", CancelPaymentParams.class, PaymentIntent.class),

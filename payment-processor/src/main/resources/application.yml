@@ -29,6 +29,8 @@ payment-processor:
   search:
     default-limit: 20
     lookalike-suggestions: 3
+    # Сколько подходящих платежей складывается в один итог (summarize_payments); больше - итог помечается неполным.
+    summary-limit: 10000
   intent:
     time-to-live: 5m
     otp-attempts: 3

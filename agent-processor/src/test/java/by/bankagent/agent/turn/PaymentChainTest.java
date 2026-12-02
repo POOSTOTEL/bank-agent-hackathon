@@ -91,7 +91,7 @@ class PaymentChainTest extends IntegrationTest {
 
         List<AgentStepRequest> requests = llm.requests();
         assertThat(requests).hasSize(3);
-        assertThat(requests.getFirst().tools()).hasSize(10);
+        assertThat(requests.getFirst().tools()).hasSize(11);
         assertThat(requests.getFirst().context().clientName()).isEqualTo(TestData.CLIENT_NAME);
         assertThat(requests.getFirst().context().currentDate()).hasToString("2026-12-01");
         assertThat(requests.getFirst().context().pendingPayment()).isNull();
