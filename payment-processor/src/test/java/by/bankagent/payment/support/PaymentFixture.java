@@ -16,6 +16,7 @@ public final class PaymentFixture {
     private PaymentStatus status = PaymentStatus.EXECUTED;
     private @Nullable LocalDate documentDate = LocalDate.of(2026, 11, 10);
     private @Nullable Money amount = Money.parse("1450.00");
+    private @Nullable String currency = "BYN";
     private @Nullable String purpose = "Оплата по договору № 12";
     private @Nullable String payerAccount = Bank.ACCOUNT_MAIN;
     private @Nullable String recipientName = Bank.ALFA.name();
@@ -61,6 +62,11 @@ public final class PaymentFixture {
         return this;
     }
 
+    public PaymentFixture currency(@Nullable String value) {
+        currency = value;
+        return this;
+    }
+
     public PaymentFixture purpose(@Nullable String value) {
         purpose = value;
         return this;
@@ -96,7 +102,7 @@ public final class PaymentFixture {
     }
 
     public Payment build() {
-        return new Payment(documentId, status, null, documentDate, "2026" + documentId % 1000, amount, "BYN", purpose,
+        return new Payment(documentId, status, null, documentDate, "2026" + documentId % 1000, amount, currency, purpose,
                 payerAccount, "791006979", recipientName, recipientUnp, recipientAccount, recipientBankName,
                 recipientBankBic, "112", "1", "21", "1", reference, Instant.parse("2026-11-10T13:22:14Z"),
                 status == PaymentStatus.EXECUTED ? Instant.parse("2026-11-10T13:25:13Z") : null, false,

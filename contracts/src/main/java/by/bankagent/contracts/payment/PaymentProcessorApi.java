@@ -7,6 +7,8 @@ public final class PaymentProcessorApi {
 
     /** POST {@link PaymentSearchRequest}: {@link PaymentSearchResponse}. */
     public static final String PAYMENT_SEARCH = BASE_PATH + "/clients/{clientId}/payments/search";
+    /** POST {@link PaymentSummaryRequest}: {@link PaymentSummaryResponse}, totals over every matching payment. */
+    public static final String PAYMENT_SUMMARY = BASE_PATH + "/clients/{clientId}/payments/summary";
     /**
      * POST {@link PreparePaymentRequest}: 201 with {@link PaymentIntent}.
      * GET with {@link #PARAM_CHAT_ID}, {@link #PARAM_STATUS}: {@link PaymentIntentList}, newest first.

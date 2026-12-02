@@ -28,6 +28,11 @@ public record SourceRef(SourceType type, @Nullable String api, @Nullable String 
         return bank(SourceType.PAYMENT_DOCUMENT, BankOperation.DOCUMENT_LIST, Long.toString(documentId), reference);
     }
 
+    /** The client's whole list of payment documents, for a value computed over many of them, such as a total. */
+    public static SourceRef paymentDocumentList() {
+        return new SourceRef(SourceType.PAYMENT_DOCUMENT, BankOperation.DOCUMENT_LIST.signature(), null, null);
+    }
+
     public static SourceRef userRequest() {
         return new SourceRef(SourceType.USER_REQUEST, null, null, null);
     }
