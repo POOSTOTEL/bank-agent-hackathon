@@ -17,6 +17,14 @@ platform:
         base-url: http://localhost
         connect-timeout: ${admin-facade.health-timeout}
         read-timeout: ${admin-facade.health-timeout}
+      agent-processor:
+        base-url: ${AGENT_PROCESSOR_URL:http://localhost:8082}
+        connect-timeout: 2s
+        read-timeout: 10s
+      audit-service:
+        base-url: ${AUDIT_SERVICE_URL:http://localhost:8087}
+        connect-timeout: 2s
+        read-timeout: 10s
 
 admin-facade:
   # Полные адреса проверки состояния; порядок записей - порядок в ответе.
