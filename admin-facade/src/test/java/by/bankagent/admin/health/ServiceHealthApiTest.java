@@ -60,6 +60,8 @@ class ServiceHealthApiTest {
         SERVICES.stubFor(WireMock.get(urlEqualTo("/bank-adapter" + ACTUATOR_HEALTH))
                 .willReturn(aResponse().withStatus(503).withBody("{\"status\":\"DOWN\"}")));
 
+        warmUp();
+
         mockMvc.perform(get(HEALTH))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(8))
@@ -85,6 +87,8 @@ class ServiceHealthApiTest {
         SERVICES.stubFor(WireMock.get(urlEqualTo("/llm-service/health")).willReturn(okJson("{\"status\":\"UP\"}")
                 .withFixedDelay((int) SLOW_RESPONSE_MS)));
 
+        warmUp();
+
         mockMvc.perform(get(HEALTH))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[7].service").value("llm-service"))
@@ -92,5 +96,10 @@ class ServiceHealthApiTest {
                 .andExpect(jsonPath("$[7].latencyMs").value(greaterThanOrEqualTo(500)))
                 .andExpect(jsonPath("$[7].latencyMs").value(lessThan((int) SLOW_RESPONSE_MS)))
                 .andExpect(jsonPath("$[0].state").value("UP"));
+    }
+
+    // The first call pays for class loading and connection setup, which can exceed the short test timeout.
+    private void warmUp() throws Exception {
+        mockMvc.perform(get(HEALTH)).andExpect(status().isOk());
     }
 }
