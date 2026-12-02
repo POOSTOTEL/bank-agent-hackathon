@@ -267,12 +267,12 @@ Kafka: топик `audit.events.v1`, ключ - `chatId` (иначе `clientId`)
 
 | Задача | По умолчанию (open-source, воспроизводимо локально) | Конфигурация |
 |---|---|---|
-| Шаг агента | `deepseek/deepseek-v4.1-flash-1017` | `LLM_*`, `models.yaml` |
-| Эмбеддинги | `baai/bge-m3`, размерность 1024 | `EMBEDDING_*` |
-| Реранк | `qwen/qwen3-reranker-8b` | `RERANK_*` |
+| Шаг агента | Qwen3-4B (`Qwen/Qwen3-4B-GGUF`, Q4_K_M) на сервере llama.cpp `llm-local` | `LLM_*`, `models.yaml` |
+| Эмбеддинги | bge-m3 (`gpustack/bge-m3-GGUF`, Q8_0) на сервере llama.cpp `embedding-local`, размерность 1024 | `EMBEDDING_*` |
+| Реранк | нет: ранжирование по близости эмбеддингов | `RERANK_*` |
 | Распознавание речи | Whisper через OpenAI-совместимый `/audio/transcriptions` (локально - faster-whisper) | `STT_*` |
 
-В разработке все три модели доступны через один OpenAI-совместимый адрес (OpenRouter) с одним ключом; провайдер может не отдавать `/embeddings` или `/rerank`, поэтому у `llm-service` есть запасные пути (раздел 6.2 и задание T17). Для сравнения оператор добавляет в `models.yaml` профили других моделей.
+Данные банка (результаты инструментов) уходят модели, поэтому по разделу 5.2 ТЗ модели работают в закрытом контуре: серверы `llm-local` и `embedding-local` профиля `local-llm`, их адреса подставляются при пустых `LLM_*` и `EMBEDDING_*`. Внешний провайдер (например, OpenRouter) задаётся в `.env` только с письменного разрешения организаторов; сквозной тест `e2e/api/test_contour.py` падает, если адрес модели - не сервис стенда. Провайдер может не отдавать `/embeddings` или `/rerank`, поэтому у `llm-service` есть запасные пути (раздел 6.2 и задание T17). Для сравнения оператор добавляет в `models.yaml` профили других моделей.
 
 Сравнение моделей: `agent-processor` хранит эталонный набор сценариев (реплика, ожидаемый инструмент и параметры) и прогоняет первый шаг на выбранных профилях без исполнения инструментов. Результат по модели: доля верного выбора инструмента, доля верных параметров, задержка p50/p95, токены, стоимость, сбои.
 
@@ -289,7 +289,7 @@ Kafka: топик `audit.events.v1`, ключ - `chatId` (иначе `clientId`)
 
 ## 13. Развёртывание
 
-Один `docker-compose.yml` в корне, профили: по умолчанию - ядро системы, `observability` - `otel-lgtm`, `voice` - локальный сервис распознавания речи. Секреты и адреса моделей - в `.env` (образец `.env.example`). Обновление одного сервиса: `docker compose up -d --build <сервис>`. У каждого сервиса healthcheck; зависимости описаны через `depends_on: condition: service_healthy`.
+Один `docker-compose.yml` в корне, профили: по умолчанию - ядро системы, `observability` - `otel-lgtm`, `voice` - локальный сервис распознавания речи, `local-llm` - локальные серверы моделей (шаг агента на GPU NVIDIA, эмбеддинги на CPU). Секреты и адреса моделей - в `.env` (образец `.env.example`). Обновление одного сервиса: `docker compose up -d --build <сервис>`. У каждого сервиса healthcheck; зависимости описаны через `depends_on: condition: service_healthy`.
 
 Java-сервисы слушают внутри контейнера тот же порт, что указан в разделе 3; `bank-mock` - 8080 внутри и 8090 снаружи.
 
@@ -301,12 +301,12 @@ Java-сервисы слушают внутри контейнера тот же
 | `DB_USER`, `DB_PASSWORD` | сервисы с БД | имя роли сервиса; пароль из `.env` (`FACADE_DB_PASSWORD`, `AGENT_DB_PASSWORD`, `PAYMENT_DB_PASSWORD`, `RETRIEVAL_DB_PASSWORD`, `AUDIT_DB_PASSWORD`) |
 | `REDIS_HOST`, `REDIS_PORT` | `chat-facade`, `agent-processor` | `redis`, `6379` |
 | `KAFKA_BOOTSTRAP_SERVERS` | все Java-сервисы | `kafka:9092` |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | все сервисы | `http://otel-lgtm:4318` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | все сервисы | из `.env`: `http://otel-lgtm:4318` с профилем `observability`, иначе пусто (экспорт выключен) |
 | `BANK_BASE_URL` | `bank-adapter` | `http://bank-mock:8080` |
 | `BANK_ADAPTER_URL`, `PAYMENT_PROCESSOR_URL`, `FORECAST_PROCESSOR_URL`, `RETRIEVAL_PROCESSOR_URL`, `AGENT_PROCESSOR_URL`, `AUDIT_SERVICE_URL`, `LLM_SERVICE_URL` | вызывающие сервисы | `http://<сервис>:<порт>` |
 | `SESSION_TOKEN_SECRET`, `DEMO_CLIENT_IDS`, `DEMO_USER_ID` | `chat-facade` | из `.env`; `DEMO_USER_ID=30700047` |
-| `LLM_DEFAULT_PROFILE`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | `llm-service` | из `.env` |
-| `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | `llm-service` | из `.env`; размерность `1024` |
+| `LLM_DEFAULT_PROFILE`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | `llm-service` | из `.env`; пустые - `http://llm-local:8080/v1`, `qwen3-4b` |
+| `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS` | `llm-service` | из `.env`; пустые - `http://embedding-local:8080/v1`, `bge-m3`; размерность `1024` |
 | `RERANK_BASE_URL`, `RERANK_API_KEY`, `RERANK_MODEL` | `llm-service` | из `.env` |
 | `STT_BASE_URL`, `STT_API_KEY`, `STT_MODEL` | `llm-service` | из `.env` |
 
