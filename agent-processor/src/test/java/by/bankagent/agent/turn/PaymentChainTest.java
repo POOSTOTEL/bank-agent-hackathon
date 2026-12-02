@@ -187,7 +187,8 @@ class PaymentChainTest extends IntegrationTest {
         assertThat(prepare.status()).isEqualTo(StepStatus.FAILED);
         assertThat(prepare.error().code()).isEqualTo("NEGATIVE_AMOUNT_REQUESTED");
         assertThat(prepare.error().message()).isEqualTo(
-                "Пользователь указал отрицательную сумму -500.00. Платёж на такую сумму невозможен: "
+                "Пользователь указал отрицательную сумму -500.00. Это проверка ассистента, запрос в банк не "
+                        + "отправлялся. Платёж на такую сумму невозможен: "
                         + "попросите указать положительную сумму.");
         assertThat(prepare.error().retryable()).isFalse();
         assertThat(llm.requests().get(1).messages().getLast().content())

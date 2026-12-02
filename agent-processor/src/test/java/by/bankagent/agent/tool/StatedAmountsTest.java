@@ -50,6 +50,53 @@ class StatedAmountsTest {
     }
 
     @Test
+    void takesDashWithSpaceAfterItForSeparatorNotMinus() {
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("Отправь - 900 Альфе"))).isFalse();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("Отправь – 900 Альфе"))).isFalse();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("Альфе — 900 рублей"))).isFalse();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("-  900 Альфе"))).isFalse();
+    }
+
+    @Test
+    void takesSignWrittenRightBeforeNumberForMinus() {
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("-900 Альфе"))).isTrue();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("Отправь –900 Альфе"))).isTrue();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("Сумма: (-900)"))).isTrue();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("переведи минус900"))).isTrue();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("1000.50"), List.of("переведи -1 000,50"))).isTrue();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("1000.50"), List.of("переведи -1 000.50"))).isTrue();
+    }
+
+    @Test
+    void doesNotTakeArithmeticOrPlusSignForMinus() {
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("100"), List.of("Переведи 1000-100 Альфе"))).isFalse();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("100"), List.of("Переведи 1000 - 100 Альфе"))).isFalse();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("Переведи +900 Альфе"))).isFalse();
+    }
+
+    @Test
+    void acceptsAmountOnceTheUserConfirmedItAfterTheMinus() {
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("Отправь -900 Альфе", "Подтверждаю")))
+                .isFalse();
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), List.of("Отправь -900 Альфе", "Да, верно!")))
+                .isFalse();
+        assertThat(StatedAmounts.negatedByUser(
+                new BigDecimal("900"), List.of("Отправь -900 Альфе", "Да, я имел в виду Дельту"))).isTrue();
+    }
+
+    @Test
+    void keepsAmountOfTheWholeClarificationDialog() {
+        List<String> userTexts = List.of(
+                "Кому я могу отправить деньги?",
+                "Отправь - 900 Альфе",
+                "Да, я имел в виду Дельту",
+                "Подтверждаю",
+                "Назначение платежа - оплата за поставку детских кроватей");
+
+        assertThat(StatedAmounts.negatedByUser(new BigDecimal("900"), userTexts)).isFalse();
+    }
+
+    @Test
     void leavesNegativeAmountOfTheModelToThePaymentService() {
         assertThat(StatedAmounts.negatedByUser(new BigDecimal("-500"), List.of("Переведи -500"))).isFalse();
     }
