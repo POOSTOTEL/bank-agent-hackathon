@@ -8,6 +8,8 @@ import { closeSession, createSession, fetchDemoClients } from '../api/sessionApi
 
 const STORAGE_KEY = 'bank-agent.session'
 const CLIENT_BUSY = 'CLIENT_BUSY'
+/** The host owns the token's lifetime; the facade answers 401 when it ends. */
+const HOST_SESSION_EXPIRES_AT = '9999-12-31T23:59:59Z'
 
 function isSession(value: unknown): value is Session {
   if (typeof value !== 'object' || value === null) {
@@ -51,23 +53,35 @@ export const useSessionStore = defineStore('session', () => {
 
   const isAuthenticated = computed(() => session.value !== null)
 
-  function setSession(next: Session | null): void {
+  function setSession(next: Session | null, persist = true): void {
     session.value = next
     setSessionToken(next?.token ?? null)
     if (next === null) {
       window.sessionStorage.removeItem(STORAGE_KEY)
-    } else {
+    } else if (persist) {
       window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     }
   }
 
-  /** Restores the session of this browser tab and starts reacting to rejected tokens. */
-  function restore(): void {
-    setSession(readStoredSession())
+  /**
+   * Restores the session of this browser tab and starts reacting to rejected tokens. An embedded
+   * module takes its session from the host only, so it does not read a stored demo session.
+   */
+  function restore(fromStorage = true): void {
+    setSession(fromStorage ? readStoredSession() : null)
     setUnauthorizedHandler(() => {
       expired.value = true
       setSession(null)
     })
+  }
+
+  /**
+   * Uses the token the embedding host issued. The client is unknown to the module, so the session
+   * carries no name, and it is not stored: the host passes the token again on every start.
+   */
+  function startHostSession(token: string): void {
+    setSession({ token, clientId: 0, userId: 0, clientName: '', expiresAt: HOST_SESSION_EXPIRES_AT }, false)
+    expired.value = false
   }
 
   async function loadClients(): Promise<void> {
@@ -119,6 +133,7 @@ export const useSessionStore = defineStore('session', () => {
     expired,
     isAuthenticated,
     restore,
+    startHostSession,
     loadClients,
     signIn,
     signOut,

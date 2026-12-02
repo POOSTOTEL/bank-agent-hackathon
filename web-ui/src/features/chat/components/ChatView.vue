@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 
 import AccountsSheet from '@/features/overview/components/AccountsSheet.vue'
 import OtpDialog from '@/features/payment/components/OtpDialog.vue'
+import { exitModule } from '@/features/embed/embedMode'
 import { useSessionStore } from '@/features/session/store/sessionStore'
 import { ru } from '@/shared/i18n/ru'
 import BottomSheet from '@/shared/ui/BottomSheet.vue'
@@ -27,14 +28,14 @@ onMounted(async () => {
 
 /** Outside the bank's app the module is left by ending the demo session: it frees the client. */
 function closeModule(): void {
-  session.signOut()
+  exitModule(() => void session.signOut())
 }
 </script>
 
 <template>
   <div class="chat-page">
     <ModuleHeader
-      :client-name="session.session?.clientName ?? null"
+      :client-name="session.session?.clientName || null"
       :new-chat-disabled="chat.awaitingAgent"
       @close="closeModule"
       @open-accounts="openSheet = 'accounts'"

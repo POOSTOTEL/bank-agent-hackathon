@@ -83,7 +83,7 @@ function clientTypeLabel(type: ClientType | null): string {
   justify-content: center;
   min-height: 100dvh;
   padding: var(--space-4);
-  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  padding-bottom: max(var(--space-4), var(--safe-area-bottom));
 }
 
 .login__card {

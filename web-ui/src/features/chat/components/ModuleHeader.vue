@@ -77,7 +77,7 @@ function leaveModule(): void {
   min-height: var(--size-header);
   padding: var(--space-1) var(--space-2);
   /* In a browser without the bank's app around it the status bar of the phone can overlap. */
-  padding-top: max(var(--space-1), env(safe-area-inset-top));
+  padding-top: max(var(--space-1), var(--safe-area-top));
 }
 
 .module-header__heading {

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Тестовая страница-хост</title>
+    <style>
+      body { display: flex; gap: 16px; margin: 16px; font: 14px/1.4 system-ui, sans-serif; }
+      iframe { flex: none; width: 390px; height: 760px; border: 1px solid #999; border-radius: 12px; }
+      pre { flex: 1; min-width: 0; margin: 0; padding: 8px; overflow: auto; background: #f3f3f3; }
+      label { display: block; margin-bottom: 8px; }
+    </style>
+  </head>
+  <body>
+    <iframe id="module" title="Модуль ассистента"></iframe>
+    <div>
+      <label>Клиент (clientId) <input id="client" value="2000000020" /></label>
+      <label>Тема
+        <select id="theme"><option>light</option><option>dark</option></select>
+      </label>
+      <p>События модуля:</p>
+      <pre id="log"></pre>
+    </div>
+    <script>
+      // Stands in for the bank app: it issues a token, waits for module.ready and answers with host.init.
+      const frame = document.getElementById('module')
+      const log = document.getElementById('log')
+      const print = (text) => { log.textContent += text + '\n' }
+
+      async function issueToken() {
+        const response = await fetch('/api/v1/sessions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientId: Number(document.getElementById('client').value) }),
+        })
+        if (!response.ok) {
+          throw new Error('sessions: HTTP ' + response.status)
+        }
+        return (await response.json()).token
+      }
+
+      window.addEventListener('message', async (event) => {
+        if (event.origin !== location.origin || event.source !== frame.contentWindow) {
+          return
+        }
+        print('module -> host: ' + JSON.stringify(event.data))
+        if (event.data.type === 'module.ready') {
+          try {
+            const init = {
+              type: 'host.init',
+              token: await issueToken(),
+              theme: document.getElementById('theme').value,
+              locale: 'ru',
+              safeArea: { top: 24, bottom: 16 },
+            }
+            frame.contentWindow.postMessage(init, location.origin)
+            print('host -> module: host.init (theme ' + init.theme + ')')
+          } catch (error) {
+            print('host.init not sent: ' + error.message)
+          }
+        } else if (event.data.type === 'module.close') {
+          frame.src = 'about:blank'
+          print('host closed the module view')
+        }
+      })
+
+      frame.src = '/app/?embed=1&theme=' + document.getElementById('theme').value + '&locale=ru'
+    </script>
+  </body>
+</html>

@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 
+import { useEmbedded } from '@/features/embed/useEmbedded'
+import { useSessionStore } from '@/features/session/store/sessionStore'
+import { ru } from '@/shared/i18n/ru'
 import { useVisualViewport } from '@/shared/ui/useVisualViewport'
 
 const viewport = useVisualViewport()
+const embedded = useEmbedded()
+const session = useSessionStore()
 </script>
 
 <template>
   <div class="module" :style="viewport">
-    <RouterView />
+    <RouterView v-if="!embedded || session.isAuthenticated" />
+    <p v-else class="module__waiting" role="status">{{ ru.embed.waitingForHost }}</p>
   </div>
 </template>
 
@@ -26,6 +32,11 @@ const viewport = useVisualViewport()
   max-width: var(--size-module);
   height: var(--viewport-height, 100dvh);
   margin: 0 auto;
+}
+
+.module__waiting {
+  margin: auto;
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 768px) {

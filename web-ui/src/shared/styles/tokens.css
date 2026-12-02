@@ -89,6 +89,9 @@
   --size-touch: 44px;
   --size-header: 56px;
   --size-module: 480px;
+  /* Browsers fill these from the device; an embedding host overrides them from host.init. */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
   --size-icon: 1.375rem;
   --size-status-dot: 0.5rem;
   --size-handle-width: 2.5rem;

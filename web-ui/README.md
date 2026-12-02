@@ -24,6 +24,7 @@
 | Переменная | Где | Значение |
 |---|---|---|
 | `VITE_FAKE_FACADE` | сборка Vite | `true` - запросы к `/api/v1` обслуживает поддельный фасад в браузере (`src/fake-facade`). Включается режимом `--mode fake` (файл `.env.fake`). В обычную сборку код подделки не попадает |
+| `VITE_HOST_ORIGINS` | сборка Vite | Origin хостов WebView через запятую; пусто - только свой origin. См. [EMBEDDING.md](EMBEDDING.md) |
 | `FACADE_URL` | `npm run dev` | Адрес chat-facade для прокси разработки |
 
 Язык интерфейса - русский: заголовок `Accept-Language: ru`, тексты в `src/shared/i18n/ru.ts`. Выбранная тема хранится в `localStorage`, до выбора берётся системная, сессия - в `sessionStorage` вкладки.

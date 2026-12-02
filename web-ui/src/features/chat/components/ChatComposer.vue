@@ -128,7 +128,7 @@ function onEnter(event: KeyboardEvent): void {
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   /* The home indicator of a phone must not overlap the controls. */
-  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  padding-bottom: max(var(--space-3), var(--safe-area-bottom));
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 }

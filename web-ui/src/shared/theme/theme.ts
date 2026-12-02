@@ -15,21 +15,22 @@ function initialTheme(): Theme {
 
 const theme = ref<Theme>('light')
 
-function apply(next: Theme): void {
+/** Sets the theme for this page load only; the stored preference is untouched. */
+export function applyTheme(next: Theme): void {
   theme.value = next
   document.documentElement.dataset.theme = next
 }
 
 /** Applies the stored theme, or the system one on the first visit. */
 export function initTheme(): void {
-  apply(initialTheme())
+  applyTheme(initialTheme())
 }
 
 export function useTheme(): { theme: Ref<Theme>; toggleTheme: () => void } {
   function toggleTheme(): void {
     const next: Theme = theme.value === 'dark' ? 'light' : 'dark'
     window.localStorage.setItem(STORAGE_KEY, next)
-    apply(next)
+    applyTheme(next)
   }
   return { theme, toggleTheme }
 }

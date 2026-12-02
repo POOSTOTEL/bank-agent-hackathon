@@ -86,6 +86,9 @@ export const ru = {
     openHistory: 'История чатов',
     openAccounts: 'Мои счета',
   },
+  embed: {
+    waitingForHost: 'Ожидаем данные от приложения банка…',
+  },
   chat: {
     title: 'Чат с ассистентом',
     feedLabel: 'Сообщения',

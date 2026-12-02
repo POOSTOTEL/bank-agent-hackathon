@@ -95,7 +95,7 @@ useFocusTrap(
   background: var(--color-surface);
   box-shadow: var(--shadow-overlay);
   /* The home indicator of a phone must not cover the last control of the sheet. */
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-area-bottom);
 }
 
 .sheet:focus {
