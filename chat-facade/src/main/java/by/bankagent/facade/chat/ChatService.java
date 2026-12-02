@@ -12,14 +12,22 @@ import by.bankagent.contracts.common.FieldViolation;
 import by.bankagent.contracts.common.ProblemProperties;
 import by.bankagent.facade.FacadeTexts;
 import by.bankagent.facade.chat.infra.ChatStore;
+import by.bankagent.facade.chat.infra.LlmTitleClient;
 import by.bankagent.facade.chat.infra.MessageStore;
+import by.bankagent.platform.context.CallContextTaskDecorator;
 import by.bankagent.platform.error.ApiException;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /** Chats of a client and their history. Every read checks that the chat belongs to the client. */
 @Service
 public class ChatService {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatService.class);
 
     private static final int LISTED_CHATS_LIMIT = 100;
     private static final String DEFAULT_TITLE_KEY = "chat.default-title";
@@ -29,13 +37,21 @@ public class ChatService {
     private final ChatStore chats;
     private final MessageStore messages;
     private final FacadeTexts texts;
+    private final LlmTitleClient titleClient;
     private final Clock clock;
+    private final Counter titleFailures;
+    private final CallContextTaskDecorator callContext = new CallContextTaskDecorator();
 
-    public ChatService(ChatStore chats, MessageStore messages, FacadeTexts texts, Clock clock) {
+    public ChatService(
+            ChatStore chats, MessageStore messages, FacadeTexts texts, LlmTitleClient titleClient, Clock clock,
+            MeterRegistry meters) {
         this.chats = chats;
         this.messages = messages;
         this.texts = texts;
+        this.titleClient = titleClient;
         this.clock = clock;
+        this.titleFailures = Counter.builder("chat.title.failures")
+                .description("Chat titles the model did not provide").register(meters);
     }
 
     /**
@@ -43,10 +59,32 @@ public class ChatService {
      */
     public Chat create(long clientId, @Nullable String title) {
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        String chosenTitle = title == null || title.isBlank() ? texts.text(DEFAULT_TITLE_KEY) : title.strip();
-        Chat chat = new Chat(UUID.randomUUID(), clientId, chosenTitle, now, now);
+        boolean chosenByUser = title != null && !title.isBlank();
+        String chosenTitle = chosenByUser ? title.strip() : texts.text(DEFAULT_TITLE_KEY);
+        TitleSource source = chosenByUser ? TitleSource.USER : TitleSource.DEFAULT;
+        Chat chat = new Chat(UUID.randomUUID(), clientId, chosenTitle, source, now, now);
         chats.insert(chat);
         return chat;
+    }
+
+    /**
+     * Asks the model, in the background, to summarize the first message of the chat and the agent's answer. It is
+     * asked once per chat: the first caller wins, later ones and chats titled by the user do nothing. A failure
+     * leaves the title as it is.
+     */
+    public void requestModelTitle(UUID chatId, String agentText, @Nullable String modelProfile) {
+        if (!chats.claimModelTitle(chatId)) {
+            return;
+        }
+        Thread.ofVirtual().start(callContext.decorate(() -> {
+            try {
+                String firstMessage = messages.firstUserText(chatId).orElseThrow();
+                chats.titleFromModel(chatId, titleClient.title(firstMessage, agentText, modelProfile));
+            } catch (RuntimeException failure) {
+                titleFailures.increment();
+                log.warn("Title was not obtained, the first message stays the title: {}", failure.toString());
+            }
+        }));
     }
 
     /** The most recently updated chats of the client. */

@@ -73,6 +73,17 @@ public class MessageStore {
         return new MessagePage(chronological(pageRows), nextBefore);
     }
 
+    /** Text of the first message the user wrote in the chat. */
+    public Optional<String> firstUserText(UUID chatId) {
+        return jdbc.sql("""
+                        select text from chat_message where chat_id = :chatId and role = 'USER'
+                        order by created_at, seq limit 1
+                        """)
+                .param("chatId", chatId)
+                .query(String.class)
+                .optional();
+    }
+
     /** The latest {@code count} messages of the chat in chronological order. */
     public List<ChatMessage> latest(UUID chatId, int count) {
         return chronological(latestRows(chatId, count));

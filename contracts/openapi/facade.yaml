@@ -575,6 +575,7 @@ components:
           type: string
         title:
           type: string
+          description: Заголовок; до первого ответа - начало первой реплики
         createdAt:
           type: string
           format: date-time

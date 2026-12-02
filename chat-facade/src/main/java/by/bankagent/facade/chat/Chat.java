@@ -8,5 +8,5 @@ import java.util.UUID;
  *
  * @param updatedAt time of the latest message, or of creation while the chat is empty
  */
-public record Chat(UUID chatId, long clientId, String title, Instant createdAt, Instant updatedAt) {
+public record Chat(UUID chatId, long clientId, String title, TitleSource titleSource, Instant createdAt, Instant updatedAt) {
 }

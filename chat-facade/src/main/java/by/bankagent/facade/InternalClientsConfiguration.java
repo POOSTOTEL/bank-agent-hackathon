@@ -2,6 +2,7 @@ package by.bankagent.facade;
 
 import by.bankagent.facade.agent.AgentProcessorClient;
 import by.bankagent.facade.bank.BankAdapterClient;
+import by.bankagent.facade.chat.infra.LlmTitleClient;
 import by.bankagent.facade.payment.PaymentProcessorClient;
 import by.bankagent.facade.speech.SpeechRecognizer;
 import by.bankagent.platform.http.RestClientFactory;
@@ -30,5 +31,11 @@ class InternalClientsConfiguration {
     @Bean
     SpeechRecognizer speechRecognizer(RestClientFactory factory) {
         return new SpeechRecognizer(factory.internalService("llm-service").build());
+    }
+
+    /** A client of its own: unlike speech recognition, a title must not hold anyone for long. */
+    @Bean
+    LlmTitleClient llmTitleClient(RestClientFactory factory) {
+        return new LlmTitleClient(factory.internalService("llm-title").build());
     }
 }

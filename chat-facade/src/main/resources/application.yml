@@ -47,6 +47,11 @@ platform:
         base-url: ${LLM_SERVICE_URL:http://localhost:8000}
         connect-timeout: 2s
         read-timeout: 60s
+      # Заголовок чата - мелочь: не дожидаемся модели дольше 5 с, заголовок остаётся прежним.
+      llm-title:
+        base-url: ${LLM_SERVICE_URL:http://localhost:8000}
+        connect-timeout: 2s
+        read-timeout: 5s
 
 chat-facade:
   session-token-secret: ${SESSION_TOKEN_SECRET:local-development-session-token-secret}

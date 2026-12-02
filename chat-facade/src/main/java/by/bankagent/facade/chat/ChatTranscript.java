@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import by.bankagent.contracts.agent.ConversationMessage;
+import by.bankagent.contracts.agent.ConversationRole;
 import by.bankagent.facade.FacadeProperties;
 import by.bankagent.facade.chat.infra.ChatContextCache;
 import by.bankagent.facade.chat.infra.ChatStore;
@@ -37,12 +38,18 @@ public class ChatTranscript {
         this.contextSize = properties.context().size();
     }
 
-    /** Stores the message and makes it the latest one of its chat. */
+    /**
+     * Stores the message and makes it the latest one of its chat. The first user message also gives the chat
+     * its provisional title.
+     */
     public ChatMessage append(ChatMessage message) {
         partitions.ensureFor(message.createdAt());
         transaction.executeWithoutResult(status -> {
             messages.insert(message);
             chats.touch(message.chatId(), message.createdAt());
+            if (message.role() == ConversationRole.USER) {
+                chats.titleFromFirstMessage(message.chatId(), ChatTitles.fromFirstMessage(message.text()));
+            }
         });
         cache.append(message.chatId(), message.toConversationMessage());
         return message;

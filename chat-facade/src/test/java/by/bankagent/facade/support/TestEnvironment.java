@@ -1,5 +1,8 @@
 package by.bankagent.facade.support;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
@@ -17,10 +20,18 @@ public final class TestEnvironment {
     public static final WireMockServer AGENT = startedServer();
     public static final WireMockServer PAYMENTS = startedServer();
     public static final WireMockServer BANK_ADAPTER = startedServer();
+    public static final WireMockServer LLM_TITLES = startedServer();
     public static final FakeSpeechService SPEECH = new FakeSpeechService();
 
     public static final int AGENT_READ_TIMEOUT_MS = 1_500;
+    public static final int TITLE_READ_TIMEOUT_MS = 800;
     public static final long MAX_AUDIO_BYTES = 40L * 1024 * 1024;
+
+    /** What title requests get unless a test says otherwise, so that background title calls do not fail with 404. */
+    private static final String DEFAULT_TITLE_ANSWER = """
+            {"title": "Заголовок", "usage": {"profile": "default", "model": "m", "promptVersion": "chat_title_v1",
+             "promptTokens": 1, "completionTokens": 1, "latencyMs": 1}}
+            """;
 
     private static final int REDIS_PORT = 6379;
 
@@ -52,6 +63,8 @@ public final class TestEnvironment {
         registry.add("platform.http.clients.payment-processor.base-url", PAYMENTS::baseUrl);
         registry.add("platform.http.clients.bank-adapter.base-url", BANK_ADAPTER::baseUrl);
         registry.add("platform.http.clients.llm-service.base-url", SPEECH::baseUrl);
+        registry.add("platform.http.clients.llm-title.base-url", LLM_TITLES::baseUrl);
+        registry.add("platform.http.clients.llm-title.read-timeout", () -> TITLE_READ_TIMEOUT_MS + "ms");
         registry.add("chat-facade.max-audio-size", () -> MAX_AUDIO_BYTES + "B");
         registry.add("chat-facade.demo-client-ids", () -> "2000000020,2000000021,2000000099");
         registry.add("chat-facade.occupancy.max-sessions", () -> MAX_SESSIONS);
@@ -61,6 +74,8 @@ public final class TestEnvironment {
         AGENT.resetAll();
         PAYMENTS.resetAll();
         BANK_ADAPTER.resetAll();
+        LLM_TITLES.resetAll();
+        LLM_TITLES.stubFor(post(urlEqualTo("/v1/chat-title")).atPriority(10).willReturn(okJson(DEFAULT_TITLE_ANSWER)));
         SPEECH.reset();
     }
 

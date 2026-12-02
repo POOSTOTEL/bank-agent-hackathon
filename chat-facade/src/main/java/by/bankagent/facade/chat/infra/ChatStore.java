@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import by.bankagent.facade.chat.Chat;
+import by.bankagent.facade.chat.TitleSource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -17,7 +18,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class ChatStore {
 
-    private static final String COLUMNS = "chat_id, client_id, title, created_at, updated_at";
+    private static final String COLUMNS = "chat_id, client_id, title, title_source, created_at, updated_at";
 
     private final JdbcClient jdbc;
 
@@ -27,12 +28,13 @@ public class ChatStore {
 
     public void insert(Chat chat) {
         jdbc.sql("""
-                        insert into chat (chat_id, client_id, title, created_at, updated_at)
-                        values (:chatId, :clientId, :title, :createdAt, :updatedAt)
+                        insert into chat (chat_id, client_id, title, title_source, created_at, updated_at)
+                        values (:chatId, :clientId, :title, :titleSource, :createdAt, :updatedAt)
                         """)
                 .param("chatId", chat.chatId())
                 .param("clientId", chat.clientId())
                 .param("title", chat.title())
+                .param("titleSource", chat.titleSource().name())
                 .param("createdAt", timestamp(chat.createdAt()))
                 .param("updatedAt", timestamp(chat.updatedAt()))
                 .update();
@@ -66,6 +68,43 @@ public class ChatStore {
                 .update();
     }
 
+    /** Gives a chat that has no title of its own the beginning of its first message; any other chat is left as is. */
+    public void titleFromFirstMessage(UUID chatId, String title) {
+        jdbc.sql("""
+                        update chat set title = :title, title_source = 'FIRST_MESSAGE'
+                        where chat_id = :chatId and title_source = 'DEFAULT'
+                        """)
+                .param("title", title)
+                .param("chatId", chatId)
+                .update();
+    }
+
+    /**
+     * Takes the one right to ask the model for the title of the chat.
+     *
+     * @return true for the single caller that got it; false when the model was already asked or the title is not
+     *         the provisional one
+     */
+    public boolean claimModelTitle(UUID chatId) {
+        return jdbc.sql("""
+                        update chat set title_requested = true
+                        where chat_id = :chatId and title_source = 'FIRST_MESSAGE' and not title_requested
+                        """)
+                .param("chatId", chatId)
+                .update() == 1;
+    }
+
+    /** Replaces a provisional title; the condition keeps a title the user has chosen meanwhile. */
+    public void titleFromModel(UUID chatId, String title) {
+        jdbc.sql("""
+                        update chat set title = :title, title_source = 'MODEL'
+                        where chat_id = :chatId and title_source in ('DEFAULT', 'FIRST_MESSAGE')
+                        """)
+                .param("title", title)
+                .param("chatId", chatId)
+                .update();
+    }
+
     static OffsetDateTime timestamp(Instant instant) {
         return instant.atOffset(ZoneOffset.UTC);
     }
@@ -79,6 +118,7 @@ public class ChatStore {
                 row.getObject("chat_id", UUID.class),
                 row.getLong("client_id"),
                 row.getString("title"),
+                TitleSource.valueOf(row.getString("title_source")),
                 instant(row, "created_at"),
                 instant(row, "updated_at"));
     }

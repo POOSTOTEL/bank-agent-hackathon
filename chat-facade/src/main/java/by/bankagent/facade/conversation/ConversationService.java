@@ -8,6 +8,7 @@ import by.bankagent.contracts.agent.AgentReply;
 import by.bankagent.contracts.agent.ConversationMessage;
 import by.bankagent.contracts.agent.ConversationRole;
 import by.bankagent.contracts.agent.TurnRequest;
+import by.bankagent.contracts.agent.TurnStatus;
 import by.bankagent.contracts.audit.AuditEventType;
 import by.bankagent.contracts.audit.MessageChannel;
 import by.bankagent.contracts.audit.UserMessagePayload;
@@ -15,6 +16,7 @@ import by.bankagent.facade.agent.AgentGateway;
 import by.bankagent.facade.chat.AgentMessageRecorder;
 import by.bankagent.facade.chat.Chat;
 import by.bankagent.facade.chat.ChatMessage;
+import by.bankagent.facade.chat.ChatService;
 import by.bankagent.facade.chat.ChatTranscript;
 import by.bankagent.facade.payment.PaymentIntentService;
 import by.bankagent.platform.audit.AuditPublisher;
@@ -34,6 +36,7 @@ public class ConversationService {
 
     private static final Logger log = LoggerFactory.getLogger(ConversationService.class);
 
+    private final ChatService chats;
     private final ChatTranscript transcript;
     private final PaymentIntentService intents;
     private final AgentGateway agent;
@@ -42,8 +45,9 @@ public class ConversationService {
     private final Clock clock;
 
     public ConversationService(
-            ChatTranscript transcript, PaymentIntentService intents, AgentGateway agent,
+            ChatService chats, ChatTranscript transcript, PaymentIntentService intents, AgentGateway agent,
             AgentMessageRecorder recorder, AuditPublisher audit, Clock clock) {
+        this.chats = chats;
         this.transcript = transcript;
         this.intents = intents;
         this.agent = agent;
@@ -68,7 +72,11 @@ public class ConversationService {
                 new UserMessagePayload(userMessage.messageId().toString(), text, channel));
 
         TurnRequest turn = new TurnRequest(chat.clientId(), chat.chatId().toString(), text, modelProfile, history);
-        return new Exchange(eventMessages, userMessage, askAgent(chat, turn));
+        ChatMessage agentMessage = askAgent(chat, turn);
+        if (agentMessage.status() != TurnStatus.FAILED) {
+            chats.requestModelTitle(chat.chatId(), agentMessage.text(), modelProfile);
+        }
+        return new Exchange(eventMessages, userMessage, agentMessage);
     }
 
     private ChatMessage askAgent(Chat chat, TurnRequest turn) {
