@@ -191,17 +191,18 @@ class SearchAndFailuresTest extends IntegrationTest {
 
     @Test
     void unavailableModelEndsTheTurnWithAReadableAnswer() throws Exception {
-        llmScript().thenFails(503, "LLM_UNAVAILABLE", "Модель временно недоступна.", true);
+        String llmServiceDetail = "Модель сейчас недоступна. Попробуйте повторить запрос через минуту.";
+        llmScript().thenFails(503, "LLM_UNAVAILABLE", llmServiceDetail, true);
 
         AgentReply reply = turn("Какой у меня баланс?");
 
         assertThat(reply.status()).isEqualTo(TurnStatus.FAILED);
         assertThat(reply.errorCode()).isEqualTo("LLM_UNAVAILABLE");
-        assertThat(reply.text()).isEqualTo("Не удалось обработать запрос. Модель временно недоступна. "
+        assertThat(reply.text()).isEqualTo("Не удалось обработать запрос. Языковая модель временно недоступна. "
                 + "Данные из банка получить не успел. Попробуйте повторить запрос через минуту.");
         assertThat(reply.steps().getLast().status()).isEqualTo(StepStatus.FAILED);
         assertThat(audit.payloads(AuditEventType.ERROR, ErrorPayload.class))
-                .containsExactly(new ErrorPayload("LLM_UNAVAILABLE", "Модель временно недоступна.", 503, true, "turn"));
+                .containsExactly(new ErrorPayload("LLM_UNAVAILABLE", llmServiceDetail, 503, true, "turn"));
         assertThat(audit.payloads(AuditEventType.LLM_CALL, LlmCallPayload.class))
                 .extracting(LlmCallPayload::outcome, LlmCallPayload::errorCode)
                 .containsExactly(org.assertj.core.groups.Tuple.tuple(LlmCallOutcome.ERROR, "LLM_UNAVAILABLE"));

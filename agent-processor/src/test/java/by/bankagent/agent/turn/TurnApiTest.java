@@ -61,7 +61,7 @@ class TurnApiTest extends IntegrationTest {
         assertThat(llm.requests().getFirst().profile()).isEqualTo("qwen");
         assertThat(llm.requests().getFirst().context().language()).isEqualTo("en");
         assertThat(reply.modelProfile()).isEqualTo("qwen");
-        assertThat(reply.text()).isEqualTo("The request could not be processed. The model is temporarily unavailable. "
+        assertThat(reply.text()).isEqualTo("The request could not be processed. The language model is temporarily unavailable. "
                 + "No data was received from the bank. Please try again in a minute.");
     }
 

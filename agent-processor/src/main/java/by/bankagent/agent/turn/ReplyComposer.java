@@ -106,8 +106,11 @@ class ReplyComposer {
         audit.publish(AuditEventType.ERROR,
                 new ErrorPayload(code.code(), detail, code.httpStatus(), code.retryable(), TURN_OPERATION));
         List<UiAction> actions = UiActions.from(run.intentEffects());
+        // The reply has its own advice, so it names the failure by the agent's text of the code: the remote
+        // detail may carry advice of its own and is kept in the step and the audit event as received.
+        String reason = errorMessages.text(code, locale);
         String advice = messages.text(code.retryable() ? "turn.failed.retry" : "turn.failed.no-retry");
-        String text = withDraftNotice(messages.text("turn.failed", detail, doneSoFar(run), advice), actions);
+        String text = withDraftNotice(messages.text("turn.failed", reason, doneSoFar(run), advice), actions);
         return new AgentReply(
                 run.turnId(), TurnStatus.FAILED, text, factsOfSucceededSteps(run), List.of(), List.of(),
                 List.of(), null, run.steps(), actions, run.modelProfile(), code.code(), run.startedAt());
