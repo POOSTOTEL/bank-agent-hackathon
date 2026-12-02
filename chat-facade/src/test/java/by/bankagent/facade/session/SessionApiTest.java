@@ -115,8 +115,7 @@ class SessionApiTest extends FacadeIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "/api/v1/chats", "/api/v1/overview", "/api/v1/audit/events", "/api/v1/models", "/api/v1/evals",
-            "/api/v1/evals/run-1", "/api/v1/payment-intents/intent-1",
+            "/api/v1/chats", "/api/v1/overview", "/api/v1/payment-intents/intent-1",
             "/api/v1/chats/0b9f5a52-3b0e-4e53-9f43-6f1f6a3c2d11/messages"})
     void rejectsRequestWithoutToken(String path) throws Exception {
         JsonNode problem = body(mvc.perform(get(path)).andExpect(status().isUnauthorized()).andReturn());
@@ -126,9 +125,16 @@ class SessionApiTest extends FacadeIntegrationTest {
         assertThat(problem.get("detail").asString()).isEqualTo("Сессия не найдена или истекла. Войдите заново.");
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/api/v1/audit/events", "/api/v1/models", "/api/v1/evals"})
+    void adminEndpointsAreNotServedByClientFacade(String path) throws Exception {
+        mvc.perform(get(path).header(HttpHeaders.AUTHORIZATION, signIn(Fixtures.CLIENT_ID)))
+                .andExpect(status().isNotFound());
+    }
+
     @Test
     void rejectsModifyingRequestsWithoutToken() throws Exception {
-        for (String path : List.of("/api/v1/chats", "/api/v1/evals", "/api/v1/payment-intents/intent-1/confirm",
+        for (String path : List.of("/api/v1/chats", "/api/v1/payment-intents/intent-1/confirm",
                 "/api/v1/payment-intents/intent-1/cancel",
                 "/api/v1/chats/0b9f5a52-3b0e-4e53-9f43-6f1f6a3c2d11/messages")) {
             mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{}"))

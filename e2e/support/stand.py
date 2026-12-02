@@ -153,9 +153,8 @@ class ChatSession:
 
     def audit_events(self, **filters: str) -> list[Json]:
         response = self.http.get(
-            f"{EDGE_URL}/api/v1/audit/events",
-            params={"chatId": self.chat_id, "limit": "200", **filters},
-            headers=self.headers,
+            f"{EDGE_URL}/api/admin/v1/audit/events",
+            params={"clientId": str(self.client_id), "chatId": self.chat_id, "limit": "200", **filters},
         )
         response.raise_for_status()
         return response.json()["items"]

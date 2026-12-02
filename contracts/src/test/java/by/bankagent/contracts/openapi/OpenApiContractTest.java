@@ -101,15 +101,12 @@ class OpenApiContractTest {
             FieldViolation.class, SourceRef.class, AnswerFact.class, Assumption.class, DataGap.class, ToolError.class,
             TurnStep.class, UiAction.class, PaymentRecipient.class, PaymentRequisites.class, RequisiteSource.class,
             PaymentWarning.class, PaymentIntent.class, ConfirmPaymentRequest.class, AccountBalance.class,
-            UnavailableAccount.class, CurrencyTotal.class, Payment.class, PaymentEventPayload.class, AuditEvent.class,
-            AuditEventPage.class, ModelProfile.class, ModelProfileList.class, EvalRunRequest.class,
-            EvalScenarioResult.class, EvalModelResult.class, EvalRun.class, EvalRunList.class);
+            UnavailableAccount.class, CurrencyTotal.class, Payment.class, PaymentEventPayload.class);
 
     private static final List<Class<? extends Enum<?>>> FACADE_ENUMS = List.of(
             ClientType.class, ConversationRole.class, MessageChannel.class, TurnStatus.class, SourceType.class,
             StepType.class, StepStatus.class, UiActionType.class, PaymentStatus.class, RequisiteField.class,
-            PaymentIntentStatus.class, PaymentIntentCloseReason.class, AuditEventType.class, ToolMode.class,
-            EvalRunStatus.class, FinalKind.class);
+            PaymentIntentStatus.class, PaymentIntentCloseReason.class);
 
     private static final List<Class<? extends Record>> ADMIN_RECORDS = List.of(
             FieldViolation.class, SourceRef.class, ToolError.class, TurnStep.class, AuditEvent.class,
@@ -193,12 +190,7 @@ class OpenApiContractTest {
                 "GET /payment-intents/{intentId}",
                 "POST /payment-intents/{intentId}/confirm",
                 "POST /payment-intents/{intentId}/cancel",
-                "GET /overview",
-                "GET /audit/events",
-                "GET /models",
-                "GET /evals",
-                "POST /evals",
-                "GET /evals/{runId}");
+                "GET /overview");
     }
 
     @Test

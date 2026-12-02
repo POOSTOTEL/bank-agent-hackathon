@@ -17,7 +17,6 @@ public final class TestEnvironment {
     public static final WireMockServer AGENT = startedServer();
     public static final WireMockServer PAYMENTS = startedServer();
     public static final WireMockServer BANK_ADAPTER = startedServer();
-    public static final WireMockServer AUDIT_SERVICE = startedServer();
     public static final FakeSpeechService SPEECH = new FakeSpeechService();
 
     public static final int AGENT_READ_TIMEOUT_MS = 1_500;
@@ -52,7 +51,6 @@ public final class TestEnvironment {
         registry.add("platform.http.clients.agent-processor.read-timeout", () -> AGENT_READ_TIMEOUT_MS + "ms");
         registry.add("platform.http.clients.payment-processor.base-url", PAYMENTS::baseUrl);
         registry.add("platform.http.clients.bank-adapter.base-url", BANK_ADAPTER::baseUrl);
-        registry.add("platform.http.clients.audit-service.base-url", AUDIT_SERVICE::baseUrl);
         registry.add("platform.http.clients.llm-service.base-url", SPEECH::baseUrl);
         registry.add("chat-facade.max-audio-size", () -> MAX_AUDIO_BYTES + "B");
         registry.add("chat-facade.demo-client-ids", () -> "2000000020,2000000021,2000000099");
@@ -63,7 +61,6 @@ public final class TestEnvironment {
         AGENT.resetAll();
         PAYMENTS.resetAll();
         BANK_ADAPTER.resetAll();
-        AUDIT_SERVICE.resetAll();
         SPEECH.reset();
     }
 

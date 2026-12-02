@@ -54,7 +54,6 @@ services:
       AGENT_PROCESSOR_URL: http://agent-processor:8082
       PAYMENT_PROCESSOR_URL: http://payment-processor:8083
       BANK_ADAPTER_URL: http://bank-adapter:8086
-      AUDIT_SERVICE_URL: http://audit-service:8087
       LLM_SERVICE_URL: http://llm-service:8000
       SESSION_TOKEN_SECRET: ${SESSION_TOKEN_SECRET:?set it in .env, see .env.example}
       DEMO_CLIENT_IDS: ${DEMO_CLIENT_IDS:?set it in .env, see .env.example}
@@ -71,8 +70,6 @@ services:
       payment-processor:
         condition: service_healthy
       bank-adapter:
-        condition: service_healthy
-      audit-service:
         condition: service_healthy
       llm-service:
         condition: service_healthy

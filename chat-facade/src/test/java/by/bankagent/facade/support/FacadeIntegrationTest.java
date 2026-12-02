@@ -45,7 +45,6 @@ public abstract class FacadeIntegrationTest {
     protected static final WireMockServer AGENT = TestEnvironment.AGENT;
     protected static final WireMockServer PAYMENTS = TestEnvironment.PAYMENTS;
     protected static final WireMockServer BANK_ADAPTER = TestEnvironment.BANK_ADAPTER;
-    protected static final WireMockServer AUDIT_SERVICE = TestEnvironment.AUDIT_SERVICE;
     protected static final FakeSpeechService SPEECH = TestEnvironment.SPEECH;
 
     protected static final String TURNS = "/internal/v1/turns";

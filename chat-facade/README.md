@@ -16,7 +16,7 @@ docker compose up -d --build --no-deps chat-facade  # сервис на стен
 
 ## Настройки
 
-Адреса соседей и таймауты - `platform.http.clients.*` (`AGENT_PROCESSOR_URL`, `PAYMENT_PROCESSOR_URL`, `BANK_ADAPTER_URL`, `AUDIT_SERVICE_URL`, `LLM_SERVICE_URL`). Таймаут `agent-processor` - 75 с.
+Адреса соседей и таймауты - `platform.http.clients.*` (`AGENT_PROCESSOR_URL`, `PAYMENT_PROCESSOR_URL`, `BANK_ADAPTER_URL`, `LLM_SERVICE_URL`). Таймаут `agent-processor` - 75 с.
 
 | Настройка | Переменная | Смысл |
 |---|---|---|
@@ -38,7 +38,6 @@ docker compose up -d --build --no-deps chat-facade  # сервис на стен
 - Голос: тело запроса передаётся в `llm-service` потоком; объявленный размер больше предела - 413 до чтения, растущая без `Content-Length` запись обрывается на пределе. Пустая запись или пустой распознанный текст - 422 `SPEECH_NOT_RECOGNIZED`, агент не вызывается.
 - Намерения: фасад проверяет владельца, передаёт подтверждение (OTP и `requisitesHash` из запроса UI) или отмену в `payment-processor`, затем отправляет событие в `POST /internal/v1/events` и сохраняет ответ агента сообщением `SYSTEM_EVENT`. Об истечении, замене и сбое фасад узнаёт при `GET /payment-intents/{id}` и перед каждым ходом (намерения, показанные агентом карточкой, запоминаются в `payment_intent_watch`). Строка `payment_intent_watch` закрывается одним запросом атомарно - так одно намерение даёт одно событие. Если агент не ответил на событие, в чат пишется текст фасада (`event.*` в `messages_*.properties`), повторной отправки нет. OTP не логируется и не сохраняется.
 - Обзор: остатки и последние платежи в статусах «Принят», «Исполнен», «Отклонён»; недоступный раздел перечисляется в `unavailableSections`, ответ остаётся 200.
-- Журнал аудита, профили моделей и прогоны сравнения проксируются из `audit-service` и `agent-processor`; журнал всегда фильтруется по клиенту из токена.
 
 ## Допущения
 
