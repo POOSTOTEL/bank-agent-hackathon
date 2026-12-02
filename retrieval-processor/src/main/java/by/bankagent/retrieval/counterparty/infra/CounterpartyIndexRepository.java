@@ -164,6 +164,32 @@ public class CounterpartyIndexRepository {
                 .list();
     }
 
+    /**
+     * Entries of the first counterparties of the client by name; one counterparty is one UNP with all its entries.
+     */
+    public List<CounterpartyEntry> listByName(long clientId, int counterparties) {
+        return jdbc.sql("""
+                        SELECT entry.counterparty_id, entry.source_document_id, entry.name, entry.unp, entry.account,
+                               entry.bank_name, entry.bank_bic
+                        FROM counterparty_entry entry
+                        JOIN (
+                            SELECT unp, min(name) AS first_name
+                            FROM counterparty_entry
+                            WHERE client_id = :clientId
+                            GROUP BY unp
+                            ORDER BY first_name, unp
+                            LIMIT :limit
+                        ) listed ON listed.unp = entry.unp
+                        WHERE entry.client_id = :clientId
+                        ORDER BY listed.first_name, listed.unp, entry.counterparty_id NULLS LAST,
+                                 entry.source_document_id DESC, entry.account
+                        """)
+                .param("clientId", clientId)
+                .param("limit", counterparties)
+                .query(CounterpartyIndexRepository::entry)
+                .list();
+    }
+
     public List<CounterpartyEntry> findByAccount(long clientId, String account) {
         return jdbc.sql(SELECT_ENTRIES.formatted("account = :account"))
                 .param("clientId", clientId)

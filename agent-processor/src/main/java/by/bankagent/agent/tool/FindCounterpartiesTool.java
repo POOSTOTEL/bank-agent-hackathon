@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -45,7 +46,9 @@ class FindCounterpartiesTool implements ToolHandler<FindCounterpartiesParams> {
                 .limit(ReferenceLimits.PER_STEP)
                 .map(candidate -> reference(candidate, context.stepId()))
                 .toList();
-        return ToolOutcome.of(ToolResult.success(found, sources, suggestions(found)), summary(found, parameters.query()))
+        boolean listing = parameters.query() == null || parameters.query().isBlank();
+        List<Suggestion> suggestions = listing ? List.of() : suggestions(found);
+        return ToolOutcome.of(ToolResult.success(found, sources, suggestions), summary(found, parameters.query()))
                 .withReferences(references);
     }
 
@@ -65,10 +68,13 @@ class FindCounterpartiesTool implements ToolHandler<FindCounterpartiesParams> {
                 .toList();
     }
 
-    private String summary(ResolveCounterpartyResponse found, String query) {
+    private String summary(ResolveCounterpartyResponse found, @Nullable String query) {
         if (!found.candidates().isEmpty()) {
             return messages.text(
                     "tool.summary.counterparties.found", String.valueOf(found.candidates().size()), names(found.candidates()));
+        }
+        if (query == null || query.isBlank()) {
+            return messages.text("tool.summary.counterparties.empty-directory");
         }
         return found.similar().isEmpty()
                 ? messages.text("tool.summary.counterparties.none", query)

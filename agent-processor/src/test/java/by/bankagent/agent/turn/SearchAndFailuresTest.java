@@ -4,6 +4,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.anyRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalToJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
@@ -19,6 +20,7 @@ import by.bankagent.contracts.agent.StepStatus;
 import by.bankagent.contracts.agent.StepType;
 import by.bankagent.contracts.agent.TurnStatus;
 import by.bankagent.contracts.agent.TurnStep;
+import by.bankagent.contracts.retrieval.ResolveCounterpartyResponse;
 import by.bankagent.contracts.audit.AuditEventType;
 import by.bankagent.contracts.audit.ErrorPayload;
 import by.bankagent.contracts.audit.LlmCallOutcome;
@@ -75,6 +77,36 @@ class SearchAndFailuresTest extends IntegrationTest {
         assertThat(search.summary()).isEqualTo("Платежи по заданным условиям не найдены. Расширьте период до 90 дней");
         assertThat(reply.gaps()).extracting(DataGap::text).containsExactly("Нет платежей получателю «ООО Ромашка»");
         assertThat(reply.status()).isEqualTo(TurnStatus.COMPLETED);
+    }
+
+    @Test
+    void searchWithoutQueryListsTheCounterpartiesOfTheClient() throws Exception {
+        fakes.answers(post(urlPathEqualTo(Fakes.RESOLVE)), TestData.alfaCandidate());
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "find_counterparties", Map.of()))
+                .thenAnswers(LlmScript.answer("Ваши контрагенты: ООО Альфа."));
+
+        AgentReply reply = turn("Покажи моих контрагентов");
+
+        NEIGHBOURS.verify(1, postRequestedFor(urlPathEqualTo(Fakes.RESOLVE))
+                .withRequestBody(equalToJson("{\"query\": null, \"limit\": null}")));
+        TurnStep listing = reply.steps().get(1);
+        assertThat(listing.status()).isEqualTo(StepStatus.SUCCEEDED);
+        assertThat(listing.summary()).isEqualTo("Найдено контрагентов: 1 (ООО Альфа)");
+    }
+
+    @Test
+    void emptyListingSaysTheClientHasNoCounterparties() throws Exception {
+        fakes.answers(post(urlPathEqualTo(Fakes.RESOLVE)),
+                new ResolveCounterpartyResponse("", List.of(), List.of(), false, false));
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "find_counterparties", Map.of()))
+                .thenAnswers(LlmScript.answer("Контрагентов пока нет."));
+
+        AgentReply reply = turn("Покажи моих контрагентов");
+
+        assertThat(reply.steps().get(1).summary())
+                .isEqualTo("У клиента нет контрагентов в справочнике и в истории платежей");
     }
 
     @Test

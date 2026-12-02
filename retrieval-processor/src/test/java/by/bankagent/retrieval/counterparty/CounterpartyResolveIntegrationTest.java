@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+import by.bankagent.contracts.bankadapter.Counterparty;
 import by.bankagent.contracts.llm.RerankRequest;
 import by.bankagent.contracts.retrieval.RetrievalProcessorApi;
 import by.bankagent.retrieval.support.BankAdapterStub;
@@ -316,8 +317,52 @@ class CounterpartyResolveIntegrationTest extends IntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "{\"query\": \" \"}", "{}", "{\"query\": \"Астра\", \"limit\": 0}", "{\"query\": \"Астра\", \"limit\": 21}"})
+    @ValueSource(strings = {"{}", "{\"query\": \" \"}", "{\"query\": null}"})
+    void listsDirectoryAndPaidRecipientsByNameWhenQueryIsAbsent(String body) throws Exception {
+        list(Clients.NEFTEKHIM, body)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.candidates[*].name", contains("ООО АСТРА", "ООО Каппа", "ООО Омикрон", "ООО Тета")))
+                .andExpect(jsonPath("$.candidates[0].counterpartyId").value("CP-007"))
+                .andExpect(jsonPath("$.candidates[0].accounts", hasSize(2)))
+                .andExpect(jsonPath("$.candidates[1].counterpartyId").value("CP-009"))
+                .andExpect(jsonPath("$.candidates[3].counterpartyId", nullValue()))
+                .andExpect(jsonPath("$.candidates[3].sourceDocumentId").value(Clients.THETA_LATEST_DOCUMENT))
+                .andExpect(jsonPath("$.candidates[0].matchedBy", hasSize(0)))
+                .andExpect(jsonPath("$.similar", hasSize(0)))
+                .andExpect(jsonPath("$.ambiguous").value(false))
+                .andExpect(jsonPath("$.degraded").value(false));
+    }
+
+    @Test
+    void listsAtMostTwentyCounterpartiesByDefaultAndHonoursLimit() throws Exception {
+        long client = 2000000098L;
+        Counterparty[] directory = new Counterparty[22];
+        for (int number = 0; number < directory.length; number++) {
+            directory[number] = BankAdapterStub.counterparty(
+                    "CP-2%02d".formatted(number), "ООО Поставщик %02d".formatted(number),
+                    "2000003%02d".formatted(number), "BY%02dBPSB30121962750139700000".formatted(number));
+        }
+        BANK_ADAPTER.hasDirectory(client, directory);
+        BANK_ADAPTER.hasPayments(client);
+
+        list(client, "{}")
+                .andExpect(jsonPath("$.candidates", hasSize(20)))
+                .andExpect(jsonPath("$.candidates[0].name").value("ООО Поставщик 00"))
+                .andExpect(jsonPath("$.candidates[19].name").value("ООО Поставщик 19"));
+        list(client, "{\"limit\": 2}")
+                .andExpect(jsonPath("$.candidates[*].name", contains("ООО Поставщик 00", "ООО Поставщик 01")));
+    }
+
+    @Test
+    void listsNothingForClientWithoutCounterparties() throws Exception {
+        list(Clients.EMPTY, "{}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.candidates", hasSize(0)))
+                .andExpect(jsonPath("$.ambiguous").value(false));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"query\": \"Астра\", \"limit\": 0}", "{\"query\": \"Астра\", \"limit\": 21}", "{\"limit\": 21}"})
     void rejectsInvalidRequest(String body) throws Exception {
         mockMvc.perform(post(RetrievalProcessorApi.RESOLVE_COUNTERPARTIES, Clients.NEFTEKHIM)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -345,6 +390,12 @@ class CounterpartyResolveIntegrationTest extends IntegrationTest {
         return mockMvc.perform(post(RetrievalProcessorApi.RESOLVE_COUNTERPARTIES, clientId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"query\": \"%s\"}".formatted(query)));
+    }
+
+    private ResultActions list(long clientId, String body) throws Exception {
+        return mockMvc.perform(post(RetrievalProcessorApi.RESOLVE_COUNTERPARTIES, clientId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 
     private ResultActions resolve(long clientId, String query, int limit) throws Exception {

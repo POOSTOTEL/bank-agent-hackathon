@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import by.bankagent.contracts.retrieval.CounterpartyAccount;
 import by.bankagent.contracts.retrieval.CounterpartyCandidate;
 import by.bankagent.contracts.retrieval.MatchMethod;
+import by.bankagent.contracts.retrieval.ResolveCounterpartyRequest;
 import by.bankagent.contracts.retrieval.ResolveCounterpartyResponse;
 import by.bankagent.platform.error.ApiException;
 import by.bankagent.retrieval.counterparty.CounterpartyQuery.ByAccount;
@@ -54,8 +55,15 @@ public class CounterpartyResolver {
         this.settings = settings;
     }
 
-    public ResolveCounterpartyResponse resolve(long clientId, String query, @Nullable Integer requestedLimit) {
+    /**
+     * @param query null or blank lists the counterparties of the client by name, up to the limit or
+     *              {@link ResolveCounterpartyRequest#MAX_LIMIT}
+     */
+    public ResolveCounterpartyResponse resolve(long clientId, @Nullable String query, @Nullable Integer requestedLimit) {
         index.ensureFresh(clientId);
+        if (query == null || query.isBlank()) {
+            return listing(clientId, requestedLimit == null ? ResolveCounterpartyRequest.MAX_LIMIT : requestedLimit);
+        }
         int limit = requestedLimit == null ? settings.defaultLimit() : requestedLimit;
         return switch (CounterpartyQuery.parse(query)) {
             case ByUnp byUnp -> exact(
@@ -65,6 +73,13 @@ public class CounterpartyResolver {
                     MatchMethod.EXACT_ACCOUNT, limit);
             case ByName byName -> byName(clientId, query, byName.normalizedName(), limit);
         };
+    }
+
+    private ResolveCounterpartyResponse listing(long clientId, int limit) {
+        List<CounterpartyCandidate> candidates = byCounterparty(repository.listByName(clientId, limit)).values().stream()
+                .map(entries -> candidate(entries.getFirst().name(), entries, EXACT_MATCH_SCORE, Set.of()))
+                .toList();
+        return new ResolveCounterpartyResponse("", candidates, List.of(), false, false);
     }
 
     private ResolveCounterpartyResponse exact(

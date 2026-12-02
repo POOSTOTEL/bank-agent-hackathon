@@ -99,8 +99,9 @@ class RequestValidationTest {
     }
 
     @Test
-    void counterpartyResolveRequiresAQuery() {
-        assertThat(invalidFields(new ResolveCounterpartyRequest(" ", null))).containsExactly("query");
+    void counterpartyResolveWithoutQueryListsTheDirectory() {
+        assertThat(invalidFields(new ResolveCounterpartyRequest(null, null))).isEmpty();
+        assertThat(invalidFields(new ResolveCounterpartyRequest(" ", null))).isEmpty();
     }
 
     @Test

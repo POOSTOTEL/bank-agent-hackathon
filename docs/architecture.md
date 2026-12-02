@@ -125,7 +125,7 @@ Kafka используется только для аудита. Синхрон�
 |---|---|---|
 | `get_client_profile` | Название клиента и его счета | `bank-adapter` |
 | `get_balances` | Остатки по счетам и итог | `bank-adapter` |
-| `find_counterparties` | Кандидаты по названию или УНП с оценкой совпадения | `retrieval-processor` |
+| `find_counterparties` | Кандидаты по названию или УНП с оценкой совпадения; без запроса — список контрагентов клиента по алфавиту | `retrieval-processor` |
 | `find_payments` | Платежи по контрагенту, периоду, сумме, назначению | `payment-processor` |
 | `prepare_payment` | Готовит черновик и намерение, ждущее подтверждения | `payment-processor` |
 | `get_pending_payment` | Намерение, ожидающее подтверждения в этом чате | `payment-processor` |
