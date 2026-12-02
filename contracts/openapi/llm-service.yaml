@@ -65,6 +65,46 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
 
+  /v1/chat-title:
+    post:
+      operationId: chatTitle
+      summary: Название чата
+      description: |
+        Короткое название чата (3-6 слов) по первой реплике пользователя и началу ответа агента. Если ответ модели
+        пуст или непригоден, возвращается начало реплики пользователя, обрезанное до 48 символов. Профиль `stub`
+        отвечает так же, без обращения к модели.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatTitleRequest'
+      responses:
+        '200':
+          description: Название чата
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatTitleResponse'
+        '404':
+          description: '`MODEL_PROFILE_NOT_FOUND`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: '`VALIDATION_FAILED`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: '`LLM_UNAVAILABLE`: провайдер модели не ответил после повторов'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
   /v1/embeddings:
     post:
       operationId: embeddings
@@ -511,6 +551,34 @@ components:
             items:
               type: number
               format: float
+
+    ChatTitleRequest:
+      type: object
+      required: [userText, agentText]
+      properties:
+        userText:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: Первая реплика пользователя
+        agentText:
+          type: string
+          maxLength: 4000
+          description: Ответ агента на неё; может быть пустым
+        modelProfile:
+          type: [string, 'null']
+          description: Идентификатор профиля модели; без него - профиль по умолчанию
+
+    ChatTitleResponse:
+      type: object
+      required: [title, usage]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 60
+        usage:
+          $ref: '#/components/schemas/LlmUsage'
 
     RerankRequest:
       type: object

@@ -5,7 +5,7 @@ from typing import Any
 
 import openai
 
-from app.profiles import Profile
+from app.profiles import GenerationParams, Profile
 from app.providers.errors import ProviderUnavailableError
 from app.settings import KEY_PLACEHOLDER
 
@@ -31,10 +31,17 @@ class ChatProvider:
         self._clients: dict[str, openai.AsyncOpenAI] = {}
 
     async def complete(
-        self, profile: Profile, messages: list[dict[str, Any]], tools: list[dict[str, Any]]
+        self,
+        profile: Profile,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        generation: GenerationParams | None = None,
     ) -> ChatCompletion:
-        """One completion; transient provider failures are retried by the SDK up to the profile's limit."""
-        generation = profile.config.generation
+        """One completion; transient provider failures are retried by the SDK up to the profile's limit.
+
+        `generation` replaces the profile's sampling parameters for calls that need their own.
+        """
+        generation = generation or profile.config.generation
         params: dict[str, Any] = {"model": profile.config.model, "messages": messages}
         if tools:
             params["tools"] = tools

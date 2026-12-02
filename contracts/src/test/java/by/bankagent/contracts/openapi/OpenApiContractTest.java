@@ -47,6 +47,8 @@ import by.bankagent.contracts.common.SourceRef;
 import by.bankagent.contracts.common.SourceType;
 import by.bankagent.contracts.llm.AgentStepRequest;
 import by.bankagent.contracts.llm.AgentStepResponse;
+import by.bankagent.contracts.llm.ChatTitleRequest;
+import by.bankagent.contracts.llm.ChatTitleResponse;
 import by.bankagent.contracts.llm.EmbeddingsRequest;
 import by.bankagent.contracts.llm.EmbeddingsResponse;
 import by.bankagent.contracts.llm.FinalAnswer;
@@ -90,7 +92,7 @@ class OpenApiContractTest {
     private static final List<Class<? extends Record>> LLM_RECORDS = List.of(
             AgentStepRequest.class, AgentStepResponse.class, LlmMessage.class, ToolCall.class, ToolDefinition.class,
             StepContext.class, GlossaryHint.class, PendingPaymentContext.class, FinalAnswer.class, LlmFact.class,
-            LlmUsage.class, EmbeddingsRequest.class, EmbeddingsResponse.class, RerankRequest.class,
+            LlmUsage.class, ChatTitleRequest.class, ChatTitleResponse.class, EmbeddingsRequest.class, EmbeddingsResponse.class, RerankRequest.class,
             RerankResponse.class, RerankResult.class, TranscriptionResponse.class, ModelProfile.class,
             ModelProfileList.class, Assumption.class, DataGap.class);
 
@@ -158,6 +160,7 @@ class OpenApiContractTest {
     void llmServiceExposesThePathsOfTheArchitecture() {
         assertThat(operations(llmService)).containsExactlyInAnyOrder(
                 "POST /v1/agent/step",
+                "POST /v1/chat-title",
                 "POST /v1/embeddings",
                 "POST /v1/rerank",
                 "POST /v1/transcriptions",

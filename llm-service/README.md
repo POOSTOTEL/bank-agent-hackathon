@@ -24,6 +24,7 @@ uv run python -m app
 | Метод | Что делает |
 |---|---|
 | `POST /v1/agent/step` | Один шаг агента: `toolCalls` либо `final`, `usage` (профиль, модель, версия промпта, токены, задержка), `rawResponse` |
+| `POST /v1/chat-title` | Название чата (3-6 слов, до 60 символов) по первой реплике и ответу агента: один вызов модели (`temperature` 0.2, `max_tokens` 48, промпт `chat_title_v1`). Пустой или непригодный ответ модели и профиль `stub` дают начало реплики пользователя до 48 символов |
 | `POST /v1/embeddings` | Векторы пакетами по `EMBEDDING_BATCH_SIZE`, урезанные до `EMBEDDING_DIMENSIONS` и L2-нормализованные |
 | `POST /v1/rerank` | Провайдер `<RERANK_BASE_URL>/rerank`; если он не настроен или не ответил - косинусная близость эмбеддингов и `fallback: true` |
 | `POST /v1/transcriptions` | Аудио потоком в теле (без multipart) передаётся потоком в `<STT_BASE_URL>/audio/transcriptions` |
@@ -74,7 +75,7 @@ uv run python -m app
 
 ## Наблюдаемость
 
-- Трасса продолжается из входящего `traceparent`; свои спаны `llm.agent_step`, `llm.embeddings`, `llm.rerank`, `llm.transcription`.
+- Трасса продолжается из входящего `traceparent`; свои спаны `llm.agent_step`, `llm.chat_title`, `llm.embeddings`, `llm.rerank`, `llm.transcription`.
 - Логи - JSON в stdout с `traceId`, `spanId` и сквозными идентификаторами из заголовков `X-Request-ID`, `X-Client-Id`, `X-User-Id`, `X-Chat-Id`, `X-Turn-Id`. Значения всех настроенных ключей маскируются в каждой строке лога.
 - С `OTEL_EXPORTER_OTLP_ENDPOINT` те же записи уходят по OTLP (в Loki на стенде): тело - замаскированное сообщение, атрибуты - `logger` и те же идентификаторы, трасса - из текущего спана. Записи самого SDK OpenTelemetry не экспортируются, чтобы ошибка отправки не порождала новую.
 - Метрики: `llm.request.duration` (операция, профиль, модель, исход) и `llm.tokens` (операция, профиль, модель, `prompt`/`completion`).

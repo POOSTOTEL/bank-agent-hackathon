@@ -7,6 +7,8 @@ public final class LlmServiceApi {
 
     /** POST {@link AgentStepRequest}: {@link AgentStepResponse}. */
     public static final String AGENT_STEP = BASE_PATH + "/agent/step";
+    /** POST {@link ChatTitleRequest}: {@link ChatTitleResponse}. */
+    public static final String CHAT_TITLE = BASE_PATH + "/chat-title";
     /** POST {@link EmbeddingsRequest}: {@link EmbeddingsResponse}. */
     public static final String EMBEDDINGS = BASE_PATH + "/embeddings";
     /** POST {@link RerankRequest}: {@link RerankResponse}. */

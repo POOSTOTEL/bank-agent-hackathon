@@ -130,6 +130,17 @@ class EmbeddingsResponse(ApiModel):
     vectors: list[list[float]]
 
 
+class ChatTitleRequest(ApiModel):
+    user_text: Annotated[str, Field(min_length=1, max_length=2000)]
+    agent_text: Annotated[str, Field(max_length=4000)]
+    model_profile: str | None = None
+
+
+class ChatTitleResponse(ApiModel):
+    title: Annotated[str, Field(min_length=1, max_length=60)]
+    usage: LlmUsage
+
+
 class RerankRequest(ApiModel):
     query: NonEmptyStr
     documents: Annotated[list[str], Field(min_length=1)]

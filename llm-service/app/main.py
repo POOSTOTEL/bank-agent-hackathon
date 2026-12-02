@@ -23,6 +23,8 @@ from app.providers.transcription import TranscriptionService, is_supported_audio
 from app.schemas import (
     AgentStepRequest,
     AgentStepResponse,
+    ChatTitleRequest,
+    ChatTitleResponse,
     EmbeddingsRequest,
     EmbeddingsResponse,
     Health,
@@ -34,6 +36,7 @@ from app.schemas import (
 )
 from app.settings import Settings
 from app.stub.model import StubModel
+from app.title import ChatTitleService
 
 API_TITLE = "llm-service"
 API_VERSION = "1.0.0"
@@ -75,6 +78,8 @@ def create_app(settings: Settings | None = None, telemetry: Telemetry | None = N
         profiles, PromptLibrary.load(), chat, _stub_model(settings, profiles), metrics, tracer
     )
 
+    chat_titles = ChatTitleService(profiles, chat, metrics, tracer)
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         yield
@@ -88,6 +93,10 @@ def create_app(settings: Settings | None = None, telemetry: Telemetry | None = N
     @app.post("/v1/agent/step", operation_id="agentStep", responses=_problems(404, 422, 502, 503))
     async def agent_step(request: AgentStepRequest) -> AgentStepResponse:
         return await agent_steps.step(request)
+
+    @app.post("/v1/chat-title", operation_id="chatTitle", responses=_problems(404, 422, 503))
+    async def chat_title(request: ChatTitleRequest) -> ChatTitleResponse:
+        return await chat_titles.title(request)
 
     @app.post("/v1/embeddings", operation_id="embeddings", responses=_problems(422, 503))
     async def embed(request: EmbeddingsRequest) -> EmbeddingsResponse:
