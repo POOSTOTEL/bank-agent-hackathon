@@ -61,6 +61,10 @@ export const useChatStore = defineStore('chat', () => {
     activeChatId.value = chatId
     clearConversation()
     await loadHistoryPage(chatId, undefined)
+    // A draft may have been cancelled, confirmed or expired while the chat was not on screen.
+    if (activeChatId.value === chatId) {
+      await usePaymentStore().syncChat(chatId)
+    }
   }
 
   /** The chat is created on the facade with its first message, so an unused chat leaves no record. */

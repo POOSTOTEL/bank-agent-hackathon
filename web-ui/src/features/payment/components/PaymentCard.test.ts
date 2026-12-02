@@ -192,4 +192,19 @@ describe('PaymentCard', () => {
 
     expect(card.get('[data-test="payment-error"]').text()).toContain(ru.errors.GATEWAY_UNAVAILABLE)
   })
+
+  it('agentStatusUpdateMarksTheCardCancelledAndRemovesItsActions', async () => {
+    const card = await mountCard(paymentIntent())
+
+    current = paymentIntent({ status: 'CANCELLED', closeReason: 'USER_CANCELLED' })
+    usePaymentStore().handleAgentActions([{ type: 'UPDATE_PAYMENT_STATUS', paymentIntent: current }])
+    await flushPromises()
+
+    expect(card.get('[data-test="payment-status"]').text()).toBe(ru.payment.status.CANCELLED)
+    expect(card.find('[data-test="payment-actions"]').exists()).toBe(false)
+    expect(card.find('[data-test="payment-timer"]').exists()).toBe(false)
+    const polls = server.sent('GET', INTENT_PATH).length
+    await vi.advanceTimersByTimeAsync(INTENT_POLL_INTERVAL_MS * 2)
+    expect(server.sent('GET', INTENT_PATH)).toHaveLength(polls)
+  })
 })

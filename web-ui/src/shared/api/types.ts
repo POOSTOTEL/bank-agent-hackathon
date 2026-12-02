@@ -131,7 +131,11 @@ export interface TurnStep {
   durationMs: number
 }
 
-export type UiActionType = 'SHOW_PAYMENT_CONFIRMATION' | 'OPEN_OTP_DIALOG'
+/**
+ * `UPDATE_PAYMENT_STATUS` carries the new state of an intent shown earlier, for example after the
+ * agent cancelled it at the user's request; the UI applies it to every view of that intent.
+ */
+export type UiActionType = 'SHOW_PAYMENT_CONFIRMATION' | 'OPEN_OTP_DIALOG' | 'UPDATE_PAYMENT_STATUS'
 
 export interface UiAction {
   type: UiActionType

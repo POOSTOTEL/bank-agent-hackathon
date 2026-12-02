@@ -6,6 +6,7 @@ import { useOverviewStore } from '@/features/overview/store/overviewStore'
 import { ApiError, describeError } from '@/shared/api/http'
 import type { ChatMessage, PaymentIntent, PaymentIntentState, UiAction } from '@/shared/api/types'
 
+import { displayedStatus } from '../intentView'
 import { cancelPaymentIntent, confirmPaymentIntent, getPaymentIntent } from '../api/paymentApi'
 
 export const INTENT_POLL_INTERVAL_MS = 5000
@@ -34,8 +35,14 @@ export interface OtpDialogState {
 }
 
 interface IntentTracking {
-  timer: number
+  /** Null once the intent is final: there is nothing left to poll for. */
+  timer: number | null
   watchers: number
+}
+
+/** The server never reopens an intent, so a final state wins over any awaiting copy of it. */
+function isFinal(intent: PaymentIntent): boolean {
+  return intent.status !== 'AWAITING_CONFIRMATION'
 }
 
 const IDLE_CONFIRMATION: ConfirmationState = { phase: 'idle', message: null }
@@ -46,13 +53,50 @@ export const usePaymentStore = defineStore('payment', () => {
   const confirmation = ref<ConfirmationState>(IDLE_CONFIRMATION)
   const cancellingIntentId = ref<string | null>(null)
   const intentErrors = ref<Record<string, string>>({})
+  /** The intent whose draft sheet is expanded over the chat, if any. */
+  const draftSheetIntentId = ref<string | null>(null)
 
   const tracking = new Map<string, IntentTracking>()
+  const reads = new Map<string, Promise<void>>()
   // A state read that started before a confirmation or a cancellation finished is stale.
   let mutationCount = 0
 
+  /**
+   * The one place that changes the state of an intent: the card in the feed, the draft bar and
+   * sheet and the OTP window all read it from here. A live state (server response, agent action)
+   * replaces the known one; a history snapshot only fills a gap or closes a still-awaiting copy.
+   */
+  function applyIntent(intent: PaymentIntent, snapshot = false): void {
+    const known = intents.value[intent.intentId]
+    if (known !== undefined) {
+      const reopens = isFinal(known) && !isFinal(intent)
+      const staleSnapshot = snapshot && !(isFinal(intent) && !isFinal(known))
+      if (reopens || staleSnapshot) {
+        return
+      }
+    }
+    intents.value[intent.intentId] = intent
+    if (isFinal(intent)) {
+      stopPolling(intent.intentId)
+    }
+  }
+
+  /** The server closes the previous awaiting intent of a chat when it prepares a new one. */
+  function supersedeOthers(intent: PaymentIntent): void {
+    for (const other of Object.values(intents.value)) {
+      if (
+        other.intentId !== intent.intentId &&
+        other.chatId === intent.chatId &&
+        !isFinal(other)
+      ) {
+        applyIntent({ ...other, status: 'CANCELLED', closeReason: 'SUPERSEDED' })
+        void refreshIntent(other.intentId)
+      }
+    }
+  }
+
   function applyState(state: PaymentIntentState): void {
-    intents.value[state.intent.intentId] = state.intent
+    applyIntent(state.intent)
     if (state.eventMessages.length > 0) {
       useChatStore().appendEventMessages(state.intent.chatId, state.eventMessages)
     }
@@ -61,21 +105,74 @@ export const usePaymentStore = defineStore('payment', () => {
   /** Intents from messages of the chat history: a state already known is newer than the snapshot. */
   function rememberIntents(messages: ChatMessage[]): void {
     for (const action of messages.flatMap((message) => message.actions)) {
-      const intent = action.paymentIntent
-      if (intents.value[intent.intentId] === undefined) {
-        intents.value[intent.intentId] = intent
+      applyIntent(action.paymentIntent, true)
+    }
+  }
+
+  /**
+   * Actions of a reply the agent has just given. `OPEN_OTP_DIALOG` only opens the window,
+   * `UPDATE_PAYMENT_STATUS` brings the new state of an intent shown before.
+   */
+  function handleAgentActions(actions: UiAction[]): void {
+    for (const action of actions) {
+      applyIntent(action.paymentIntent)
+      if (action.type === 'SHOW_PAYMENT_CONFIRMATION') {
+        supersedeOthers(action.paymentIntent)
+      } else if (action.type === 'OPEN_OTP_DIALOG') {
+        openOtpDialog(action.paymentIntent.intentId)
       }
     }
   }
 
-  /** Actions of a reply the agent has just given. `OPEN_OTP_DIALOG` only opens the window. */
-  function handleAgentActions(actions: UiAction[]): void {
-    for (const action of actions) {
-      intents.value[action.paymentIntent.intentId] = action.paymentIntent
-      if (action.type === 'OPEN_OTP_DIALOG') {
-        openOtpDialog(action.paymentIntent.intentId)
+  /** The draft of the chat still waiting for confirmation: the latest awaiting intent. */
+  function draftFor(chatId: string | null, now: number = Date.now()): PaymentIntent | null {
+    if (chatId === null) {
+      return null
+    }
+    let latest: PaymentIntent | null = null
+    for (const intent of Object.values(intents.value)) {
+      if (
+        intent.chatId === chatId &&
+        displayedStatus(intent, now) === 'AWAITING_CONFIRMATION' &&
+        (latest === null || Date.parse(intent.createdAt) >= Date.parse(latest.createdAt))
+      ) {
+        latest = intent
       }
     }
+    return latest
+  }
+
+  /** Re-reads every intent of the chat that is still awaiting here: it may have closed meanwhile. */
+  async function syncChat(chatId: string): Promise<void> {
+    const awaiting = Object.values(intents.value).filter(
+      (intent) => intent.chatId === chatId && !isFinal(intent),
+    )
+    await Promise.all(awaiting.map((intent) => refreshIntent(intent.intentId)))
+  }
+
+  /** Expands the draft sheet. The message field loses focus so the keyboard does not cover it. */
+  function openDraftSheet(intentId: string): void {
+    if (intents.value[intentId] === undefined) {
+      return
+    }
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
+    draftSheetIntentId.value = intentId
+  }
+
+  function closeDraftSheet(): void {
+    draftSheetIntentId.value = null
+  }
+
+  /** «Подтвердить» in the sheet: the sheet gives way to the code step of the same intent. */
+  function confirmFromDraftSheet(): void {
+    const intentId = draftSheetIntentId.value
+    if (intentId === null) {
+      return
+    }
+    draftSheetIntentId.value = null
+    openOtpDialog(intentId)
   }
 
   function openOtpDialog(intentId: string): void {
@@ -94,7 +191,18 @@ export const usePaymentStore = defineStore('payment', () => {
     }
   }
 
-  async function refreshIntent(intentId: string): Promise<void> {
+  /** One read per intent at a time: the card, the chat sync and the timer may ask together. */
+  function refreshIntent(intentId: string): Promise<void> {
+    const inFlight = reads.get(intentId)
+    if (inFlight !== undefined) {
+      return inFlight
+    }
+    const read = readIntent(intentId).finally(() => reads.delete(intentId))
+    reads.set(intentId, read)
+    return read
+  }
+
+  async function readIntent(intentId: string): Promise<void> {
     const startedAt = mutationCount
     try {
       const state = await getPaymentIntent(intentId)
@@ -153,6 +261,7 @@ export const usePaymentStore = defineStore('payment', () => {
 
   async function reloadAfterMutation(intentId: string): Promise<void> {
     mutationCount += 1
+    reads.delete(intentId)
     await refreshIntent(intentId)
   }
 
@@ -189,6 +298,11 @@ export const usePaymentStore = defineStore('payment', () => {
       existing.watchers += 1
       return
     }
+    const intent = intents.value[intentId]
+    if (intent !== undefined && isFinal(intent)) {
+      tracking.set(intentId, { timer: null, watchers: 1 })
+      return
+    }
     const timer = window.setInterval(() => void pollIntent(intentId), INTENT_POLL_INTERVAL_MS)
     tracking.set(intentId, { timer, watchers: 1 })
     void pollIntent(intentId)
@@ -201,16 +315,28 @@ export const usePaymentStore = defineStore('payment', () => {
     }
     existing.watchers -= 1
     if (existing.watchers === 0) {
-      window.clearInterval(existing.timer)
+      stopPolling(intentId)
       tracking.delete(intentId)
+    }
+  }
+
+  function stopPolling(intentId: string): void {
+    const existing = tracking.get(intentId)
+    if (existing !== undefined && existing.timer !== null) {
+      window.clearInterval(existing.timer)
+      existing.timer = null
     }
   }
 
   function reset(): void {
     for (const { timer } of tracking.values()) {
-      window.clearInterval(timer)
+      if (timer !== null) {
+        window.clearInterval(timer)
+      }
     }
     tracking.clear()
+    reads.clear()
+    draftSheetIntentId.value = null
     intents.value = {}
     otpDialog.value = null
     confirmation.value = IDLE_CONFIRMATION
@@ -224,8 +350,14 @@ export const usePaymentStore = defineStore('payment', () => {
     confirmation,
     cancellingIntentId,
     intentErrors,
+    draftSheetIntentId,
     rememberIntents,
     handleAgentActions,
+    draftFor,
+    syncChat,
+    openDraftSheet,
+    closeDraftSheet,
+    confirmFromDraftSheet,
     openOtpDialog,
     closeOtpDialog,
     refreshIntent,

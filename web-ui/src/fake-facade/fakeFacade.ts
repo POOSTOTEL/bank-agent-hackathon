@@ -255,6 +255,7 @@ export class FakeFacade {
       return {
         text: 'Платёж отменён: черновик в банке не подписан и исполнен не будет.',
         steps: [step(1, 'cancel_payment', { intentId: active.intentId }, 'Намерение отменено')],
+        actions: [{ type: 'UPDATE_PAYMENT_STATUS', paymentIntent: { ...active } }],
       }
     }
     return this.replyByTopic(record, text)
@@ -293,7 +294,12 @@ export class FakeFacade {
     const intent = this.createIntent(record, payer.account, payer.balance, lifetimeMs)
     return {
       ...paymentDraftReply(),
-      actions: [{ type: 'SHOW_PAYMENT_CONFIRMATION', paymentIntent: { ...intent } }],
+      actions: [
+        ...(previous === null
+          ? []
+          : [{ type: 'UPDATE_PAYMENT_STATUS' as const, paymentIntent: { ...previous } }]),
+        { type: 'SHOW_PAYMENT_CONFIRMATION', paymentIntent: { ...intent } },
+      ],
     }
   }
 

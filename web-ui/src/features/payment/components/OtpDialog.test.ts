@@ -282,4 +282,21 @@ describe('OtpDialog', () => {
     expect(usePaymentStore().otpDialog).toBeNull()
     expect(exists('otp-dialog')).toBe(false)
   })
+
+  it('cancellationThroughTheChatReplacesTheCodeFieldWithTheFinalStatus', async () => {
+    await openDialog()
+
+    usePaymentStore().handleAgentActions([
+      {
+        type: 'UPDATE_PAYMENT_STATUS',
+        paymentIntent: paymentIntent({ status: 'CANCELLED', closeReason: 'USER_CANCELLED' }),
+      },
+    ])
+    await flushPromises()
+
+    expect(exists('otp-input')).toBe(false)
+    expect(exists('otp-submit')).toBe(false)
+    expect(element('otp-outcome').textContent).toContain(ru.payment.closeReason.USER_CANCELLED)
+    expect(server.sent('POST', CONFIRM_PATH)).toHaveLength(0)
+  })
 })

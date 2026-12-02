@@ -5,7 +5,16 @@ import { usePaymentStore } from '@/features/payment/store/paymentStore'
 import { ru } from '@/shared/i18n/ru'
 import type { MessageExchange } from '@/shared/api/types'
 import { deferred, FakeServer, gatewayPage, ok, type FakeResponse } from '@/test/fakeServer'
-import { chat, CHAT_ID, exchange, message, paymentIntent, userMessage } from '@/test/fixtures'
+import {
+  chat,
+  CHAT_ID,
+  exchange,
+  intentState,
+  message,
+  NOW,
+  paymentIntent,
+  userMessage,
+} from '@/test/fixtures'
 
 import { useChatStore } from './chatStore'
 
@@ -190,5 +199,43 @@ describe('chatStore', () => {
     expect(payments.intents[intent.intentId]).toEqual(intent)
     expect(payments.otpDialog).toEqual({ intentId: intent.intentId, requisitesHash: intent.requisitesHash })
     expect(server.sent('POST', /confirm$/)).toHaveLength(0)
+  })
+
+  it('reopeningAChatReReadsItsAwaitingDraftFromTheServer', async () => {
+    const shown = paymentIntent()
+    server.on('GET', MESSAGES_PATH, ok({
+      items: [message({ actions: [{ type: 'SHOW_PAYMENT_CONFIRMATION', paymentIntent: shown }] })],
+      nextBefore: null,
+    }))
+    server.on('GET', /^\/payment-intents\/[^/]+$/, ok(intentState({ ...shown, status: 'CANCELLED', closeReason: 'USER_CANCELLED' })))
+    const store = useChatStore()
+    const payments = usePaymentStore()
+
+    await store.openChat(CHAT_ID)
+
+    expect(server.sent('GET', /^\/payment-intents\//)).toHaveLength(1)
+    expect(payments.intents[shown.intentId]?.status).toBe('CANCELLED')
+    expect(payments.draftFor(CHAT_ID)).toBeNull()
+  })
+
+  it('agentStatusUpdateClosesTheShownDraft', async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
+    const shown = paymentIntent()
+    server.on('POST', MESSAGES_PATH, ok(exchange('Повтори платёж', {
+      actions: [{ type: 'SHOW_PAYMENT_CONFIRMATION', paymentIntent: shown }],
+    })))
+    const store = useChatStore()
+    const payments = usePaymentStore()
+    await store.sendText('Повтори платёж')
+    expect(payments.draftFor(CHAT_ID)?.intentId).toBe(shown.intentId)
+
+    server.on('POST', MESSAGES_PATH, ok(exchange('Отмени этот платёж', {
+      actions: [{ type: 'UPDATE_PAYMENT_STATUS', paymentIntent: { ...shown, status: 'CANCELLED', closeReason: 'USER_CANCELLED' } }],
+    }, '2')))
+    await store.sendText('Отмени этот платёж')
+
+    expect(payments.intents[shown.intentId]?.status).toBe('CANCELLED')
+    expect(payments.draftFor(CHAT_ID)).toBeNull()
+    vi.useRealTimers()
   })
 })
