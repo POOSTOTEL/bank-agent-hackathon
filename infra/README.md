@@ -48,7 +48,7 @@ docker compose exec redis redis-cli config get 'maxmemory*'
 | 5432 | PostgreSQL |
 | 6379 | Redis |
 | 9092 | Kafka для процессов вне Docker; контейнеры обращаются к `kafka:9092` |
-| 3000, 4317, 4318 | Grafana и приём OTLP (профиль `observability`) |
+| 3000, 4317, 4318 | Grafana (путь `/grafana/`) и приём OTLP (профиль `observability`) |
 
 ## PostgreSQL
 
@@ -74,11 +74,13 @@ docker compose exec redis redis-cli config get 'maxmemory*'
 
 ## Grafana (профиль `observability`)
 
-Образ `grafana/otel-lgtm`: Grafana на `http://localhost:3000` (вход не требуется), приём OTLP на 4317 и 4318. Без профиля сервисы работают, но телеметрию отправлять некуда.
+Образ `grafana/otel-lgtm`: Grafana на `http://localhost:3000/grafana/` и через `edge` на `http://localhost/grafana/` (вход не требуется: анонимный просмотр, правка и сохранение дашбордов запрещены, встраивание в iframe разрешено), приём OTLP на 4317 и 4318. Без профиля сервисы работают, но телеметрию отправлять некуда.
 
 Источники данных: `prometheus`, `loki`, `tempo` подключает сам образ, `audit-postgres` (имя `Audit`) - файл из `grafana/provisioning`. Последний ходит в базу под ролью `grafana_reader`.
 
 Дашборды: JSON-файл, положенный в `grafana/dashboards`, появляется в папке `Bank Agent`. Файлы читаются при старте Grafana, поэтому после добавления или правки нужен `docker compose --profile observability restart otel-lgtm`.
+
+Дашборды открываются по адресам `/grafana/d/<uid>?kiosk`: `bank-agent-services`, `bank-agent-agent-llm`, `bank-agent-audit`, `bank-agent-logs`. Логи одного хода: `/grafana/d/bank-agent-logs?var-traceId=<traceId>&kiosk`; пустой `traceId` показывает все записи, фильтры `service` и `level` складываются с ним. Проверка доступности: `GET /grafana/api/health`. `edge` проксирует `/grafana/` на `otel-lgtm:3000`, адрес разрешается по имени при каждом запросе, поэтому `edge` стартует и без профиля.
 
 Метрики, логи и трассы хранятся внутри контейнера и пропадают при его пересоздании.
 

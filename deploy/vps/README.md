@@ -1,10 +1,10 @@
 # Демо-стенд на VPS для QR-теста жюри
 
-Стенд на публичном VPS: члены жюри сканируют QR-код на iPad и работают с агентом со своих телефонов. Наружу открыт только `caddy`: HTTPS с сертификатом Let's Encrypt и доступ только по ссылке с ключом. Остальные порты `docker-compose.yml` в [compose.vps.yml](compose.vps.yml) сняты: `/mock/*`, сервисы, БД, Kafka и Grafana снаружи недоступны.
+Стенд на публичном VPS: члены жюри сканируют QR-код на iPad и работают с агентом со своих телефонов. Наружу открыт только `caddy`: HTTPS с сертификатом Let's Encrypt и доступ только по ссылке с ключом. Остальные порты `docker-compose.yml` в [compose.vps.yml](compose.vps.yml) сняты: `/mock/*`, сервисы, БД, Kafka и Grafana напрямую снаружи недоступны. Grafana доступна только через `edge` по адресу `/grafana/` и только с ключом стенда.
 
 | Файл | Назначение |
 |---|---|
-| [compose.vps.yml](compose.vps.yml) | Надстройка над `docker-compose.yml`: `caddy` на 80/443, внутренние порты закрыты, Grafana только на `127.0.0.1:3000` |
+| [compose.vps.yml](compose.vps.yml) | Надстройка над `docker-compose.yml`: `caddy` на 80/443, внутренние порты закрыты, Grafana без своего порта - только через `edge` |
 | [Caddyfile](Caddyfile) | HTTPS и проверка ключа: `/?k=<ключ>` кладёт ключ в cookie на сутки, без cookie - страница [access-denied.html](access-denied.html) с кодом 403 |
 | [prepare-env.sh](prepare-env.sh) | Готовит `.env` стенда: домен, случайные пароли БД, ключ сессий, ключ ссылки |
 | [check-stand.sh](check-stand.sh) | Проверка снаружи: сертификат, доступ только с ключом, закрытые порты |
@@ -60,7 +60,7 @@ SSH="ssh -i ~/.ssh/bank_agent_vps $VPS"
 
    ```bash
    $SSH 'cd bank-agent && python3 tools/seed-generator/generate.py &&
-     docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice up -d --build'
+     docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice --profile observability up -d --build'
    ```
 
    Первая сборка - 15-25 минут. Сертификат `caddy` получает при первом запуске, если порт 80 доступен снаружи.
@@ -71,7 +71,7 @@ SSH="ssh -i ~/.ssh/bank_agent_vps $VPS"
 
 ```bash
 git archive --format=tar HEAD | $SSH 'tar -x -C bank-agent'
-$SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice up -d --build'
+$SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice --profile observability up -d --build'
 ```
 
 ## Переменные `.env` стенда
@@ -95,16 +95,16 @@ $SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compos
 
    ```bash
    $SSH 'cd bank-agent && python3 tools/seed-generator/generate.py &&
-     docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice up -d --build bank-mock &&
+     docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice --profile observability up -d --build bank-mock &&
      deploy/vps/reset-demo.sh'
    ```
 
    Журнал аудита после этого сброса хранит события репетиций. Чтобы в журнале жюри были только свои действия, начните с пустой базы (пароли из `.env` применятся к новому тому заново, стенд стартует 2-3 минуты):
 
    ```bash
-   $SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice down &&
+   $SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice --profile observability down &&
      docker volume rm bank-agent_postgres-data &&
-     docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice up -d'
+     docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice --profile observability up -d'
    ```
 
 2. Ключ ссылки (в консоль, не в чат и не в репозиторий) и проверка снаружи:
@@ -129,13 +129,15 @@ $SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compos
 
 ## Наблюдение во время теста
 
+Чтобы в Grafana появились метрики, логи и трассы, в `.env` на VPS задайте `OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-lgtm:4318`. Grafana работает для анонимного просмотра без правки дашбордов; вход отключён.
+
 | Что | Команда |
 |---|---|
 | Состояние контейнеров | `$SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml ps'` |
 | Входы и занятые клиенты | `$SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml logs -f chat-facade' \| grep -i occupied` |
 | Нагрузка VPS | `$SSH 'docker stats --no-stream'` |
-| Grafana (с профилем `observability`) | `ssh -i ~/.ssh/bank_agent_vps -L 3000:127.0.0.1:3000 $VPS`, затем http://localhost:3000 |
+| Grafana (профиль `observability` включён в командах выше) | `https://$DOMAIN/grafana/` в браузере, открывшем ссылку с ключом; логи хода: `/grafana/d/bank-agent-logs?var-traceId=<traceId>` |
 
 ## После защиты
 
-Ссылка из QR-кода остаётся действующей, пока стенд запущен. Остановить: `$SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice down'`. Перед повторным показом смените ключ: удалите строку `DEMO_ACCESS_KEY` из `.env` на VPS, запустите `prepare-env.sh` и `up -d caddy`.
+Ссылка из QR-кода остаётся действующей, пока стенд запущен. Остановить: `$SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice --profile observability down'`. Перед повторным показом смените ключ: удалите строку `DEMO_ACCESS_KEY` из `.env` на VPS, запустите `prepare-env.sh` и `up -d caddy`.

@@ -396,6 +396,15 @@ services:
       - "4318:4318"
     environment:
       GRAFANA_READER_DB_PASSWORD: ${GRAFANA_READER_DB_PASSWORD:?set it in .env, see .env.example}
+      # Grafana is embedded into the admin panel through edge (/grafana/): anonymous viewers, no login, no editing.
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_USERS_VIEWERS_CAN_EDIT: "false"
     volumes:
       - ./infra/grafana/provisioning/datasources/audit-postgres.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/audit-postgres.yaml:ro
       - ./infra/grafana/provisioning/dashboards/bank-agent.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/bank-agent.yaml:ro

@@ -56,10 +56,9 @@ services:
     ports: !reset []
   kafka:
     ports: !reset []
-  # Grafana only for an SSH tunnel: ssh -L 3000:127.0.0.1:3000 <vps>
+  # Grafana is reachable only through edge (/grafana/), behind the access key of caddy.
   otel-lgtm:
-    ports: !override
-      - "127.0.0.1:3000:3000"
+    ports: !reset []
   whisper:
     ports: !reset []
 
