@@ -44,7 +44,7 @@ curl http://127.0.0.1:8082/actuator/health
 |---|---|
 | `get_client_profile`, `get_balances` | `bank-adapter` |
 | `find_counterparties` | `retrieval-processor /counterparties/resolve` |
-| `find_payments`, `prepare_payment`, `get_pending_payment`, `cancel_payment` | `payment-processor` |
+| `find_payments`, `summarize_payments`, `prepare_payment`, `get_pending_payment`, `cancel_payment` | `payment-processor` |
 | `request_otp_dialog` | `payment-processor` (проверка ожидающего намерения), действие `OPEN_OTP_DIALOG` |
 | `forecast_cash_flow` | `forecast-processor` |
 | `get_reasoning_trace` | своя БД: реплика и ответ прошлого хода с шагами, фактами, допущениями, пробелами, а для уточнения - `missing` и `clarificationReason` |

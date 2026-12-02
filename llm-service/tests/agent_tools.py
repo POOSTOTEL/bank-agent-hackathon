@@ -48,6 +48,25 @@ AGENT_TOOLS: list[dict[str, Any]] = [
         },
     ),
     _tool(
+        "summarize_payments",
+        "Количество, сумма и средняя сумма платежей по всем документам, подходящим под фильтры, по каждой валюте.",
+        {
+            "counterparty": {"type": "string", "description": "Название получателя или УНП, как назвал пользователь"},
+            "dateFrom": _DATE,
+            "dateTo": _DATE,
+            "amountFrom": _MONEY,
+            "amountTo": _MONEY,
+            "purposeContains": {"type": "string"},
+            "statuses": {
+                "type": "array",
+                "items": {
+                    "type": "string",
+                    "enum": ["DRAFT", "READY_TO_SIGN", "AWAITING_SECOND_SIGNATURE", "ACCEPTED", "EXECUTED", "REJECTED"],
+                },
+            },
+        },
+    ),
+    _tool(
         "prepare_payment",
         "Готовит черновик платежа по ссылке на прошлый документ или запись справочника; не отправляет его.",
         {

@@ -164,6 +164,18 @@ scenarios:
         dateFrom: "${prevMonthStart}"
         dateTo: "${prevMonthEnd}"
 
+  - id: paid-to-counterparty-prev-month
+    operation: 3
+    kind: complete
+    clientId: 2000000020
+    utterance: "Сколько я заплатил Альфе за прошлый месяц?"
+    expected:
+      tool: summarize_payments
+      arguments:
+        counterparty: {contains: "альф"}
+        dateFrom: "${prevMonthStart}"
+        dateTo: "${prevMonthEnd}"
+
   - id: payments-by-unp
     operation: 3
     kind: complete

@@ -27,6 +27,7 @@ public final class Fakes {
     public static final String BALANCES = PROFILE + "/balances";
     public static final String RESOLVE = PROFILE + "/counterparties/resolve";
     public static final String SEARCH = PROFILE + "/payments/search";
+    public static final String SUMMARY = PROFILE + "/payments/summary";
     public static final String INTENTS = PROFILE + "/payment-intents";
     public static final String FORECASTS = PROFILE + "/forecasts";
 

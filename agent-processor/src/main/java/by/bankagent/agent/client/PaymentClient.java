@@ -6,6 +6,8 @@ import by.bankagent.contracts.payment.PaymentIntentStatus;
 import by.bankagent.contracts.payment.PaymentProcessorApi;
 import by.bankagent.contracts.payment.PaymentSearchRequest;
 import by.bankagent.contracts.payment.PaymentSearchResponse;
+import by.bankagent.contracts.payment.PaymentSummaryRequest;
+import by.bankagent.contracts.payment.PaymentSummaryResponse;
 import by.bankagent.contracts.payment.PreparePaymentRequest;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,6 +22,9 @@ public interface PaymentClient {
 
     @PostExchange(PaymentProcessorApi.PAYMENT_SEARCH)
     PaymentSearchResponse search(@PathVariable long clientId, @RequestBody PaymentSearchRequest request);
+
+    @PostExchange(PaymentProcessorApi.PAYMENT_SUMMARY)
+    PaymentSummaryResponse summarize(@PathVariable long clientId, @RequestBody PaymentSummaryRequest request);
 
     @PostExchange(PaymentProcessorApi.CLIENT_PAYMENT_INTENTS)
     PaymentIntent prepare(@PathVariable long clientId, @RequestBody PreparePaymentRequest request);
