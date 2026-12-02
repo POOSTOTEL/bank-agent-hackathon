@@ -485,6 +485,82 @@ class PaymentPreparationApiTest extends ServiceTest {
     }
 
     @Test
+    void repeatInAnotherCurrencyAsksForTheAmountInsteadOfReusingTheDocumentNumber() throws Exception {
+        bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_USD);
+        bank.hasBalances(CLIENT, new AccountBalance(ACCOUNT_MAIN, "BYN", Money.parse("24950.00")),
+                new AccountBalance(ACCOUNT_USD, "USD", Money.parse("3000.00")));
+
+        api.prepare(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, null, null, null, null, null, "USD", null))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PAYMENT_AMOUNT_IN_OTHER_CURRENCY"))
+                .andExpect(jsonPath("$.documentCurrency").value("BYN"))
+                .andExpect(jsonPath("$.currency").value("USD"))
+                .andExpect(jsonPath("$.missing").value(contains("AMOUNT")))
+                .andExpect(jsonPath("$.detail").value(
+                        "Сумма исходного платежа указана в BYN, а этот платёж будет списан в USD. "
+                                + "Повторить сумму в другой валюте нельзя: укажите сумму в USD."));
+
+        assertNothingCreated();
+    }
+
+    @Test
+    void repeatInAnotherCurrencyWithItsOwnAmountIsPrepared() throws Exception {
+        bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_USD);
+        bank.hasBalances(CLIENT, new AccountBalance(ACCOUNT_MAIN, "BYN", Money.parse("24950.00")),
+                new AccountBalance(ACCOUNT_USD, "USD", Money.parse("3000.00")));
+
+        PaymentIntent intent = api.prepared(CLIENT, new PreparePaymentRequest(
+                CHAT, SOURCE_DOCUMENT, null, null, Money.parse("450.00"), null, null, "USD", null));
+
+        assertThat(intent.requisites().amount()).isEqualTo(Money.parse("450.00"));
+        assertThat(intent.requisites().currency()).isEqualTo("USD");
+        assertThat(intent.requisites().payerAccount()).isEqualTo(ACCOUNT_USD);
+    }
+
+    @Test
+    void repeatFromAChosenAccountInAnotherCurrencyAsksForTheAmount() throws Exception {
+        bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_USD);
+        bank.hasBalances(CLIENT, new AccountBalance(ACCOUNT_MAIN, "BYN", Money.parse("24950.00")),
+                new AccountBalance(ACCOUNT_USD, "USD", Money.parse("3000.00")));
+
+        api.prepare(CLIENT, new PreparePaymentRequest(
+                        CHAT, SOURCE_DOCUMENT, null, null, null, null, ACCOUNT_USD, null, null))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("PAYMENT_AMOUNT_IN_OTHER_CURRENCY"));
+
+        assertNothingCreated();
+    }
+
+    @Test
+    void reportsTheUnavailableBalanceOfTheOnlyAccountThatCouldBeInTheStatedCurrency() throws Exception {
+        bank.hasClient(CLIENT, ACCOUNT_MAIN, ACCOUNT_USD);
+        bank.hasBalanceAndUnavailable(CLIENT, new AccountBalance(ACCOUNT_MAIN, "BYN", Money.parse("24950.00")),
+                ACCOUNT_USD, CommonErrorCode.BANK_TIMEOUT);
+
+        api.prepare(CLIENT, new PreparePaymentRequest(
+                        CHAT, null, "CP-001", null, Money.parse("100"), "Оплата", null, "USD", null))
+                .andExpect(jsonPath("$.code").value("BANK_TIMEOUT"));
+
+        assertNothingCreated();
+    }
+
+    @Test
+    void repeatedRequestOfTheTurnShowsTheIntentAsItIsNow() throws Exception {
+        PaymentIntent cancelled = api.prepared(CLIENT, inTurn(repeatOf(SOURCE_DOCUMENT), "turn-1"));
+        api.cancel(cancelled.intentId(), CLIENT).andExpect(status().isOk());
+        assertThat(api.prepared(CLIENT, inTurn(repeatOf(SOURCE_DOCUMENT), "turn-1")).status())
+                .isEqualTo(PaymentIntentStatus.CANCELLED);
+
+        PaymentIntent overdue = api.prepared(CLIENT, inTurn(repeatOf(SOURCE_DOCUMENT), "turn-2"));
+        clock.advance(Duration.ofMinutes(6));
+        PaymentIntent repeated = api.prepared(CLIENT, inTurn(repeatOf(SOURCE_DOCUMENT), "turn-2"));
+
+        assertThat(repeated.intentId()).isEqualTo(overdue.intentId());
+        assertThat(repeated.status()).isEqualTo(PaymentIntentStatus.EXPIRED);
+        assertThat(bank.draftRequests()).hasSize(2);
+    }
+
+    @Test
     void refusesACurrencyCodeThatIsNotIso() throws Exception {
         api.prepare(CLIENT, new PreparePaymentRequest(CHAT, SOURCE_DOCUMENT, null, null, null, null, null, "byn", null))
                 .andExpect(status().isUnprocessableEntity())

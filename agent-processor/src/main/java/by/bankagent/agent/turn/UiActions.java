@@ -32,6 +32,8 @@ final class UiActions {
                 case PREPARED -> {
                     toShow = awaiting(effect.intent());
                     update(toUpdate, effect.replaced());
+                    // A repeated request of the turn may get its intent back already closed.
+                    update(toUpdate, effect.intent());
                 }
                 case OTP_DIALOG_REQUESTED -> toConfirm = awaiting(effect.intent());
                 case CANCELLED, NOTHING_PENDING -> {

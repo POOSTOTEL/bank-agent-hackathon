@@ -11,6 +11,7 @@ import by.bankagent.contracts.agent.tool.ToolResult;
 import by.bankagent.contracts.common.Money;
 import by.bankagent.contracts.payment.PaymentErrorCode;
 import by.bankagent.contracts.payment.PaymentIntent;
+import by.bankagent.contracts.payment.PaymentIntentStatus;
 import by.bankagent.contracts.payment.PaymentProcessorApi;
 import by.bankagent.contracts.payment.PreparePaymentRequest;
 import by.bankagent.platform.error.ApiException;
@@ -87,7 +88,7 @@ class PreparePaymentTool implements ToolHandler<PreparePaymentParams> {
         Optional<PaymentIntent> replaced = waiting
                 .filter(previous -> !previous.intentId().equals(intent.intentId()))
                 .flatMap(previous -> intents.supersededState(context, previous.intentId()));
-        String summary = messages.text("tool.summary.payment.prepared", PaymentIntents.summaryArguments(intent));
+        String summary = summaryOf(intent);
         List<FoundReference> references = new ArrayList<>();
         if (replaced.isPresent()) {
             summary = summary + ". " + messages.text("payment.draft-replaced",
@@ -98,6 +99,19 @@ class PreparePaymentTool implements ToolHandler<PreparePaymentParams> {
         return ToolOutcome.of(ToolResult.success(intent, PaymentIntents.sources(intent), List.of()), summary)
                 .withReferences(references)
                 .withIntentEffect(new IntentEffect(IntentEffectType.PREPARED, intent, replaced.orElse(null)));
+    }
+
+    /**
+     * A repeated request of the turn gets the intent it prepared as it is now, possibly closed since: the summary
+     * says what it actually is, never that a closed draft awaits confirmation.
+     */
+    private String summaryOf(PaymentIntent intent) {
+        Object[] arguments = PaymentIntents.summaryArguments(intent);
+        if (intent.status() == PaymentIntentStatus.AWAITING_CONFIRMATION) {
+            return messages.text("tool.summary.payment.prepared", arguments);
+        }
+        return messages.text("tool.summary.payment.prepared-closed", arguments[0], arguments[1], arguments[2],
+                messages.text("intent.status." + intent.status().name()));
     }
 
     /** The model writes the code as it likes; the service accepts an upper-case ISO 4217 code only. */

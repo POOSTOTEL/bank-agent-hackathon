@@ -67,6 +67,10 @@ public final class PayerAccountSelection {
                 .filter(account -> client.currencyOf(account).filter(currency::equals).isPresent())
                 .toList();
         if (inCurrency.isEmpty()) {
+            // An account whose balance the bank did not return may be the one in this currency: say why it is unknown.
+            client.firstUnavailableReason().ifPresent(reason -> {
+                throw new ApiException(reason);
+            });
             throw currencyUnavailable(currency, client.distinctCurrencies());
         }
         return inCurrency;

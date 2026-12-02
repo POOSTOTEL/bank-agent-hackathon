@@ -366,6 +366,25 @@ class PaymentChainTest extends IntegrationTest {
                 .withRequestBody(matchingJsonPath("$.turnId", equalTo(reply.turnId()))));
     }
 
+    /** A repeated request of the turn gets the intent as it is now: a closed one is neither called waiting nor shown. */
+    @Test
+    void intentOfTheTurnClosedMeanwhileIsReportedAsItIs() throws Exception {
+        PaymentIntent cancelled = TestData.intent(
+                "intent-1", chatId, PaymentIntentStatus.CANCELLED, PaymentIntentCloseReason.USER_CANCELLED, null);
+        fakes.answers(post(urlPathEqualTo(Fakes.INTENTS)), cancelled);
+        llmScript()
+                .thenCalls(LlmScript.call("call-1", "prepare_payment", Map.of("basedOnDocumentId", 9001)))
+                .thenAnswers(LlmScript.answer("Этот платёж уже отменён."));
+
+        AgentReply reply = turn("Повтори платёж 9001");
+
+        assertThat(reply.steps().get(1).summary())
+                .doesNotContain("Ждёт подтверждения")
+                .contains("уже не ждёт подтверждения").contains("отменён");
+        assertThat(reply.actions()).containsExactly(new UiAction(UiActionType.UPDATE_PAYMENT_STATUS, cancelled));
+        assertThat(reply.text()).isEqualTo("Этот платёж уже отменён.");
+    }
+
     @Test
     void newDraftReplacesTheWaitingOneAndSaysSo() throws Exception {
         PaymentIntent previous = prepareDraft();

@@ -17,6 +17,7 @@ import by.bankagent.contracts.payment.PaymentRequisites;
 import by.bankagent.contracts.payment.PaymentWarning;
 import by.bankagent.contracts.payment.PaymentWarningCode;
 import by.bankagent.contracts.payment.PreparePaymentRequest;
+import by.bankagent.contracts.payment.RequisiteField;
 import by.bankagent.payment.intent.infra.BankRequisites;
 import by.bankagent.payment.intent.infra.IntentRepository;
 import by.bankagent.payment.text.UserTexts;
@@ -78,7 +79,7 @@ public class PaymentPreparation {
 
         ClientAccounts client = bank.clientAccounts(clientId);
         if (request.currency() != null) {
-            client = client.withCurrencies(bank.accountCurrencies(clientId));
+            client = bank.withCurrencies(clientId, client);
         }
         List<DirectoryEntry> directory = bank.counterpartyDirectory(clientId);
         Optional<SourceDocument> document = Optional.ofNullable(request.basedOnDocumentId())
@@ -87,6 +88,7 @@ public class PaymentPreparation {
 
         AccountFunds funds = bank.funds(clientId, assembled.payerAccount());
         requireStatedCurrency(request.currency(), funds, client);
+        requireAmountInTheDebitedCurrency(request, document, funds);
         PaymentRequisites requisites = new PaymentRequisites(
                 assembled.amount(), funds.currency(), assembled.purpose(), assembled.payerAccount(),
                 assembled.recipient());
@@ -114,7 +116,8 @@ public class PaymentPreparation {
     }
 
     /**
-     * The intent this very request has already prepared in its turn, for a retry.
+     * The intent this very request has already prepared in its turn, for a retry, as it is now: it may have been
+     * cancelled, replaced or have expired since, and an overdue one is shown expired as on any read.
      *
      * @throws ApiException {@code PAYMENT_ALREADY_PREPARED_IN_TURN} when the turn prepared a different payment
      */
@@ -131,7 +134,25 @@ public class PaymentPreparation {
             throw new ApiException(PaymentErrorCode.PAYMENT_ALREADY_PREPARED_IN_TURN)
                     .withProperty(PaymentProcessorApi.PROBLEM_INTENT_ID, intent.id().toString());
         }
-        return Optional.of(intent);
+        return Optional.of(intent.isOverdue(clock.now()) ? transitions.expireIfOverdue(intent.id()) : intent);
+    }
+
+    /**
+     * An amount repeated from the document is a number in the document's currency: debited from an account in
+     * another currency it would mean another sum, so the caller has to state the amount.
+     */
+    private static void requireAmountInTheDebitedCurrency(
+            PreparePaymentRequest request, Optional<SourceDocument> document, AccountFunds funds) {
+        if (request.amount() != null || document.isEmpty()) {
+            return;
+        }
+        String documentCurrency = document.get().currency();
+        if (documentCurrency != null && !documentCurrency.equals(funds.currency())) {
+            throw new ApiException(PaymentErrorCode.PAYMENT_AMOUNT_IN_OTHER_CURRENCY, documentCurrency, funds.currency())
+                    .withProperty(PaymentProcessorApi.PROBLEM_DOCUMENT_CURRENCY, documentCurrency)
+                    .withProperty(PaymentProcessorApi.PROBLEM_CURRENCY, funds.currency())
+                    .withProperty(PaymentProcessorApi.PROBLEM_MISSING, List.of(RequisiteField.AMOUNT));
+        }
     }
 
     /** The bank debits the account in its own currency: a payment is never prepared in another one than asked. */

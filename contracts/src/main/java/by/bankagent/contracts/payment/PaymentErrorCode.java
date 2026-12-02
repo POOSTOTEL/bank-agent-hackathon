@@ -22,6 +22,12 @@ public enum PaymentErrorCode implements ErrorCode {
      */
     PAYMENT_CURRENCY_UNAVAILABLE(422),
     /**
+     * A repeated document's amount is in another currency than the account the payment is debited from: the number
+     * is not reused, the caller has to state the amount. The problem carries {@code documentCurrency},
+     * {@code currency} and {@code missing} ({@code [AMOUNT]}).
+     */
+    PAYMENT_AMOUNT_IN_OTHER_CURRENCY(422),
+    /**
      * This dialog turn has already prepared a different payment: a turn prepares at most one. Refused before
      * anything is asked from the bank; the problem carries {@code intentId} of the payment prepared in the turn.
      */

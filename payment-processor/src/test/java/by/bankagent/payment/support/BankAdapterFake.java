@@ -69,6 +69,14 @@ public final class BankAdapterFake {
                 clientId, Arrays.asList(balances), List.of(), List.of()))));
     }
 
+    /** One account with its balance and another whose balance the bank did not return. */
+    public void hasBalanceAndUnavailable(
+            long clientId, AccountBalance available, String unavailableAccount, CommonErrorCode reason) {
+        server.stubFor(get(urlPathEqualTo(CLIENTS + clientId + "/balances")).willReturn(body(new BalancesResponse(
+                clientId, List.of(available),
+                List.of(new UnavailableAccount(unavailableAccount, reason, "Банк не ответил вовремя.")), List.of()))));
+    }
+
     public void hasUnavailableBalance(long clientId, String account, CommonErrorCode reason) {
         server.stubFor(get(urlPathEqualTo(CLIENTS + clientId + "/balances")).willReturn(body(new BalancesResponse(
                 clientId, List.of(), List.of(new UnavailableAccount(account, reason, "Банк не ответил вовремя.")),

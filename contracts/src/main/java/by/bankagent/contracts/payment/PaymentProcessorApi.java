@@ -34,7 +34,12 @@ public final class PaymentProcessorApi {
     /** Member of {@code COUNTERPARTY_AMBIGUOUS}: list of {@code CounterpartyCandidate} to choose from. */
     public static final String PROBLEM_CANDIDATES = "candidates";
 
-    /** Member of {@code PAYMENT_CURRENCY_UNAVAILABLE}: the ISO 4217 code the user asked to pay in. */
+    /** Member of {@code PAYMENT_AMOUNT_IN_OTHER_CURRENCY}: the ISO 4217 code of the repeated document's amount. */
+    public static final String PROBLEM_DOCUMENT_CURRENCY = "documentCurrency";
+    /**
+     * Member of {@code PAYMENT_CURRENCY_UNAVAILABLE}: the ISO 4217 code the user asked to pay in; of
+     * {@code PAYMENT_AMOUNT_IN_OTHER_CURRENCY}: the currency of the account the payment is debited from.
+     */
     public static final String PROBLEM_CURRENCY = "currency";
     /** Member of {@code PAYMENT_CURRENCY_UNAVAILABLE}: ISO 4217 codes of the client's accounts, sorted, without repeats. */
     public static final String PROBLEM_ACCOUNT_CURRENCIES = "accountCurrencies";
