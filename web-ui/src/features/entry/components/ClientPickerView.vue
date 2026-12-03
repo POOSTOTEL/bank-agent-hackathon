@@ -79,11 +79,22 @@ function clientTypeLabel(type: ClientType | null): string {
 
 <style scoped>
 .login {
+  isolation: isolate;
   display: flex;
   justify-content: center;
   min-height: 100dvh;
   padding: var(--space-4);
   padding-bottom: max(var(--space-4), var(--safe-area-bottom));
+}
+
+/* The scrolling picker needs a viewport-sized background on mobile Safari. */
+.login::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: var(--gradient-page), var(--color-bg);
+  pointer-events: none;
+  content: '';
 }
 
 .login__card {

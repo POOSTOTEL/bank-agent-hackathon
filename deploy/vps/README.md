@@ -16,7 +16,7 @@
 - Каждый член жюри входит под своим демо-клиентом. Клиент, с которым работает одна сессия, на экране входа помечен «Сейчас занят другим участником» и для других недоступен.
 - Клиент освобождается по кнопке «Выйти» или через `SESSION_IDLE_TIMEOUT` (10 минут) без запросов. Сессия, чей клиент за это время не понадобился другим, продолжает работать.
 - Одновременно работают не больше `MAX_ACTIVE_SESSIONS` (30) сессий; следующий получает «Со стендом сейчас работают 30 человек - это предел демо».
-- Фактический предел - число клиентов в `DEMO_CLIENT_IDS`: сейчас их 30, столько же, сколько сессий. `.env`, скопированный со старого стенда, хранит прежний список из 10 клиентов: замените его строкой из [.env.example](../../.env.example). Сценарий «Когда я последний раз платил Альфе?» есть только у ИП Васина (2000000020). У остальных клиентов свои поставщики (таблица в [bank-mock/README.md](../../bank-mock/README.md#данные)); у 2000000023, 2000000024, 2000000033, 2000000034 платежей нет.
+- Фактический предел - число клиентов в `DEMO_CLIENT_IDS`: сейчас их 30, столько же, сколько сессий. `.env`, скопированный со старого стенда, хранит прежний список из 10 клиентов: замените его строкой из [.env.example](../../.env.example). Сценарий «Когда я последний раз платил Альфе?» есть только у ИП Васина (2000000020). У остальных клиентов свои поставщики (таблица в [bank-mock/README.md](../../bank-mock/README.md#данные)); для четырёх исходно пустых профилей генератор демостенда добавляет синтетическую историю платежей.
 
 ## Требования к VPS
 
@@ -59,7 +59,7 @@ SSH="ssh -i ~/.ssh/bank_agent_vps $VPS"
 3. Свежие сиды (история отсчитывается от дня генерации, набор устаревает на следующий день) и запуск:
 
    ```bash
-   $SSH 'cd bank-agent && python3 tools/seed-generator/generate.py &&
+   $SSH 'cd bank-agent && python3 tools/seed-generator/extend_demo_history.py --out bank-mock/src/main/resources/seed &&
      docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice --profile observability up -d --build'
    ```
 
@@ -94,7 +94,7 @@ $SSH 'cd bank-agent && docker compose -f docker-compose.yml -f deploy/vps/compos
 1. Свежие сиды и сброс репетиций:
 
    ```bash
-   $SSH 'cd bank-agent && python3 tools/seed-generator/generate.py &&
+   $SSH 'cd bank-agent && python3 tools/seed-generator/extend_demo_history.py --out bank-mock/src/main/resources/seed &&
      docker compose -f docker-compose.yml -f deploy/vps/compose.vps.yml --profile voice --profile observability up -d --build bank-mock &&
      deploy/vps/reset-demo.sh'
    ```
