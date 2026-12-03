@@ -47,7 +47,8 @@ def plan_documents(catalog: Catalog, plans: dict[int, ClientPlan], today: date) 
     return planned
 
 
-def number_documents(planned: list[PlannedDocument]) -> dict[int, list[dict]]:
+def number_documents(planned: list[PlannedDocument], *,
+                     first_document_id: int = FIRST_DOCUMENT_ID) -> dict[int, list[dict]]:
     """Gives identifiers in the order the bank saw the documents and renders them per client."""
     by_client: dict[int, list[dict]] = defaultdict(list)
     signed_by_client: dict[int, int] = defaultdict(int)
@@ -55,7 +56,7 @@ def number_documents(planned: list[PlannedDocument]) -> dict[int, list[dict]]:
         if document.status != documents.DRAFT:
             signed_by_client[document.client_id] += 1
         number = f"{document.created_at.year}{signed_by_client[document.client_id]:03d}"
-        by_client[document.client_id].append(documents.render(document, FIRST_DOCUMENT_ID + offset, number))
+        by_client[document.client_id].append(documents.render(document, first_document_id + offset, number))
     return dict(sorted(by_client.items()))
 
 
